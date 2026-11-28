@@ -3825,18 +3825,25 @@ Bukr / prepcuisines`
     }
   }
 
-  const printAllShippingLabels = async () => {
-    // Only orders whose label hasn't been printed yet — already-done ones
-    // keep their ✓ and never get redone (reprint individually if needed).
-    const shippingOrders = deliverableOrders.filter(
-      (o) => !isStokeOrder(o) && !o.label_printed_at
-    )
+  // boxSize given: every nationwide order of that box size (reprints included,
+  // sorted by name so the labels line up with the same box size's slips).
+  // No boxSize: only labels not yet printed, as before.
+  const printAllShippingLabels = async (boxSize?: 'small' | 'medium' | 'large') => {
+    const shippingOrders = boxSize
+      ? deliverableOrders
+          .filter((o) => !isStokeOrder(o) && boxSizeForOrder(o) === boxSize)
+          .sort((a, b) => (a.customer_name || '').localeCompare(b.customer_name || ''))
+      : // Only orders whose label hasn't been printed yet — already-done ones
+        // keep their ✓ and never get redone (reprint individually if needed).
+        deliverableOrders.filter((o) => !isStokeOrder(o) && !o.label_printed_at)
     if (!shippingOrders.length) {
       const totalNonStoke = deliverableOrders.filter((o) => !isStokeOrder(o)).length
       setPrintLabelsError(
-        totalNonStoke > 0
-          ? `All ${totalNonStoke} non-Stoke labels in the selected date are already marked as printed. Reprint individually from the table, or reset their printed status if they never actually came out.`
-          : 'No non-Stoke orders in the selected date'
+        boxSize
+          ? `No ${boxSize} nationwide orders in the selected date`
+          : totalNonStoke > 0
+            ? `All ${totalNonStoke} non-Stoke labels in the selected date are already marked as printed. Reprint individually from the table, or reset their printed status if they never actually came out.`
+            : 'No non-Stoke orders in the selected date'
       )
       return
     }
@@ -6089,45 +6096,30 @@ Bukr / prepcuisines`
                   </div>
                 )}
               </div>
-              <div className="pc-modal-inline-row">
-                <button
-                  className="btn-primary"
-                  onClick={printAllShippingLabels}
-                  disabled={printLabelsStatus === 'working'}
-                >
-                  {printLabelsStatus === 'working'
-                    ? `Working… ${printLabelsProgress}`
-                    : `🚚 Print outstanding Shipping Labels (${outstandingShippingCount} left of ${deliverableOrders.length - printLabelsStokeCount})`}
-                </button>
-                <button
-                  className="segment-pill"
-                  onClick={printGeneratedShippingLabels}
-                  disabled={printLabelsStatus === 'working'}
-                >
-                  🏷️ Print generated Shipping Labels ({deliverableOrders.filter((o) => !isStokeOrder(o) && !!o.dpd_shipment_id).length})
-                </button>
-                <button
-                  className="segment-pill"
-                  onClick={printAllStokePackingLabels}
-                  disabled={printLabelsStatus === 'working'}
-                >
-                  📦 Print outstanding Stoke Packing Labels ({outstandingStokeCount} left of {printLabelsStokeCount})
-                </button>
+              <div style={{ marginBottom: 6, fontSize: 12, fontWeight: 700, letterSpacing: 1, textTransform: 'uppercase', color: '#888' }}>
+                Packing slips
               </div>
-              <div className="pc-modal-inline-row" style={{ marginTop: 8 }}>
+              <div className="pc-modal-inline-row">
                 <button
                   className="segment-pill"
                   onClick={() => printPackingSlipsForRegion('stoke')}
                   disabled={printLabelsStatus === 'working'}
                 >
-                  🧾 Print Packing Slips — Stoke ({printLabelsStokeCount})
+                  🧾 Stoke ({printLabelsStokeCount})
                 </button>
                 <button
                   className="segment-pill"
                   onClick={() => printPackingSlipsForRegion('nationwide')}
                   disabled={printLabelsStatus === 'working'}
                 >
-                  🧾 Print Packing Slips — Nationwide ({deliverableOrders.length - printLabelsStokeCount})
+                  🧾 Nationwide — all ({deliverableOrders.length - printLabelsStokeCount})
+                </button>
+                <button
+                  className="segment-pill"
+                  onClick={printAllStokePackingLabels}
+                  disabled={printLabelsStatus === 'working'}
+                >
+                  📦 Outstanding Stoke ({outstandingStokeCount} left of {printLabelsStokeCount})
                 </button>
               </div>
               <div className="pc-modal-inline-row" style={{ marginTop: 8 }}>
@@ -6139,21 +6131,68 @@ Bukr / prepcuisines`
                   onClick={() => printPackingSlipsForRegion('nationwide', 'small')}
                   disabled={printLabelsStatus === 'working'}
                 >
-                  Small
+                  Small ({deliverableOrders.filter((o) => !isStokeOrder(o) && boxSizeForOrder(o) === 'small').length})
                 </button>
                 <button
                   className="segment-pill"
                   onClick={() => printPackingSlipsForRegion('nationwide', 'medium')}
                   disabled={printLabelsStatus === 'working'}
                 >
-                  Medium
+                  Medium ({deliverableOrders.filter((o) => !isStokeOrder(o) && boxSizeForOrder(o) === 'medium').length})
                 </button>
                 <button
                   className="segment-pill"
                   onClick={() => printPackingSlipsForRegion('nationwide', 'large')}
                   disabled={printLabelsStatus === 'working'}
                 >
-                  Large
+                  Large ({deliverableOrders.filter((o) => !isStokeOrder(o) && boxSizeForOrder(o) === 'large').length})
+                </button>
+              </div>
+              <div style={{ margin: '18px 0 6px', fontSize: 12, fontWeight: 700, letterSpacing: 1, textTransform: 'uppercase', color: '#888' }}>
+                Shipping labels (DPD, 4×6)
+              </div>
+              <div className="pc-modal-inline-row">
+                <button
+                  className="btn-primary"
+                  onClick={() => printAllShippingLabels()}
+                  disabled={printLabelsStatus === 'working'}
+                >
+                  {printLabelsStatus === 'working'
+                    ? `Working… ${printLabelsProgress}`
+                    : `🚚 Outstanding labels (${outstandingShippingCount} left of ${deliverableOrders.length - printLabelsStokeCount})`}
+                </button>
+                <button
+                  className="segment-pill"
+                  onClick={printGeneratedShippingLabels}
+                  disabled={printLabelsStatus === 'working'}
+                >
+                  🏷️ Already generated ({deliverableOrders.filter((o) => !isStokeOrder(o) && !!o.dpd_shipment_id).length})
+                </button>
+              </div>
+              <div className="pc-modal-inline-row" style={{ marginTop: 8 }}>
+                <span style={{ fontSize: 13, color: '#888', alignSelf: 'center', marginRight: 4 }}>
+                  Nationwide by box size:
+                </span>
+                <button
+                  className="segment-pill"
+                  onClick={() => printAllShippingLabels('small')}
+                  disabled={printLabelsStatus === 'working'}
+                >
+                  Small ({deliverableOrders.filter((o) => !isStokeOrder(o) && boxSizeForOrder(o) === 'small').length})
+                </button>
+                <button
+                  className="segment-pill"
+                  onClick={() => printAllShippingLabels('medium')}
+                  disabled={printLabelsStatus === 'working'}
+                >
+                  Medium ({deliverableOrders.filter((o) => !isStokeOrder(o) && boxSizeForOrder(o) === 'medium').length})
+                </button>
+                <button
+                  className="segment-pill"
+                  onClick={() => printAllShippingLabels('large')}
+                  disabled={printLabelsStatus === 'working'}
+                >
+                  Large ({deliverableOrders.filter((o) => !isStokeOrder(o) && boxSizeForOrder(o) === 'large').length})
                 </button>
               </div>
               {printLabelsError && (
