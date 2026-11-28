@@ -50,6 +50,21 @@ html, body { margin: 0; padding: 0; }
 .pc-stat-num sup { font-size: 17px; color: var(--pc-gold); font-weight: 700; }
 .pc-stat-label { font-size: 12px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(245,242,236,0.82); margin-top: 4px; display: block; }
 .pc-hero-rule { display: none; }
+/* Scroll slide: HeroScroll sets --hero-p (0 at the top, 1 once the hero has
+   scrolled away). The bowl photo slides off to the left and fades into the
+   hero's green while the text drifts up slightly. Uses the individual
+   translate/scale properties so it stacks with the mobile centring transform. */
+.pc-hero { background: #2d3510; }
+.pc-hero-bg-img {
+  translate: calc(var(--hero-p, 0) * -46vw) 0;
+  scale: calc(1 + var(--hero-p, 0) * 0.05);
+  opacity: calc(1 - var(--hero-p, 0) * 0.92);
+  will-change: translate, opacity;
+}
+.pc-hero-content { translate: 0 calc(var(--hero-p, 0) * -26px); }
+@media (prefers-reduced-motion: reduce) {
+  .pc-hero-bg-img, .pc-hero-content { translate: none; scale: none; opacity: 1; }
+}
 
 .pc-marquee-section { background: var(--pc-green); position: relative; overflow: hidden; }
 .pc-marquee-section::before, .pc-marquee-section::after { content: ''; position: absolute; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--pc-gold-dark) 20%, var(--pc-gold) 50%, var(--pc-gold-dark) 80%, transparent); z-index: 3; }
