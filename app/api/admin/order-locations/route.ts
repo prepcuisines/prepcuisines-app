@@ -56,20 +56,47 @@ export async function GET(req: NextRequest) {
   // placed that day — those are usually different days entirely.
   const dateParam = req.nextUrl.searchParams.get('date')
 
-  const { data: orders, error } = await supabase
-    .from('customer_window_orders')
-    .select('ship_postcode, created_at, menu_windows(week_start_date)')
-    .gte('created_at', LAUNCH_CUTOFF)
-    .not('ship_postcode', 'is', null)
-    .or('cancelled.is.null,cancelled.eq.false')
-    .neq('status', 'skipped')
+  // Supabase caps a single response at 1000 rows and there are well over
+  // 1000 orders since launch, so an unpaged query silently dropped the
+  // newest ones - which is why picking a recent delivery date showed
+  // "No located orders yet". Narrow to the picked date's windows first,
+  // then page through everything so nothing is cut off.
+  let windowIds: string[] | null = null
+  if (dateParam) {
+    const { data: wins, error: winErr } = await supabase
+      .from('menu_windows')
+      .select('id')
+      .eq('week_start_date', dateParam)
+    if (winErr) {
+      return NextResponse.json({ error: winErr.message }, { status: 500 })
+    }
+    windowIds = (wins || []).map((w) => w.id as string)
+    if (windowIds.length === 0) return NextResponse.json({ points: [] })
+  }
 
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
+  const orders: any[] = []
+  const PAGE = 1000
+  for (let from = 0; ; from += PAGE) {
+    let q = supabase
+      .from('customer_window_orders')
+      .select('ship_postcode, created_at, menu_windows(week_start_date)')
+      .gte('created_at', LAUNCH_CUTOFF)
+      .not('ship_postcode', 'is', null)
+      .or('cancelled.is.null,cancelled.eq.false')
+      .neq('status', 'skipped')
+      .order('created_at', { ascending: true })
+      .range(from, from + PAGE - 1)
+    if (windowIds) q = q.in('menu_window_id', windowIds)
+    const { data, error } = await q
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 500 })
+    }
+    orders.push(...(data || []))
+    if (!data || data.length < PAGE) break
   }
 
   const countByPostcode = new Map<string, number>()
-  for (const o of orders || []) {
+  for (const o of orders) {
     const menuWindow = Array.isArray((o as any).menu_windows)
       ? (o as any).menu_windows[0]
       : (o as any).menu_windows
