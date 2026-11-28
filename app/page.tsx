@@ -2,7 +2,6 @@ import Link from 'next/link'
 import Header from './Header'
 import Footer from './Footer'
 import WelcomeOfferPopup from './WelcomeOfferPopup'
-import HeroScroll from './HeroScroll'
 
 const CDN = 'https://cdn.shopify.com/s/files/1/0962/3348/8716/files'
 
@@ -54,7 +53,6 @@ export default function Home() {
 
       {/* Hero — matches the current live draft: centered, HEAT / EAT & / ENJOY, no eyebrow, no trust bar */}
       <section className="pc-hero" id="pc-hero">
-        <HeroScroll />
         <div className="pc-hero-bg">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={`${CDN}/prepcuisines_8.png`} alt="" className="pc-hero-bg-img" />
