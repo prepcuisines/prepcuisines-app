@@ -325,21 +325,6 @@ export default function AdminDashboard() {
   >([])
   const [dpdLookupError, setDpdLookupError] = useState<string | null>(null)
   const [printLabelsStatus, setPrintLabelsStatus] = useState<'idle' | 'working'>('idle')
-  // Nationwide packing slips (all / by box size): include each order's DPD label
-  // right after its slip. Remembered between visits.
-  const [includeDpdLabels, setIncludeDpdLabels] = useState(true)
-  useEffect(() => {
-    try {
-      const v = window.localStorage.getItem('pc_include_dpd_labels')
-      if (v !== null) setIncludeDpdLabels(v === '1')
-    } catch {}
-  }, [])
-  const toggleIncludeDpdLabels = (v: boolean) => {
-    setIncludeDpdLabels(v)
-    try {
-      window.localStorage.setItem('pc_include_dpd_labels', v ? '1' : '0')
-    } catch {}
-  }
   const [printLabelsProgress, setPrintLabelsProgress] = useState('')
   const [printLabelsError, setPrintLabelsError] = useState<string | null>(null)
   const [dpdTestResult, setDpdTestResult] = useState<{
@@ -2852,16 +2837,30 @@ export default function AdminDashboard() {
     return w
   }
 
-  const finishPrintShell = (w: Window, pages: string[]) => {
+  // labels4x6: shipping labels only, one per 4in x 6in page with no margins,
+  // so they come out on a 4x6 label printer instead of sharing an A4 page
+  // with a packing slip. The DPD label is a fixed-size 385px (about 4in)
+  // square, so it is scaled to the full 4in width and pinned top-left.
+  const finishPrintShell = (w: Window, pages: string[], opts?: { labels4x6?: boolean }) => {
+    const labels4x6 = !!opts?.labels4x6
+    const pageCss = labels4x6
+      ? '@page{size:4in 6in;margin:0;}html,body{margin:0;padding:0;}' +
+        '.pc-lbl{width:4in;height:6in;overflow:hidden;position:relative;page-break-after:always;break-after:page;break-inside:avoid;}' +
+        '.pc-lbl-in{position:absolute;left:0;top:0;width:700px;transform-origin:0 0;transform:scale(.99) translate(-6px,-27px);}'
+      : '@page{margin:10mm;}'
     w.document.open()
     w.document.write(
-      '<html><head><style>@media print{@page{margin:10mm;}#pc-back-to-hub{display:none !important;}}</style></head><body>' +
+      `<html><head><style>@media print{${pageCss}#pc-back-to-hub{display:none !important;}}${
+        labels4x6 ? '@media screen{.pc-lbl{border-bottom:2px dashed #bbb;}}' : ''
+      }</style></head><body>` +
         '<div id="pc-back-to-hub" style="position:sticky;top:0;z-index:999;background:#1a2e1a;padding:10px 16px;display:flex;align-items:center;gap:10px;">' +
         '<button onclick="window.location.href=\'/admin\'" style="background:#c9a84c;color:#1a2e1a;border:none;border-radius:6px;padding:8px 16px;font-weight:700;font-size:13px;cursor:pointer;">&larr; Back to Hub</button>' +
         '<span style="color:#f5f0e8;font-size:12px;">Use this if your browser has no back button (e.g. added to your Home Screen).</span>' +
         '</div>'
     )
-    pages.forEach((p) => w.document.write(p))
+    pages.forEach((p) =>
+      w.document.write(labels4x6 ? `<div class="pc-lbl"><div class="pc-lbl-in">${p}</div></div>` : p)
+    )
     w.document.write('</body></html>')
     w.document.close()
     w.print()
@@ -3559,9 +3558,8 @@ Bukr / prepcuisines`
     loadOrders()
   }
 
-  // Packing slip printed immediately before its shipping label, so the
-  // two physically travel together and can't get mixed up with a
-  // different box's label.
+  // Shipping label only, on its own 4x6 page. The packing slip is printed
+  // separately (Print Packing Slips) so the two never share a page.
   const printSingleShippingLabel = async (o: Order) => {
     setPrintLabelsError(null)
     const shell = openPrintShell()
@@ -3607,7 +3605,7 @@ Bukr / prepcuisines`
       setPrintLabelsError(`${o.customer_name}: ${labelData.error || 'Could not fetch label'}`)
       return
     }
-    finishPrintShell(shell, [generatePackingSlipHtml(o), labelData.labels[0]])
+    finishPrintShell(shell, [labelData.labels[0]], { labels4x6: true })
     markLabelPrinted(o.id)
     loadOrders()
   }
@@ -3664,56 +3662,8 @@ Bukr / prepcuisines`
       return
     }
     setPrintLabelsError(null)
-    // Slips only (Stoke, or DPD labels switched off): as before.
-    if (region !== 'nationwide' || !includeDpdLabels) {
-      printHtmlPages(regionOrders.map(generatePackingSlipHtml))
-      return
-    }
-    // Nationwide with DPD labels: each slip is followed by its already-generated
-    // label. Only existing labels are fetched, no DPD shipment is created and
-    // printed status is untouched. Orders with no generated label get their
-    // slip only, and are listed so nothing is missed.
-    const shell = openPrintShell()
-    if (!shell) {
-      setPrintLabelsError('Pop-up blocked — allow pop-ups for this site, then try again.')
-      return
-    }
-    setPrintLabelsStatus('working')
-    const pages: string[] = []
-    const noLabel: string[] = []
-    let done = 0
-    const results = await mapLimit(regionOrders, 5, async (o) => {
-      let label: string | null = null
-      let err: string | null = null
-      if (!o.dpd_shipment_id) {
-        err = `${o.customer_name}: no label generated yet`
-      } else {
-        try {
-          const res = await fetch(`/api/admin/get-dpd-label?orderId=${o.id}`, { cache: 'no-store' })
-          const data = await res.json().catch(() => ({}))
-          if (res.ok && data.labels?.[0]) label = data.labels[0]
-          else err = `${o.customer_name}: ${data.error || 'could not fetch label'}`
-        } catch {
-          err = `${o.customer_name}: network error`
-        }
-      }
-      done++
-      setPrintLabelsProgress(`${done} of ${regionOrders.length}`)
-      return { o, label, err }
-    })
-    for (const r of results) {
-      pages.push(generatePackingSlipHtml(r.o))
-      if (r.label) pages.push(r.label)
-      else if (r.err) noLabel.push(r.err)
-    }
-    setPrintLabelsStatus('idle')
-    setPrintLabelsProgress('')
-    finishPrintShell(shell, pages)
-    if (noLabel.length > 0) {
-      setPrintLabelsError(
-        `${noLabel.length} order${noLabel.length === 1 ? '' : 's'} printed without a DPD label: ${noLabel.join('; ')}`
-      )
-    }
+    // Packing slips only - shipping labels are printed separately on 4x6.
+    printHtmlPages(regionOrders.map(generatePackingSlipHtml))
   }
 
   // ── Bulk order selection & actions ───────────────────────────────
@@ -3826,7 +3776,7 @@ Bukr / prepcuisines`
   }
 
   // Re-print labels that are ALREADY generated (have a DPD shipment): fetches
-  // each existing label and prints it with its packing slip. Never creates a
+  // each existing label and prints it on its own 4x6 page. Never creates a
   // shipment and never changes printed status, so it is safe to run any time
   // and never touches the orders that are still failing/outstanding.
   const printGeneratedShippingLabels = async () => {
@@ -3863,12 +3813,12 @@ Bukr / prepcuisines`
       return { o, label, err }
     })
     for (const r of results) {
-      if (r.label) pages.push(generatePackingSlipHtml(r.o), r.label)
+      if (r.label) pages.push(r.label)
       else if (r.err) skipped.push(r.err)
     }
     setPrintLabelsStatus('idle')
     setPrintLabelsProgress('')
-    if (pages.length > 0) finishPrintShell(shell, pages)
+    if (pages.length > 0) finishPrintShell(shell, pages, { labels4x6: true })
     else shell.close()
     if (skipped.length > 0) {
       setPrintLabelsError(`${skipped.length} generated label${skipped.length === 1 ? '' : 's'} could not be pulled up: ${skipped.join('; ')}`)
@@ -3947,9 +3897,8 @@ Bukr / prepcuisines`
           failures.push(`${o.customer_name}: ${labelData.error || 'Could not fetch label'}`)
           continue
         }
-        // Packing slip immediately before its own shipping label, paired,
-        // so they can never get mismatched with another order's box.
-        labelPages.push(generatePackingSlipHtml(o), labelData.labels[0])
+        // Label only, one per 4x6 page; slips are printed separately.
+        labelPages.push(labelData.labels[0])
         printedOrderIds.push(o.id)
       } catch {
         failures.push(`${o.customer_name}: network error`)
@@ -3960,7 +3909,7 @@ Bukr / prepcuisines`
     setPrintLabelsProgress('')
 
     if (labelPages.length > 0) {
-      finishPrintShell(shell, labelPages)
+      finishPrintShell(shell, labelPages, { labels4x6: true })
       await Promise.all(printedOrderIds.map(markLabelPrinted))
     } else {
       shell.close()
@@ -6165,17 +6114,6 @@ Bukr / prepcuisines`
                   📦 Print outstanding Stoke Packing Labels ({outstandingStokeCount} left of {printLabelsStokeCount})
                 </button>
               </div>
-              <label
-                style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10, fontSize: 14, cursor: 'pointer' }}
-              >
-                <input
-                  type="checkbox"
-                  checked={includeDpdLabels}
-                  onChange={(e) => toggleIncludeDpdLabels(e.target.checked)}
-                  style={{ width: 18, height: 18 }}
-                />
-                Include DPD labels with Nationwide packing slips (all sizes)
-              </label>
               <div className="pc-modal-inline-row" style={{ marginTop: 8 }}>
                 <button
                   className="segment-pill"
