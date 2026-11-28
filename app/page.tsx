@@ -2,6 +2,7 @@ import Link from 'next/link'
 import Header from './Header'
 import Footer from './Footer'
 import WelcomeOfferPopup from './WelcomeOfferPopup'
+import HomeBowlScroll from './HomeBowlScroll'
 
 const CDN = 'https://cdn.shopify.com/s/files/1/0962/3348/8716/files'
 
@@ -55,7 +56,10 @@ export default function Home() {
       <section className="pc-hero" id="pc-hero">
         <div className="pc-hero-bg">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`${CDN}/prepcuisines_8.png`} alt="" className="pc-hero-bg-img" />
+          <img src={`${CDN}/prepcuisines_8.png`} alt="" className="pc-hero-bg-img pc-hero-orig" />
+          {/* Phone-only copy of the photo with the bowl taken out; the bowl is a separate element that lifts off on scroll (HomeBowlScroll). */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/hero-clean.jpg" alt="" id="pc-hero-clean" className="pc-hero-bg-img pc-hero-clean" />
         </div>
         <div className="pc-hero-overlay" />
         <div className="pc-hero-content">
@@ -101,6 +105,23 @@ export default function Home() {
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Phone-only scroll story (desktop keeps the step cards below) */}
+      <div className="pc-hs">
+        {steps.map((step, i) => (
+          <section className={`pc-hs-sec ${i % 2 === 0 ? 'cream' : 'olive'}`} id={`pc-hs${i + 1}`} key={step.num}>
+            <div className={`pc-hs-txt ${i % 2 === 0 ? 'l' : 'r'}`} data-s={i + 1}>
+              <div className="pc-hs-num">{step.num}</div>
+              <h2>{step.title}</h2>
+              <p>{step.desc}</p>
+            </div>
+          </section>
+        ))}
+        <section className="pc-hs-sec pc-hs-end cream" id="pc-hs5">
+          <h2>Butter Chicken<br />With Rice</h2>
+          <Link href="/menu" className="pc-btn-primary">View menu &amp; order</Link>
+        </section>
       </div>
 
       <section className="pc-how-section">
@@ -190,6 +211,7 @@ export default function Home() {
       </section>
       <Footer />
       <WelcomeOfferPopup />
+      <HomeBowlScroll />
     </div>
   )
 }

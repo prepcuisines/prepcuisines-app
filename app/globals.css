@@ -847,3 +847,37 @@ html, body { margin: 0; padding: 0; }
     mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
   }
 }
+
+
+/* ---- Home: phone-only hero bowl scroll story (see HomeBowlScroll.tsx) ---- */
+.pc-hero-clean { display: none; }
+.pc-hs { display: none; }
+.pc-hs-bowl { display: none; }
+@media (max-width: 640px) {
+  .pc-hero-orig { display: none; }
+  .pc-hero-clean { display: block; }
+  .pc-how-section { display: none; }
+  .pc-hs { display: block; }
+  .pc-hs-sec { height: 62vh; height: 62svh; position: relative; display: flex; align-items: center; padding: 0 24px; }
+  .pc-hs-sec.cream { background: var(--pc-cream); color: var(--pc-green); }
+  .pc-hs-sec.olive { background: var(--pc-green); color: var(--pc-cream); }
+  .pc-hs-txt { position: relative; z-index: 3; width: 46%; opacity: 0; transform: translateY(24px); transition: opacity 0.6s, transform 0.6s; }
+  .pc-hs-txt.on { opacity: 1; transform: none; }
+  .pc-hs-txt.l { margin-right: auto; }
+  .pc-hs-txt.r { margin-left: auto; text-align: right; }
+  .pc-hs-num { font-family: var(--font-playfair), Georgia, serif; font-weight: 900; font-size: 64px; line-height: 1; color: var(--pc-gold); }
+  .pc-hs-txt h2 { font-family: var(--font-playfair), Georgia, serif; font-weight: 900; font-size: 26px; line-height: 1.05; margin-top: 8px; }
+  .pc-hs-txt p { font-size: 13px; line-height: 1.5; margin-top: 10px; opacity: 0.75; }
+  .pc-hs-end { height: 74vh; height: 74svh; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 2svh; text-align: center; gap: 16px; }
+  .pc-hs-end h2 { font-family: var(--font-playfair), Georgia, serif; font-weight: 900; font-size: 34px; line-height: 1; position: relative; z-index: 3; }
+  .pc-hs-end .pc-btn-primary { position: relative; z-index: 3; }
+  .pc-hs-bowl { display: block; position: fixed; left: 0; top: 0; z-index: 1; pointer-events: none; will-change: transform; }
+  .pc-hs-rot { position: relative; width: 100%; height: 100%; will-change: transform; }
+  .pc-hs-rot img { width: 100%; height: 100%; display: block; }
+  .pc-hs-tint { position: absolute; inset: 0; border-radius: 50%; background: rgba(45,53,16,0.57); pointer-events: none; }
+  .pc-hs-chip { position: absolute; font-size: 11px; font-weight: 700; letter-spacing: 0.6px; padding: 7px 12px; border-radius: 999px; background: #f5f1e8; color: var(--pc-green); white-space: nowrap; opacity: 0; transform: scale(0.8); transition: opacity 0.5s, transform 0.5s; }
+  .pc-hs-chip.on { opacity: 1; transform: none; }
+}
+@media (max-width: 640px) and (prefers-reduced-motion: reduce) {
+  .pc-hs-txt { opacity: 1; transform: none; transition: none; }
+}
