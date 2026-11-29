@@ -868,7 +868,10 @@ html, body { margin: 0; padding: 0; }
   .pc-hs-num { font-family: var(--font-playfair), Georgia, serif; font-weight: 900; font-size: 64px; line-height: 1; color: var(--pc-gold); }
   .pc-hs-txt h2 { font-family: var(--font-playfair), Georgia, serif; font-weight: 900; font-size: 26px; line-height: 1.05; margin-top: 8px; }
   .pc-hs-txt p { font-size: 13px; line-height: 1.5; margin-top: 10px; opacity: 0.75; }
-  .pc-hs-end { height: 74vh; height: 74svh; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 2svh; text-align: center; gap: 16px; }
+  .pc-hs-end { height: 100vh; height: 100svh; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 2svh; text-align: center; gap: 12px; }
+  .pc-hs-offer { position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 24px 12px; border-radius: 16px; border: 1px solid rgba(201,168,76,0.55); background: rgba(201,168,76,0.12); }
+  .pc-hs-offer strong { font-family: var(--font-playfair), Georgia, serif; font-weight: 900; font-size: 22px; line-height: 1.1; color: var(--pc-green); }
+  .pc-hs-offer span:last-child { font-size: 13px; font-weight: 600; color: rgba(45,53,16,0.75); }
   .pc-hs-end h2 { font-family: var(--font-playfair), Georgia, serif; font-weight: 900; font-size: 34px; line-height: 1; position: relative; z-index: 3; }
   .pc-hs-end .pc-btn-primary { position: relative; z-index: 3; }
   .pc-hs-bowl { display: block; position: fixed; left: 0; top: 0; z-index: 1; pointer-events: none; will-change: transform; }

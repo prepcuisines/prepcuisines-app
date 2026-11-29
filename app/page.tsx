@@ -120,7 +120,11 @@ export default function Home() {
         ))}
         <section className="pc-hs-sec pc-hs-end cream" id="pc-hs5">
           <h2>Butter Chicken<br />With Rice</h2>
-          <Link href="/menu" className="pc-btn-primary">View menu &amp; order</Link>
+          <div className="pc-hs-offer">
+            <strong>40% off your first order</strong>
+            <span>Then 20% off your next 5 orders</span>
+          </div>
+          <Link href="/menu" className="pc-btn-primary">Order now</Link>
         </section>
       </div>
 
