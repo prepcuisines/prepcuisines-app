@@ -870,7 +870,7 @@ html, body { margin: 0; padding: 0; }
   .pc-hs-txt p { font-size: 13px; line-height: 1.5; margin-top: 10px; opacity: 0.75; }
   /* sticky needs a wrapper that is not a scroll container */
   .pc-wrap { overflow-x: clip; }
-  .pc-hs-fin { position: relative; height: 460vh; height: 460svh; --k: 1; --rise: 0; --fl: .1; --fr: .1; --tape: 0; --lab: 0; --btn: 0; }
+  .pc-hs-fin { position: relative; height: 380vh; height: 380svh; --k: 1; --rise: 0; --fl: .1; --fr: .1; --tape: 0; --lab: 0; --btn: 0; }
   .pc-hs-fin-back, .pc-hs-fin-front { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
   .pc-hs-fin-back { z-index: 0; background: var(--pc-cream); }
   .pc-hs-fin-front { z-index: 2; margin-top: -100vh; margin-top: -100svh; pointer-events: none; }

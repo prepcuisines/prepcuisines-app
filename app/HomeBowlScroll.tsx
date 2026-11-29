@@ -43,8 +43,8 @@ export default function HomeBowlScroll() {
     let D = 0
     let C: number[] = [0]
     let Y: number[] = [0, 0, 0, 0, 0, 0]
-    let cur: { x: number; s: number; r: number; y: number; i: number; b: number; p: number } | null = null
-    const tgt = { x: 50, s: 1, r: 0, y: 0, i: 0, b: 0.64, p: 0 }
+    let cur: { x: number; s: number; r: number; y: number; i: number; b: number; p: number; u: number } | null = null
+    const tgt = { x: 50, s: 1, r: 0, y: 0, i: 0, b: 0.64, p: 0, u: 0 }
     let fin: HTMLElement | null = null
     let SL = 1 // scroll distance the finale stays pinned for
     let restY = 0 // where the bowl sits inside the box, from the top of the screen
@@ -126,7 +126,7 @@ export default function HomeBowlScroll() {
       const yStick = Y[0] - Y[1]
       // Finale: pinned while the box is built around the bowl, then it scrolls away with the page.
       const pf = clamp((y - C[L]) / SL, 0, 1)
-      const fall = ease(seg(pf, 0.22, 0.58))
+      const fall = ease(seg(pf, 0.1, 0.46))
       if (y > C[L] + SL) pinToPage(C[L] + SL + restY)
       else if (y >= C[L]) pinToScreen(lerp(Y[L], restY, fall))
       else if (k === 0 && yStick > 0 && y < yStick) pinToPage(Y[0])
@@ -138,8 +138,10 @@ export default function HomeBowlScroll() {
         tgt.r = lerp(R[L], R[L] + 380, fall)
       }
       tgt.p = pf
+      // the box starts rising while the finale is still scrolling into view
+      tgt.u = clamp((y - (C[L] - VH * 0.5)) / (VH * 0.5 + SL * 0.12), 0, 1)
       tgt.i = Math.max(0, Math.min(C.length - 1, k + t))
-      if (snap || !cur) cur = { x: tgt.x, s: tgt.s, r: tgt.r, y: tgt.y, i: tgt.i, b: tgt.b, p: tgt.p }
+      if (snap || !cur) cur = { x: tgt.x, s: tgt.s, r: tgt.r, y: tgt.y, i: tgt.i, b: tgt.b, p: tgt.p, u: tgt.u }
       if (!raf) raf = requestAnimationFrame(tick)
     }
 
@@ -148,7 +150,7 @@ export default function HomeBowlScroll() {
       if (!cur || !active) return
       let d = 0
       cur.y = tgt.y
-      ;(['x', 's', 'r', 'i', 'b', 'p'] as const).forEach((p) => {
+      ;(['x', 's', 'r', 'i', 'b', 'p', 'u'] as const).forEach((p) => {
         let n = cur![p] + (tgt[p] - cur![p]) * 0.18
         if (Math.abs(tgt[p] - n) < 0.002) n = tgt[p]
         d += Math.abs(tgt[p] - n)
@@ -162,12 +164,12 @@ export default function HomeBowlScroll() {
       tint.style.opacity = String(1 - q)
       if (fin) {
         const p = cur.p
-        fin.style.setProperty('--rise', String(ease(seg(p, 0.03, 0.25))))
-        fin.style.setProperty('--fl', String(0.1 + 0.9 * ease(seg(p, 0.58, 0.68))))
-        fin.style.setProperty('--fr', String(0.1 + 0.9 * ease(seg(p, 0.63, 0.73))))
-        fin.style.setProperty('--tape', String(ease(seg(p, 0.73, 0.83))))
-        fin.style.setProperty('--lab', String(ease(seg(p, 0.83, 0.91))))
-        fin.style.setProperty('--btn', String(ease(seg(p, 0.9, 0.98))))
+        fin.style.setProperty('--rise', String(ease(cur.u)))
+        fin.style.setProperty('--fl', String(0.1 + 0.9 * ease(seg(p, 0.46, 0.56))))
+        fin.style.setProperty('--fr', String(0.1 + 0.9 * ease(seg(p, 0.51, 0.61))))
+        fin.style.setProperty('--tape', String(ease(seg(p, 0.61, 0.71))))
+        fin.style.setProperty('--lab', String(ease(seg(p, 0.71, 0.8))))
+        fin.style.setProperty('--btn', String(ease(seg(p, 0.78, 0.88))))
       }
       const near = Math.round(cur.i)
       txts().forEach((el) => el.classList.toggle('on', Number(el.dataset.s) === near))
