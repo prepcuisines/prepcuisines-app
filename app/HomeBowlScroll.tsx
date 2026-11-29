@@ -48,7 +48,7 @@ export default function HomeBowlScroll() {
     let fin: HTMLElement | null = null
     let SL = 1 // scroll distance the finale stays pinned for
     let restY = 0 // where the bowl sits inside the box, from the top of the screen
-    let sFin = 1 // bowl scale when it is resting in the box
+    let kb = 1 // box scale
     let raf = 0
     let active = false
 
@@ -85,8 +85,8 @@ export default function HomeBowlScroll() {
       fin!.style.setProperty('--k', String(Math.max(0.5, kBox)))
       SL = Math.max(1, fin!.offsetHeight - (back ? back.offsetHeight : VH))
       restY = pack ? pack.offsetTop + pack.offsetHeight / 2 : VH * 0.46
-      sFin = (206 * Math.max(0.5, kBox)) / D
-      S[5] = 0.8 * sFin
+      kb = Math.max(0.5, kBox)
+      S[5] = (0.8 * 206 * kb) / D
       const ib = photo.getBoundingClientRect()
       X[0] = ((ib.left + X0 * ib.width) / pw) * 100
       S[0] = (D0 * ib.width) / D
@@ -124,19 +124,19 @@ export default function HomeBowlScroll() {
       }
       const L = C.length - 1
       const yStick = Y[0] - Y[1]
-      // Finale: pinned while the box is built around the bowl, then it scrolls away with the page.
+      // Finale: from here the bowl is a second copy that lives inside the pinned box layers
+      // (so it can never drift against the box); the screen-pinned copy is hidden.
       const pf = clamp((y - C[L]) / SL, 0, 1)
-      const fall = ease(seg(pf, 0.1, 0.46))
-      if (y > C[L] + SL) pinToPage(C[L] + SL + restY)
-      else if (y >= C[L]) pinToScreen(lerp(Y[L], restY, fall))
-      else if (k === 0 && yStick > 0 && y < yStick) pinToPage(Y[0])
-      else if (k === 0 && yStick <= 0) pinToScreen((Y[0] - y) * (1 - t) + Y[1] * t)
-      else pinToScreen(Y[Math.max(1, k)])
-      if (cur) cur.y = tgt.y
       if (y >= C[L]) {
-        tgt.s = lerp(S[L], sFin, fall)
-        tgt.r = lerp(R[L], R[L] + 380, fall)
+        bowl.style.visibility = 'hidden'
+        pinToScreen(Y[L])
+      } else {
+        bowl.style.visibility = ''
+        if (k === 0 && yStick > 0 && y < yStick) pinToPage(Y[0])
+        else if (k === 0 && yStick <= 0) pinToScreen((Y[0] - y) * (1 - t) + Y[1] * t)
+        else pinToScreen(Y[Math.max(1, k)])
       }
+      if (cur) cur.y = tgt.y
       tgt.p = pf
       // the box starts rising while the finale is still scrolling into view
       tgt.u = clamp((y - (C[L] - VH * 0.5)) / (VH * 0.5 + SL * 0.12), 0, 1)
@@ -164,12 +164,15 @@ export default function HomeBowlScroll() {
       tint.style.opacity = String(1 - q)
       if (fin) {
         const p = cur.p
+        const fl = ease(seg(p, 0.08, 0.42))
+        const mb = fin.querySelector<HTMLElement>('.pc-hs-mbowl')
+        if (mb) mb.style.transform = `translateY(${((VH * 0.5 - restY) / kb) * (1 - fl)}px) rotate(${R[5] + 380 * fl}deg) scale(${0.8 + 0.2 * fl})`
         fin.style.setProperty('--rise', String(ease(cur.u)))
-        fin.style.setProperty('--fl', String(0.1 + 0.9 * ease(seg(p, 0.46, 0.56))))
-        fin.style.setProperty('--fr', String(0.1 + 0.9 * ease(seg(p, 0.51, 0.61))))
-        fin.style.setProperty('--tape', String(ease(seg(p, 0.61, 0.71))))
-        fin.style.setProperty('--lab', String(ease(seg(p, 0.71, 0.8))))
-        fin.style.setProperty('--btn', String(ease(seg(p, 0.71, 0.8))))
+        fin.style.setProperty('--fl', String(0.1 + 0.9 * ease(seg(p, 0.42, 0.52))))
+        fin.style.setProperty('--fr', String(0.1 + 0.9 * ease(seg(p, 0.47, 0.57))))
+        fin.style.setProperty('--tape', String(ease(seg(p, 0.57, 0.68))))
+        fin.style.setProperty('--lab', String(ease(seg(p, 0.68, 0.78))))
+        fin.style.setProperty('--btn', String(ease(seg(p, 0.68, 0.78))))
       }
       const near = Math.round(cur.i)
       txts().forEach((el) => el.classList.toggle('on', Number(el.dataset.s) === near))

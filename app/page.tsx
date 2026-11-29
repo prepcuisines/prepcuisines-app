@@ -126,6 +126,14 @@ export default function Home() {
               <div className="pc-hs-body"><div className="pc-hs-open" /></div>
             </div>
           </div>
+          <div className="pc-hs-fin-mid">
+            <div className="pc-hs-pack">
+              <div className="pc-hs-mbowl">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/bowl-hero.webp" alt="" />
+              </div>
+            </div>
+          </div>
           <div className="pc-hs-fin-front">
             <div className="pc-hs-pack">
               <div className="pc-hs-flap fl" />

@@ -870,9 +870,12 @@ html, body { margin: 0; padding: 0; }
   .pc-hs-txt p { font-size: 13px; line-height: 1.5; margin-top: 10px; opacity: 0.75; }
   /* sticky needs a wrapper that is not a scroll container */
   .pc-wrap { overflow-x: clip; }
-  .pc-hs-fin { position: relative; height: 380vh; height: 380svh; --k: 1; --rise: 0; --fl: .1; --fr: .1; --tape: 0; --lab: 0; --btn: 0; }
-  .pc-hs-fin-back, .pc-hs-fin-front { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+  .pc-hs-fin { position: relative; height: 290vh; height: 290svh; --k: 1; --rise: 0; --fl: .1; --fr: .1; --tape: 0; --lab: 0; --btn: 0; }
+  .pc-hs-fin-back, .pc-hs-fin-mid, .pc-hs-fin-front { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
   .pc-hs-fin-back { z-index: 0; background: var(--pc-cream); }
+  .pc-hs-fin-mid { z-index: 1; margin-top: -100vh; margin-top: -100svh; pointer-events: none; }
+  .pc-hs-mbowl { position: absolute; left: 47px; top: 47px; width: 206px; height: 206px; will-change: transform; }
+  .pc-hs-mbowl img { width: 100%; height: 100%; display: block; filter: drop-shadow(0 18px 22px rgba(0,0,0,0.4)); }
   .pc-hs-fin-front { z-index: 2; margin-top: -100vh; margin-top: -100svh; pointer-events: none; }
   .pc-hs-pack { position: absolute; left: 50%; top: 46%; width: 300px; height: 300px; margin: -150px 0 0 -150px; transform: scale(var(--k)); }
   .pc-hs-body { position: absolute; inset: 0; background: #3d4818; border-radius: 12px; box-shadow: 0 22px 34px rgba(0,0,0,0.3); opacity: var(--rise); transform: translateY(calc((1 - var(--rise)) * 110px)); }
