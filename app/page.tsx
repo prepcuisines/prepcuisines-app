@@ -184,6 +184,28 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="pc-testimonials-section">
+        <div className="pc-section-eyebrow centered">Real customers. Real results.</div>
+        <h2 className="pc-section-title" style={{ textAlign: 'center' }}>What our <em>community</em> says</h2>
+        <div className="pc-testimonials-grid">
+          {testimonials.map((t) => (
+            <div className="pc-testimonial-card" key={t.name}>
+              <div className="pc-testimonial-stars">
+                {[...Array(5)].map((_, i) => <span className="pc-star" key={i}>★</span>)}
+              </div>
+              <p className="pc-testimonial-quote">&ldquo;{t.quote}&rdquo;</p>
+              <div className="pc-testimonial-author">
+                <div className="pc-testimonial-avatar">{t.name[0]}</div>
+                <div>
+                  <span className="pc-testimonial-name">{t.name}</span>
+                  <span className="pc-testimonial-role">{t.role}</span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <section className="pc-plans-section">
         <div className="pc-section-eyebrow centered">Built for your goals</div>
         <h2 className="pc-section-title" style={{ textAlign: 'center' }}>Choose your <em>plan</em></h2>
@@ -205,28 +227,6 @@ export default function Home() {
         </div>
         <div className="pc-plans-cta">
           <Link href="/menu" className="pc-plans-view-menu-btn">View Menu</Link>
-        </div>
-      </section>
-
-      <section className="pc-testimonials-section">
-        <div className="pc-section-eyebrow centered">Real customers. Real results.</div>
-        <h2 className="pc-section-title" style={{ textAlign: 'center' }}>What our <em>community</em> says</h2>
-        <div className="pc-testimonials-grid">
-          {testimonials.map((t) => (
-            <div className="pc-testimonial-card" key={t.name}>
-              <div className="pc-testimonial-stars">
-                {[...Array(5)].map((_, i) => <span className="pc-star" key={i}>★</span>)}
-              </div>
-              <p className="pc-testimonial-quote">&ldquo;{t.quote}&rdquo;</p>
-              <div className="pc-testimonial-author">
-                <div className="pc-testimonial-avatar">{t.name[0]}</div>
-                <div>
-                  <span className="pc-testimonial-name">{t.name}</span>
-                  <span className="pc-testimonial-role">{t.role}</span>
-                </div>
-              </div>
-            </div>
-          ))}
         </div>
       </section>
 

@@ -870,6 +870,16 @@ html, body { margin: 0; padding: 0; }
   .pc-hs-num { font-family: var(--font-playfair), Georgia, serif; font-weight: 900; font-size: 64px; line-height: 1; color: var(--pc-gold); }
   .pc-hs-txt h2 { font-family: var(--font-playfair), Georgia, serif; font-weight: 900; font-size: 26px; line-height: 1.05; margin-top: 8px; }
   .pc-hs-txt p { font-size: 13px; line-height: 1.5; margin-top: 10px; opacity: 0.75; }
+  /* Reviews: dark section with swipeable cards */
+  .pc-testimonials-section { background: var(--pc-green); padding-top: 56px; padding-bottom: 40px; }
+  .pc-testimonials-section .pc-section-eyebrow { font-size: 11px; letter-spacing: 0.18em; }
+  .pc-testimonials-section .pc-section-title { color: var(--pc-cream); }
+  .pc-testimonials-section .pc-section-title em { color: var(--pc-gold); }
+  .pc-testimonials-grid { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 30px -20px 0; padding: 0 20px 8px; scrollbar-width: none; }
+  .pc-testimonials-grid::-webkit-scrollbar { display: none; }
+  .pc-testimonial-card { flex: 0 0 82%; min-width: 0; scroll-snap-align: center; background: var(--pc-cream); border: 0; padding: 24px 22px 20px; box-shadow: 0 14px 30px rgba(0,0,0,0.28); }
+  .pc-testimonial-card:hover { transform: none; box-shadow: 0 14px 30px rgba(0,0,0,0.28); }
+  .pc-testimonial-quote { font-family: var(--font-playfair), Georgia, serif; font-weight: 700; font-size: 18px; line-height: 1.4; margin-bottom: 18px; }
   /* sticky needs a wrapper that is not a scroll container */
   .pc-wrap { overflow-x: clip; }
   .pc-hs-fin { position: relative; height: 290vh; height: 290svh; --k: 1; --rise: 0; --fl: .1; --fr: .1; --tape: 0; --lab: 0; --btn: 0; }
