@@ -113,6 +113,8 @@ html, body { margin: 0; padding: 0; }
 .pc-testimonials-section { background: var(--pc-cream); padding: 100px 80px; }
 .pc-testimonials-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 56px; }
 .pc-testimonial-card { background: var(--pc-white); border-radius: 16px; padding: 32px; border: 1px solid rgba(45,53,16,0.07); transition: transform 0.3s ease, box-shadow 0.3s ease; }
+/* Wide screens show the first 6 reviews; phones swipe through all of them */
+.pc-testimonial-card:nth-child(n+7) { display: none; }
 .pc-testimonial-card:hover { transform: translateY(-4px); box-shadow: 0 16px 48px rgba(45,53,16,0.1); }
 .pc-testimonial-stars { display: flex; gap: 3px; margin-bottom: 18px; }
 .pc-star { color: var(--pc-gold); font-size: 17px; }
@@ -875,8 +877,9 @@ html, body { margin: 0; padding: 0; }
   .pc-testimonials-section .pc-section-eyebrow { font-size: 11px; letter-spacing: 0.18em; }
   .pc-testimonials-section .pc-section-title { color: var(--pc-cream); }
   .pc-testimonials-section .pc-section-title em { color: var(--pc-gold); }
-  .pc-testimonials-grid { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 30px -20px 0; padding: 0 20px 8px; scrollbar-width: none; }
+  .pc-testimonials-grid { display: flex; align-items: flex-start; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 30px -20px 0; padding: 0 20px 8px; scrollbar-width: none; }
   .pc-testimonials-grid::-webkit-scrollbar { display: none; }
+  .pc-testimonial-card:nth-child(n+7) { display: block; }
   .pc-testimonial-card { flex: 0 0 82%; min-width: 0; scroll-snap-align: center; background: var(--pc-cream); border: 0; padding: 24px 22px 20px; box-shadow: 0 14px 30px rgba(0,0,0,0.28); }
   .pc-testimonial-card:hover { transform: none; box-shadow: 0 14px 30px rgba(0,0,0,0.28); }
   .pc-testimonial-quote { font-family: var(--font-playfair), Georgia, serif; font-weight: 700; font-size: 18px; line-height: 1.4; margin-bottom: 18px; }

@@ -27,6 +27,19 @@ const plans = [
 ]
 
 const testimonials = [
+  { quote: "Couldn't recommend these meals enough. They're delicious, filling, and make staying in a calorie deficit really easy. Delivery to Manchester has been great, everything arrives fresh and the convenience has been a huge help during a stressful time.", name: "Caolinn Murphy", role: 'Google review' },
+  { quote: "I would recommend Prep Cuisines to anyone — it has been an absolute game changer for me and my family. Food and service is brilliant.", name: "Jack Tomlinson", role: 'Google review' },
+  { quote: "Great service and really good food. Everything was packaged really well, was fresh, and made the week a lot easier. Definitely recommend.", name: "Grace Cure", role: 'Google review' },
+  { quote: "This was my first time trying any meal prep service and so far I'm blown away. Prepcuisines completely won me over!", name: "Nagina Gulzar", role: 'Google review' },
+  { quote: "Prepcuisines delivered the meals on time, boxed up well, tasted absolutely delicious. I will definitely be ordering again soon.", name: "Fasil Mahmood", role: 'Google review' },
+  { quote: "Amazing food, full of flavour. Perfect prep for work — first time order and will definitely order again!", name: "Lee Wedgwood", role: 'Google review' },
+  { quote: "Really yummy meals and so convenient. Will definitely use again!!!", name: "Emily Shakesby", role: 'Google review' },
+  { quote: "A healthy and tasty range of food with plenty of choice. All meals are fresh and straightforward to prepare. I'll definitely be returning.", name: "Nahi A", role: 'Google review' },
+  { quote: "Food quality and taste is great. As a type 2 diabetic with an extremely busy job, this prep service has been a game changer for me.", name: "Shahzia Akhtar", role: 'Google review' },
+  { quote: "Great variety of meals, a healthy way to eat. The meals were delivered to our home — really impressed.", name: "Ruth Rosenau", role: 'Google review' },
+  { quote: "I've been using Prep Cuisine since September and it's made life really easy for me.", name: "Siraaj Khalid", role: 'Google review' },
+  { quote: "Really nice and affordable. Went to pick up from the shop and they were friendly — the food was freshly made. Would recommend!", name: "Japheth Benet", role: 'Google review' },
+  { quote: "Lovely variety of foods and flavour, definitely recommend to anyone needing help on a fitness journey.", name: "Taz Gill", role: 'Google review' },
   { quote: "I've tried every meal prep service out there. Prepcuisines is the only one that actually tastes like real food. My macros have never been more on point.", name: 'Jack Tomlinson', role: 'customer · 8 months' },
   { quote: "Ordered for my son and in just 5 weeks he lost 6kg. Food quality is high and tastes amazing. Overall experience has been very positive.", name: 'Tam', role: 'customer · 4 months' },
   { quote: "Tried other options before but switched to prepcuisines because the food tastes unbelievable, is well priced and delivered conveniently. Really good options each week too and the portions are generous.", name: 'Theo', role: 'Experienced customer · 1 month' },
@@ -189,7 +202,7 @@ export default function Home() {
         <h2 className="pc-section-title" style={{ textAlign: 'center' }}>What our <em>community</em> says</h2>
         <div className="pc-testimonials-grid">
           {testimonials.map((t) => (
-            <div className="pc-testimonial-card" key={t.name}>
+            <div className="pc-testimonial-card" key={`${t.name}-${t.role}-${t.quote.slice(0, 12)}`}>
               <div className="pc-testimonial-stars">
                 {[...Array(5)].map((_, i) => <span className="pc-star" key={i}>★</span>)}
               </div>
