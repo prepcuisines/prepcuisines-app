@@ -169,7 +169,7 @@ export default function HomeBowlScroll() {
         fin.style.setProperty('--fr', String(0.1 + 0.9 * ease(seg(p, 0.51, 0.61))))
         fin.style.setProperty('--tape', String(ease(seg(p, 0.61, 0.71))))
         fin.style.setProperty('--lab', String(ease(seg(p, 0.71, 0.8))))
-        fin.style.setProperty('--btn', String(ease(seg(p, 0.78, 0.88))))
+        fin.style.setProperty('--btn', String(ease(seg(p, 0.71, 0.8))))
       }
       const near = Math.round(cur.i)
       txts().forEach((el) => el.classList.toggle('on', Number(el.dataset.s) === near))
