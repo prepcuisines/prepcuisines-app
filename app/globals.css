@@ -865,6 +865,8 @@ html, body { margin: 0; padding: 0; }
   .pc-hs-txt.on { opacity: 1; transform: none; }
   .pc-hs-txt.l { margin-right: auto; }
   .pc-hs-txt.r { margin-left: auto; text-align: right; }
+  .pc-hs-head { position: absolute; top: 26px; left: 0; right: 0; text-align: center; font-family: var(--font-playfair), Georgia, serif; font-weight: 900; font-size: 30px; line-height: 1; color: var(--pc-green); margin: 0; }
+  .pc-hs-head::after { content: ""; display: block; width: 44px; height: 2px; background: var(--pc-gold); margin: 12px auto 0; }
   .pc-hs-num { font-family: var(--font-playfair), Georgia, serif; font-weight: 900; font-size: 64px; line-height: 1; color: var(--pc-gold); }
   .pc-hs-txt h2 { font-family: var(--font-playfair), Georgia, serif; font-weight: 900; font-size: 26px; line-height: 1.05; margin-top: 8px; }
   .pc-hs-txt p { font-size: 13px; line-height: 1.5; margin-top: 10px; opacity: 0.75; }

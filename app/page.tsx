@@ -111,6 +111,7 @@ export default function Home() {
       <div className="pc-hs">
         {steps.map((step, i) => (
           <section className={`pc-hs-sec ${i % 2 === 0 ? 'cream' : 'olive'}`} id={`pc-hs${i + 1}`} key={step.num}>
+            {i === 0 && <h2 className="pc-hs-head">How it works</h2>}
             <div className={`pc-hs-txt ${i % 2 === 0 ? 'l' : 'r'}`} data-s={i + 1}>
               <div className="pc-hs-num">{step.num}</div>
               <h2>{step.title}</h2>
