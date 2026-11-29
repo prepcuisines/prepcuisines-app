@@ -50,6 +50,21 @@ async function calculateOrderWeight(
   return Math.round(totalKg * 100) / 100
 }
 
+const FALLBACK_EMAIL = 'info@prepcuisines.co.uk'
+const FALLBACK_PHONE = '07898730626'
+
+const looksLikeEmail = (v: string | null | undefined) => !!v && /^\S+@\S+\.\S+$/.test(v.trim())
+
+// UK numbers to 07... form: +44 7... / 44 7... / 7... (missing leading 0) all become 07...
+function normalisePhone(raw: string | null | undefined): string {
+  const digits = (raw || '').replace(/[^\d+]/g, '')
+  if (!digits || looksLikeEmail(raw)) return ''
+  if (digits.startsWith('+44')) return '0' + digits.slice(3)
+  if (digits.startsWith('44') && digits.length >= 12) return '0' + digits.slice(2)
+  if (/^[1-9]\d{9}$/.test(digits)) return '0' + digits
+  return digits.slice(0, 15)
+}
+
 // Deliberately a manual, per-order action — not automatic — since this
 // creates a REAL shipment through Live DPD credentials, and DPD requires
 // formal sign-off on label output before live shipping is fully approved.
@@ -66,7 +81,7 @@ export async function POST(req: NextRequest) {
   const { data: order, error } = await supabase
     .from('customer_window_orders')
     .select(
-      'id, delivery_day, items, ship_full_name, ship_phone, ship_email, ship_house_number, ship_street, ship_postcode, delivery_instructions, dpd_shipment_id, dpd_consignment_number, menu_windows(delivery_day, week_start_date)'
+      'id, customer_id, delivery_day, items, ship_full_name, ship_phone, ship_email, ship_house_number, ship_street, ship_postcode, delivery_instructions, dpd_shipment_id, dpd_consignment_number, menu_windows(delivery_day, week_start_date)'
     )
     .eq('id', orderId)
     .maybeSingle()
@@ -109,6 +124,23 @@ export async function POST(req: NextRequest) {
     )
   }
 
+  // Email for DPD's tracking notifications: the order's own email, else the customer's
+  // profile email, else the shop address. An email saved in the phone field counts too.
+  let profile: { email?: string | null; phone?: string | null } | null = null
+  if (order.customer_id) {
+    const { data } = await supabase
+      .from('customer_profiles')
+      .select('email, phone')
+      .eq('id', order.customer_id)
+      .maybeSingle()
+    profile = data
+  }
+  const deliveryEmail =
+    [order.ship_email, order.ship_phone, profile?.email].find((v) => looksLikeEmail(v))?.trim() ||
+    FALLBACK_EMAIL
+  const deliveryPhone =
+    normalisePhone(order.ship_phone) || normalisePhone(profile?.phone) || FALLBACK_PHONE
+
   const calculatedWeight = await calculateOrderWeight(order.items || [])
   // Minimum of 0.5kg so an empty/edge-case order doesn't get sent as
   // effectively weightless.
@@ -139,11 +171,10 @@ export async function POST(req: NextRequest) {
         // DPD only accepts digits with an optional leading + — strip
         // spaces, brackets, and dashes that are otherwise fine to store
         // normally.
-        telephone: order.ship_phone
-          ? order.ship_phone.replace(/[^\d+]/g, '').slice(0, 15)
-          : undefined,
+        telephone: deliveryPhone,
       },
-      deliveryEmail: order.ship_email || undefined,
+      deliveryEmail,
+      deliveryMobile: /^07\d{9}$/.test(deliveryPhone) ? deliveryPhone : undefined,
       // DPD rejects this field past some undocumented length - no official
       // number found, but a 61-character instruction has failed with
       // "maximum length exceeded" before, so keeping this conservative.
