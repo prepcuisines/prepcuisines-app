@@ -162,6 +162,10 @@ export default function Home() {
               </div>
             </div>
             <div className="pc-hs-cta"><Link href="/menu" className="pc-btn-primary">Order now</Link></div>
+            <div className="pc-hs-scroll" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v15M5 12.5l7 7 7-7" /></svg>
+              <span>See what our community says about our meal preps</span>
+            </div>
           </div>
         </section>
       </div>

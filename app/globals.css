@@ -913,6 +913,10 @@ html, body { margin: 0; padding: 0; }
   .pc-hs-label .f { font-family: var(--font-playfair), Georgia, serif; font-style: italic; font-weight: 700; font-size: 15px; margin-top: 3px; }
   .pc-hs-cta { position: absolute; left: 0; right: 0; top: calc(46% + 150px * var(--k) + 28px); text-align: center; opacity: var(--btn); transform: translateY(calc((1 - var(--btn)) * 18px)); }
   .pc-hs-cta .pc-btn-primary { pointer-events: auto; }
+  .pc-hs-scroll { position: absolute; left: 0; right: 0; top: calc(46% + 150px * var(--k) + 112px); display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0 44px; text-align: center; color: var(--pc-green); opacity: var(--btn); }
+  .pc-hs-scroll svg { animation: pc-hs-nudge 1.6s ease-in-out infinite; }
+  .pc-hs-scroll span { font-family: var(--font-playfair), Georgia, serif; font-style: italic; font-weight: 700; font-size: 16px; line-height: 1.35; }
+  @keyframes pc-hs-nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
   .pc-hs-bowl { display: block; position: fixed; left: 0; top: 0; z-index: 1; pointer-events: none; will-change: transform; }
   .pc-hs-rot { position: relative; width: 100%; height: 100%; will-change: transform; }
   .pc-hs-rot img { width: 100%; height: 100%; display: block; }
@@ -922,4 +926,5 @@ html, body { margin: 0; padding: 0; }
 }
 @media (max-width: 640px) and (prefers-reduced-motion: reduce) {
   .pc-hs-txt { opacity: 1; transform: none; transition: none; }
+  .pc-hs-scroll svg { animation: none; }
 }
