@@ -127,6 +127,8 @@ export default function HomeBowlScroll() {
       // Finale: from here the bowl is a second copy that lives inside the pinned box layers
       // (so it can never drift against the box); the screen-pinned copy is hidden.
       const pf = clamp((y - C[L]) / SL, 0, 1)
+      const mbowl = fin ? fin.querySelector<HTMLElement>('.pc-hs-mbowl') : null
+      if (mbowl) mbowl.style.visibility = y >= C[L] ? 'visible' : 'hidden'
       if (y >= C[L]) {
         bowl.style.visibility = 'hidden'
         pinToScreen(Y[L])
