@@ -40,9 +40,9 @@ const testimonials = [
   { quote: "I've been using Prep Cuisine since September and it's made life really easy for me.", name: "Siraaj Khalid", role: 'Google review' },
   { quote: "Really nice and affordable. Went to pick up from the shop and they were friendly — the food was freshly made. Would recommend!", name: "Japheth Benet", role: 'Google review' },
   { quote: "Lovely variety of foods and flavour, definitely recommend to anyone needing help on a fitness journey.", name: "Taz Gill", role: 'Google review' },
-  { quote: "I've tried every meal prep service out there. Prepcuisines is the only one that actually tastes like real food. My macros have never been more on point.", name: 'Jack Tomlinson', role: 'customer · 8 months' },
-  { quote: "Ordered for my son and in just 5 weeks he lost 6kg. Food quality is high and tastes amazing. Overall experience has been very positive.", name: 'Tam', role: 'customer · 4 months' },
-  { quote: "Tried other options before but switched to prepcuisines because the food tastes unbelievable, is well priced and delivered conveniently. Really good options each week too and the portions are generous.", name: 'Theo', role: 'Experienced customer · 1 month' },
+  { quote: "I've tried every meal prep service out there. Prepcuisines is the only one that actually tastes like real food. My macros have never been more on point.", name: 'Jack Tomlinson', role: '' },
+  { quote: "Ordered for my son and in just 5 weeks he lost 6kg. Food quality is high and tastes amazing. Overall experience has been very positive.", name: 'Tam', role: '' },
+  { quote: "Tried other options before but switched to prepcuisines because the food tastes unbelievable, is well priced and delivered conveniently. Really good options each week too and the portions are generous.", name: 'Theo', role: '' },
 ]
 
 export default function Home() {
@@ -211,7 +211,7 @@ export default function Home() {
                 <div className="pc-testimonial-avatar">{t.name[0]}</div>
                 <div>
                   <span className="pc-testimonial-name">{t.name}</span>
-                  <span className="pc-testimonial-role">{t.role}</span>
+                  {t.role && <span className="pc-testimonial-role">{t.role}</span>}
                 </div>
               </div>
             </div>
