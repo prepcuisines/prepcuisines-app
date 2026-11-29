@@ -4,13 +4,14 @@ import { useEffect, useRef } from 'react'
 
 // Mobile-only scroll story on the home page. A copy of the hero bowl sits on
 // top of the (bowl-less) hero photo, lifts out as you scroll, rides down the
-// "how it works" steps, and lands above the final "View menu & order" call
-// to action. On desktop (above 640px) nothing here runs and the original
+// "how it works" steps, and finally drops into a delivery box which is then
+// sealed, with the new-customer offer stuck on the lid. On desktop (above 640px) nothing here runs and the original
 // hero and step cards are shown, unchanged.
 //
 // Layout facts it relies on:
 //   #pc-hero-clean   the bowl-less hero photo (mobile image)
-//   #pc-hs1..#pc-hs5 the four step sections and the finale section
+//   #pc-hs1..#pc-hs4 the four step sections
+//   #pc-hs5          the tall finale track (sticky box + lid layers inside it)
 //   .pc-hs-txt       step text blocks (data-s = step number), faded in when
 //                    the bowl is next to them
 //   .pc-hs-chip      small labels around the bowl (data-c = step number)
@@ -42,13 +43,19 @@ export default function HomeBowlScroll() {
     let D = 0
     let C: number[] = [0]
     let Y: number[] = [0, 0, 0, 0, 0, 0]
-    let cur: { x: number; s: number; r: number; y: number; i: number; b: number } | null = null
-    const tgt = { x: 50, s: 1, r: 0, y: 0, i: 0, b: 0.64 }
+    let cur: { x: number; s: number; r: number; y: number; i: number; b: number; p: number } | null = null
+    const tgt = { x: 50, s: 1, r: 0, y: 0, i: 0, b: 0.64, p: 0 }
+    let fin: HTMLElement | null = null
+    let SL = 1 // scroll distance the finale stays pinned for
+    let restY = 0 // where the bowl sits inside the box, from the top of the screen
+    let sFin = 1 // bowl scale when it is resting in the box
     let raf = 0
     let active = false
 
     const ease = (t: number) => t * t * (3 - 2 * t)
     const lerp = (a: number, b: number, t: number) => a + (b - a) * t
+    const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x))
+    const seg = (p: number, a: number, b: number) => clamp((p - a) / (b - a), 0, 1)
 
     const txts = () => Array.from(document.querySelectorAll<HTMLElement>('.pc-hs-txt'))
     const chips = () => Array.from(bowl.querySelectorAll<HTMLElement>('.pc-hs-chip'))
@@ -68,8 +75,18 @@ export default function HomeBowlScroll() {
       C = [0]
       for (let k = 1; k < secs.length; k++) {
         const r = secs[k]!.getBoundingClientRect()
-        C.push(r.top + window.scrollY + r.height / 2 - VH / 2)
+        // the finale track starts pinning as soon as its top reaches the screen top
+        C.push(k === secs.length - 1 ? r.top + window.scrollY : r.top + window.scrollY + r.height / 2 - VH / 2)
       }
+      fin = secs[secs.length - 1]
+      const back = fin!.querySelector<HTMLElement>('.pc-hs-fin-back')
+      const pack = back?.querySelector<HTMLElement>('.pc-hs-pack')
+      const kBox = Math.min(1.17, (VH - 230) / 300, (pw - 40) / 300)
+      fin!.style.setProperty('--k', String(Math.max(0.5, kBox)))
+      SL = Math.max(1, fin!.offsetHeight - (back ? back.offsetHeight : VH))
+      restY = pack ? pack.offsetTop + pack.offsetHeight / 2 : VH * 0.46
+      sFin = (206 * Math.max(0.5, kBox)) / D
+      S[5] = 0.8 * sFin
       const ib = photo.getBoundingClientRect()
       X[0] = ((ib.left + X0 * ib.width) / pw) * 100
       S[0] = (D0 * ib.width) / D
@@ -107,13 +124,22 @@ export default function HomeBowlScroll() {
       }
       const L = C.length - 1
       const yStick = Y[0] - Y[1]
-      if (y > C[L]) pinToPage(C[L] + Y[L])
+      // Finale: pinned while the box is built around the bowl, then it scrolls away with the page.
+      const pf = clamp((y - C[L]) / SL, 0, 1)
+      const fall = ease(seg(pf, 0.22, 0.58))
+      if (y > C[L] + SL) pinToPage(C[L] + SL + restY)
+      else if (y >= C[L]) pinToScreen(lerp(Y[L], restY, fall))
       else if (k === 0 && yStick > 0 && y < yStick) pinToPage(Y[0])
       else if (k === 0 && yStick <= 0) pinToScreen((Y[0] - y) * (1 - t) + Y[1] * t)
       else pinToScreen(Y[Math.max(1, k)])
       if (cur) cur.y = tgt.y
+      if (y >= C[L]) {
+        tgt.s = lerp(S[L], sFin, fall)
+        tgt.r = lerp(R[L], R[L] + 380, fall)
+      }
+      tgt.p = pf
       tgt.i = Math.max(0, Math.min(C.length - 1, k + t))
-      if (snap || !cur) cur = { x: tgt.x, s: tgt.s, r: tgt.r, y: tgt.y, i: tgt.i, b: tgt.b }
+      if (snap || !cur) cur = { x: tgt.x, s: tgt.s, r: tgt.r, y: tgt.y, i: tgt.i, b: tgt.b, p: tgt.p }
       if (!raf) raf = requestAnimationFrame(tick)
     }
 
@@ -122,7 +148,7 @@ export default function HomeBowlScroll() {
       if (!cur || !active) return
       let d = 0
       cur.y = tgt.y
-      ;(['x', 's', 'r', 'i', 'b'] as const).forEach((p) => {
+      ;(['x', 's', 'r', 'i', 'b', 'p'] as const).forEach((p) => {
         let n = cur![p] + (tgt[p] - cur![p]) * 0.18
         if (Math.abs(tgt[p] - n) < 0.002) n = tgt[p]
         d += Math.abs(tgt[p] - n)
@@ -134,6 +160,15 @@ export default function HomeBowlScroll() {
       const q = (cur.b - 0.64) / 0.36
       img.style.filter = `drop-shadow(0 ${4 + 14 * q}px 22px rgba(0,0,0,${0.15 + 0.25 * q}))`
       tint.style.opacity = String(1 - q)
+      if (fin) {
+        const p = cur.p
+        fin.style.setProperty('--rise', String(ease(seg(p, 0.03, 0.25))))
+        fin.style.setProperty('--fl', String(0.1 + 0.9 * ease(seg(p, 0.58, 0.68))))
+        fin.style.setProperty('--fr', String(0.1 + 0.9 * ease(seg(p, 0.63, 0.73))))
+        fin.style.setProperty('--tape', String(ease(seg(p, 0.73, 0.83))))
+        fin.style.setProperty('--lab', String(ease(seg(p, 0.83, 0.91))))
+        fin.style.setProperty('--btn', String(ease(seg(p, 0.9, 0.98))))
+      }
       const near = Math.round(cur.i)
       txts().forEach((el) => el.classList.toggle('on', Number(el.dataset.s) === near))
       chips().forEach((c) => c.classList.toggle('on', Number(c.dataset.c) === near))

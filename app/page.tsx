@@ -118,13 +118,29 @@ export default function Home() {
             </div>
           </section>
         ))}
-        <section className="pc-hs-sec pc-hs-end cream" id="pc-hs5">
-          <h2>Butter Chicken<br />With Rice</h2>
-          <div className="pc-hs-offer">
-            <strong>40% off your first order</strong>
-            <span>Then 20% off your next 5 orders</span>
+        {/* Finale: the bowl is lowered into a delivery box, the box is sealed and the offer is stuck on top.
+            Two sticky layers (box behind the bowl, lid in front of it) so the bowl can sit between them. */}
+        <section className="pc-hs-fin" id="pc-hs5">
+          <div className="pc-hs-fin-back">
+            <div className="pc-hs-pack">
+              <div className="pc-hs-body"><div className="pc-hs-open" /></div>
+            </div>
           </div>
-          <Link href="/menu" className="pc-btn-primary">Order now</Link>
+          <div className="pc-hs-fin-front">
+            <div className="pc-hs-pack">
+              <div className="pc-hs-flap fl" />
+              <div className="pc-hs-flap fr" />
+              <div className="pc-hs-tape"><span>prepcuisines · prepcuisines · prepcuisines · prepcuisines</span></div>
+              <div className="pc-hs-label">
+                <div className="a">Start your first delivery</div>
+                <div className="b">40% OFF</div>
+                <div className="d" />
+                <div className="e"><em>+</em> 20% OFF</div>
+                <div className="f">your next 5 orders</div>
+              </div>
+            </div>
+            <div className="pc-hs-cta"><Link href="/menu" className="pc-btn-primary">Order now</Link></div>
+          </div>
         </section>
       </div>
 
