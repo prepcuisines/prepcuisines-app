@@ -161,7 +161,23 @@ export default function ExtrasClient({ initial, token }: { initial: ExtrasDrop |
                 <input type="text" name="website" value={f.website} onChange={set('website')} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px', height: 0, width: 0, opacity: 0 }} />
               </div>
 
-              <div style={{ borderTop: '1px solid #eee', marginTop: 16, paddingTop: 12, fontSize: 15 }}>
+              <div style={{ borderTop: '1px solid #eee', marginTop: 16, paddingTop: 14 }}>
+                <h2 style={{ fontFamily: 'Georgia, serif', fontWeight: 400, fontSize: 22, margin: '0 0 10px' }}>Your order</h2>
+                <div style={{ display: 'grid', gap: 8 }}>
+                  {chosen.map((i) => {
+                    const n = Math.min(qty[i.id] || 0, i.available)
+                    return (
+                      <div key={i.id} style={{ display: 'flex', gap: 10, alignItems: 'baseline', fontSize: 15, lineHeight: 1.35 }}>
+                        <span style={{ fontWeight: 800, minWidth: 28 }}>{n}×</span>
+                        <span style={{ flex: 1 }}>{i.name}</span>
+                        <span style={{ fontWeight: 700 }}>{gbp(i.price * n)}</span>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+
+              <div style={{ borderTop: '1px solid #eee', marginTop: 14, paddingTop: 12, fontSize: 15 }}>
                 <Row label="Meals" value={gbp(subtotal)} />
                 <Row label="Stoke delivery" value={gbp(delivery)} />
                 <Row label="Total" value={gbp(subtotal + delivery)} bold />
