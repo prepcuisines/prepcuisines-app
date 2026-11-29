@@ -73,7 +73,7 @@ export default function HomeBowlScroll() {
       const ib = photo.getBoundingClientRect()
       X[0] = ((ib.left + X0 * ib.width) / pw) * 100
       S[0] = (D0 * ib.width) / D
-      Y = [ib.top + window.scrollY + Y0 * ib.height, VH * 0.5, VH * 0.5, VH * 0.5, VH * 0.5, VH * 0.49]
+      Y = [ib.top + window.scrollY + Y0 * ib.height, VH * 0.5, VH * 0.5, VH * 0.5, VH * 0.5, VH * 0.5]
       measure(true)
     }
 
@@ -88,22 +88,30 @@ export default function HomeBowlScroll() {
       tgt.x = lerp(X[k], X[k + 1], t)
       tgt.s = lerp(S[k], S[k + 1], t)
       tgt.r = lerp(R[k], R[k + 1], t)
-      tgt.y = lerp(Y[k], Y[k + 1], t)
-      if (k === 0) tgt.y = (Y[0] - y) * (1 - t) + Y[1] * t
       tgt.b = lerp(0.64, 1, Math.min(1, y / 160))
-      // After the finale the bowl is pinned to the page so the browser itself
-      // scrolls it (no lag), instead of following the scroll in script.
-      const L = C.length - 1
-      const over = y - C[L]
-      if (over > 0) {
+      // Up and down movement is never driven by script, because phones scroll
+      // ahead of script and the bowl would trail the page. Instead the bowl
+      // is either pinned to the page (the browser scrolls it with the hero
+      // photo, like part of the picture) or pinned to the screen (it stays
+      // put while the page scrolls past), and it swaps between the two at the
+      // exact moment the two positions coincide, so there is no jump.
+      const pinToPage = (pageY: number) => {
         bowl.style.position = 'absolute'
         const op = bowl.offsetParent as HTMLElement | null
         const opTop = op ? op.getBoundingClientRect().top + window.scrollY : 0
-        tgt.y = C[L] + Y[L] - opTop
-        if (cur) cur.y = tgt.y
-      } else {
-        bowl.style.position = 'fixed'
+        tgt.y = pageY - opTop
       }
+      const pinToScreen = (screenY: number) => {
+        bowl.style.position = 'fixed'
+        tgt.y = screenY
+      }
+      const L = C.length - 1
+      const yStick = Y[0] - Y[1]
+      if (y > C[L]) pinToPage(C[L] + Y[L])
+      else if (k === 0 && yStick > 0 && y < yStick) pinToPage(Y[0])
+      else if (k === 0 && yStick <= 0) pinToScreen((Y[0] - y) * (1 - t) + Y[1] * t)
+      else pinToScreen(Y[Math.max(1, k)])
+      if (cur) cur.y = tgt.y
       tgt.i = Math.max(0, Math.min(C.length - 1, k + t))
       if (snap || !cur) cur = { x: tgt.x, s: tgt.s, r: tgt.r, y: tgt.y, i: tgt.i, b: tgt.b }
       if (!raf) raf = requestAnimationFrame(tick)
