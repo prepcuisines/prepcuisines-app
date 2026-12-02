@@ -762,6 +762,7 @@ export default function DashboardPage() {
                     'Just need a break',
                     'Not enough variety',
                     'Moving away',
+                    'DPD delivery problems',
                     'Other',
                   ].map((r) => (
                     <button
