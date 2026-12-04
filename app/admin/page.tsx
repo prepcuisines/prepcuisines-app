@@ -3708,6 +3708,33 @@ Bukr / prepcuisines`
     loadOrders()
   }
 
+  const bulkCollectCash = async () => {
+    const targets = selectedOrders.filter((o) => o.cash_order && !o.cash_collected)
+    if (!targets.length || bulkStatus === 'working') return
+    setBulkStatus('working')
+    setBulkMessage(null)
+    let ok = 0
+    const failed: string[] = []
+    for (const o of targets) {
+      try {
+        const res = await fetch('/api/admin/order-detail', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: o.id, action: 'set_cash_collected', payload: { value: true } }),
+        })
+        if (res.ok) ok++
+        else failed.push(o.customer_name || o.id)
+      } catch {
+        failed.push(o.customer_name || o.id)
+      }
+    }
+    setBulkStatus('idle')
+    setBulkMessage(
+      `Cash collected: ${ok} done${failed.length ? ` — failed for ${failed.join(', ')}` : ''}`
+    )
+    loadOrders()
+  }
+
   const bulkSendEmail = async (emailType: 'confirmation' | 'fulfilled') => {
     if (!selectedOrders.length || bulkStatus === 'working') return
     setBulkStatus('working')
@@ -4509,6 +4536,86 @@ Bukr / prepcuisines`
               <div className="empty-panel">No customers match this filter.</div>
             ) : (
               <div className="table-wrap">
+                {selectedOrderIds.length > 0 && (
+                  <div className="pc-bulk-bar">
+                    <span className="pc-bulk-count">
+                      {selectedOrderIds.length} selected
+                    </span>
+                    <button
+                      className="btn-primary"
+                      disabled={bulkStatus === 'working'}
+                      onClick={() => bulkPatch('set_fulfilled', { value: true }, 'Marked fulfilled')}
+                    >
+                      ✓ Mark fulfilled
+                    </button>
+                    <button
+                      className="segment-pill"
+                      disabled={bulkStatus === 'working'}
+                      onClick={() =>
+                        bulkPatch('set_fulfilled', { value: false }, 'Marked unfulfilled')
+                      }
+                    >
+                      Mark unfulfilled
+                    </button>
+                    {selectedOrders.some((o) => o.cash_order && !o.cash_collected) && (
+                      <button
+                        className="btn-primary"
+                        disabled={bulkStatus === 'working'}
+                        onClick={() => bulkCollectCash()}
+                      >
+                        💷 Collect cash
+                      </button>
+                    )}
+                    <button
+                      className="segment-pill"
+                      disabled={bulkStatus === 'working'}
+                      onClick={bulkPrintPackingSlips}
+                    >
+                      🧾 Print packing slips
+                    </button>
+                    <button
+                      className="segment-pill"
+                      disabled={bulkStatus === 'working'}
+                      onClick={() => bulkSendEmail('confirmation')}
+                    >
+                      ✉ Confirmation email
+                    </button>
+                    <button
+                      className="segment-pill"
+                      disabled={bulkStatus === 'working'}
+                      onClick={() => bulkSendEmail('fulfilled')}
+                    >
+                      ✉ Fulfilled email
+                    </button>
+                    <button
+                      className="segment-pill"
+                      disabled={bulkStatus === 'working'}
+                      onClick={() => {
+                        if (
+                          window.confirm(
+                            `Cancel ${selectedOrderIds.length} selected order${selectedOrderIds.length === 1 ? '' : 's'}? They stay on record but drop out of cook sheets and labels.`
+                          )
+                        )
+                          bulkPatch('set_cancelled', { value: true }, 'Cancelled')
+                      }}
+                    >
+                      Cancel orders
+                    </button>
+                    <button
+                      className="segment-pill"
+                      onClick={() => {
+                        setSelectedOrderIds([])
+                        setBulkMessage(null)
+                      }}
+                    >
+                      Clear
+                    </button>
+                    {bulkStatus === 'working' && (
+                      <span className="pc-bulk-count">Working…</span>
+                    )}
+                    {bulkMessage && <span className="pc-bulk-msg">{bulkMessage}</span>}
+                  </div>
+                )}
                 <div className="pc-order-list">
                   {filteredCustomers.map((c) => (
                     <div
@@ -5177,77 +5284,6 @@ Bukr / prepcuisines`
                   ))}
                 </div>
 
-                {selectedOrderIds.length > 0 && (
-                  <div className="pc-bulk-bar">
-                    <span className="pc-bulk-count">
-                      {selectedOrderIds.length} selected
-                    </span>
-                    <button
-                      className="btn-primary"
-                      disabled={bulkStatus === 'working'}
-                      onClick={() => bulkPatch('set_fulfilled', { value: true }, 'Marked fulfilled')}
-                    >
-                      ✓ Mark fulfilled
-                    </button>
-                    <button
-                      className="segment-pill"
-                      disabled={bulkStatus === 'working'}
-                      onClick={() =>
-                        bulkPatch('set_fulfilled', { value: false }, 'Marked unfulfilled')
-                      }
-                    >
-                      Mark unfulfilled
-                    </button>
-                    <button
-                      className="segment-pill"
-                      disabled={bulkStatus === 'working'}
-                      onClick={bulkPrintPackingSlips}
-                    >
-                      🧾 Print packing slips
-                    </button>
-                    <button
-                      className="segment-pill"
-                      disabled={bulkStatus === 'working'}
-                      onClick={() => bulkSendEmail('confirmation')}
-                    >
-                      ✉ Confirmation email
-                    </button>
-                    <button
-                      className="segment-pill"
-                      disabled={bulkStatus === 'working'}
-                      onClick={() => bulkSendEmail('fulfilled')}
-                    >
-                      ✉ Fulfilled email
-                    </button>
-                    <button
-                      className="segment-pill"
-                      disabled={bulkStatus === 'working'}
-                      onClick={() => {
-                        if (
-                          window.confirm(
-                            `Cancel ${selectedOrderIds.length} selected order${selectedOrderIds.length === 1 ? '' : 's'}? They stay on record but drop out of cook sheets and labels.`
-                          )
-                        )
-                          bulkPatch('set_cancelled', { value: true }, 'Cancelled')
-                      }}
-                    >
-                      Cancel orders
-                    </button>
-                    <button
-                      className="segment-pill"
-                      onClick={() => {
-                        setSelectedOrderIds([])
-                        setBulkMessage(null)
-                      }}
-                    >
-                      Clear
-                    </button>
-                    {bulkStatus === 'working' && (
-                      <span className="pc-bulk-count">Working…</span>
-                    )}
-                    {bulkMessage && <span className="pc-bulk-msg">{bulkMessage}</span>}
-                  </div>
-                )}
               </div>
             )}
           </section>
@@ -10342,7 +10378,7 @@ function Styles() {
       }
       .pc-bulk-bar {
         position: sticky;
-        bottom: 12px;
+        top: 12px;
         display: flex;
         flex-wrap: wrap;
         align-items: center;
@@ -10351,7 +10387,7 @@ function Styles() {
         border: 1px solid var(--pc-cream-dark, #ede8de);
         border-radius: 14px;
         padding: 10px 14px;
-        margin-top: 12px;
+        margin-bottom: 12px;
         box-shadow: 0 6px 24px rgba(45, 53, 16, 0.14);
         z-index: 20;
       }
