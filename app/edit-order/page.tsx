@@ -203,7 +203,10 @@ function EditOrderInner() {
             <p className="pc-mp-subtitle">
               You can change this order until{' '}
               <strong>
-                {cutoff!.toLocaleString('en-GB', {
+                {(order.status === 'auto_filled'
+                  ? new Date(cutoff!.getTime() + 30 * 60 * 1000)
+                  : cutoff!
+                ).toLocaleString('en-GB', {
                   weekday: 'long',
                   hour: '2-digit',
                   minute: '2-digit',
