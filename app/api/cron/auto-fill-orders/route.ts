@@ -269,7 +269,14 @@ export async function POST(req: NextRequest) {
           chosen.push(likedShuffled.shift())
           remaining--
         }
-        const restShuffled = [...restAvailable].sort(() => Math.random() - 0.5)
+        // The hot honey halloumi dish is only auto-filled when the customer
+        // has it as a favourite. For everyone else it goes to the very back
+        // of the queue, so it's only used if nothing else is left to fill.
+        const isHalloumi = (m: any) => /halloumi/i.test(m?.name || '')
+        const restShuffled = [
+          ...restAvailable.filter((m: any) => !isHalloumi(m)).sort(() => Math.random() - 0.5),
+          ...restAvailable.filter((m: any) => isHalloumi(m)),
+        ]
         while (remaining > 0 && restShuffled.length > 0) {
           chosen.push(restShuffled.shift())
           remaining--
