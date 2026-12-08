@@ -3,6 +3,7 @@
 import IngredientsInfo from '@/app/menu/IngredientsInfo'
 import { useEffect, useMemo, useState } from 'react'
 import type { CashWindow } from '@/lib/cashOrder'
+import { LOCAL_DELIVERY_FEE, NATIONWIDE_DELIVERY_FEE } from '@/lib/delivery-fee'
 
 const GREEN = '#1a2e1a'
 const GOLD = '#c9a84c'
@@ -11,7 +12,7 @@ const CREAM = '#f5f0e8'
 const money = (n: number) => `£${n.toFixed(2)}`
 const fee = (postcode: string, override: number | null) => {
   if (override !== null && override !== undefined) return Number(override)
-  return postcode.trim().toUpperCase().replace(/\s/g, '').startsWith('ST') ? 2.99 : 7.95
+  return postcode.trim().toUpperCase().replace(/\s/g, '').startsWith('ST') ? LOCAL_DELIVERY_FEE : NATIONWIDE_DELIVERY_FEE
 }
 const dayLabel = (w: CashWindow) =>
   new Date(`${w.week_start_date}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/London' })

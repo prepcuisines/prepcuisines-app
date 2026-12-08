@@ -5,6 +5,7 @@ import Stripe from 'stripe'
 import { createClient } from '@supabase/supabase-js'
 import { sendPaymentFailedEmailToCustomer, sendOrderConfirmationEmailToCustomer, sendAdminAlertEmail } from '@/lib/send-email'
 import { klaviyoTrackEvent } from '@/lib/klaviyo'
+import { LOCAL_DELIVERY_FEE, NATIONWIDE_DELIVERY_FEE } from '@/lib/delivery-fee'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
 
@@ -311,7 +312,7 @@ export async function POST(req: NextRequest) {
 
         const normalisedPostcode = (sub.postcode || '').trim().toUpperCase().replace(/\s/g, '')
         const isStokeOnTrent = normalisedPostcode.startsWith('ST')
-        const deliveryFee = isStokeOnTrent ? 2.99 : 7.95
+        const deliveryFee = isStokeOnTrent ? LOCAL_DELIVERY_FEE : NATIONWIDE_DELIVERY_FEE
 
         const totalAmount = Math.round((foodTotal + deliveryFee) * 100)
 

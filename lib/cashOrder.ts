@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { LOCAL_DELIVERY_FEE, NATIONWIDE_DELIVERY_FEE } from '@/lib/delivery-fee'
 
 // Private "pay by cash" order links. Every meal is a flat £6 unless the link has its own meal price; breakfasts and
 // desserts use their normal menu price. Delivery follows the site rule unless
@@ -9,7 +10,7 @@ export const CASH_DAYS = ['Wednesday', 'Sunday'] as const
 export function cashDeliveryFee(postcode: string, override: number | null | undefined) {
   if (override !== null && override !== undefined && !Number.isNaN(Number(override))) return Number(override)
   const pc = (postcode || '').trim().toUpperCase().replace(/\s/g, '')
-  return pc.startsWith('ST') ? 2.99 : 7.95
+  return pc.startsWith('ST') ? LOCAL_DELIVERY_FEE : NATIONWIDE_DELIVERY_FEE
 }
 
 // mealPrice is the per-link price Bukr sets; blank means the standard £6.

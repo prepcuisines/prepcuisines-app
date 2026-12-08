@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { selectAnyMeals } from '../../../../lib/recurringManualOrderFill'
+import { LOCAL_DELIVERY_FEE, NATIONWIDE_DELIVERY_FEE } from '@/lib/delivery-fee'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -127,7 +128,7 @@ export async function POST(req: NextRequest) {
   }
 
   const isStoke = (ro.postcode || '').trim().toUpperCase().replace(/\s/g, '').startsWith('ST')
-  const deliveryFee = isStoke ? 2.99 : 7.95
+  const deliveryFee = isStoke ? LOCAL_DELIVERY_FEE : NATIONWIDE_DELIVERY_FEE
   const items = [...matched, { name: 'Delivery', price: deliveryFee, qty: 1 }]
   // These are hand-priced deals Bukr charges directly (cash/invoice) — the
   // recurring row's total_amount is the real, authoritative charge, not

@@ -9,6 +9,7 @@ import { klaviyoTrackEvent } from '@/lib/klaviyo'
 import { hasAdConsent } from '@/lib/consentServer'
 import { sendMetaConversionEvent } from '@/lib/metaConversionsApi'
 import { offerAdjustedPrice } from '@/lib/new-customer-offer'
+import { LOCAL_DELIVERY_FEE, NATIONWIDE_DELIVERY_FEE } from '@/lib/delivery-fee'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
 
@@ -191,7 +192,7 @@ export async function POST(req: NextRequest) {
 
     const normalisedPostcode = (profile.postcode || '').trim().toUpperCase().replace(/\s/g, '')
     const isStokeOnTrent = normalisedPostcode.startsWith('ST')
-    const deliveryFee = isStokeOnTrent ? 2.99 : 7.95
+    const deliveryFee = isStokeOnTrent ? LOCAL_DELIVERY_FEE : NATIONWIDE_DELIVERY_FEE
 
     const totalAmount = Math.round((foodTotal + deliveryFee) * 100)
 

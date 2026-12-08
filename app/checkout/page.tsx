@@ -7,6 +7,7 @@ import { createClient } from '@/utils/supabase/client'
 import Header from '../Header'
 import { offerAdjustedPrice } from '@/lib/new-customer-offer'
 import { discountRate, isPromoActive } from '@/lib/discount-rate'
+import { LOCAL_DELIVERY_FEE, NATIONWIDE_DELIVERY_FEE } from '@/lib/delivery-fee'
 
 type OrderData = {
   windowId: string
@@ -473,7 +474,7 @@ export default function CheckoutPage() {
       0,
     )
     const normalisedPostcode = subscriberPostcode.trim().toUpperCase().replace(/\s/g, '')
-    const subDeliveryFee = normalisedPostcode.startsWith('ST') ? 2.99 : 7.95
+    const subDeliveryFee = normalisedPostcode.startsWith('ST') ? LOCAL_DELIVERY_FEE : NATIONWIDE_DELIVERY_FEE
     const total = foodTotal + subDeliveryFee
     const discountedOrdersRemaining = Math.max(0, 6 - subscriberOrdersCompleted)
     const permanentIsBest = hasPermanent && rate === 1 - permanentPercent / 100
@@ -692,7 +693,7 @@ export default function CheckoutPage() {
 
   const normalisedPostcode = postcode.trim().toUpperCase().replace(/\s/g, '')
   const isStokeOnTrent = normalisedPostcode.startsWith('ST')
-  const deliveryFee = normalisedPostcode ? (isStokeOnTrent ? 2.99 : 7.95) : 0
+  const deliveryFee = normalisedPostcode ? (isStokeOnTrent ? LOCAL_DELIVERY_FEE : NATIONWIDE_DELIVERY_FEE) : 0
 
   const fullTotal = fullFoodTotal + deliveryFee
   // Pay As You Go price: only differs for customers on a permanent discount.

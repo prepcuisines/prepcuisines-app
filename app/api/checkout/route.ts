@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
 import { createClient } from '@supabase/supabase-js'
 import { offerAdjustedPrice } from '@/lib/new-customer-offer'
+import { LOCAL_DELIVERY_FEE, NATIONWIDE_DELIVERY_FEE } from '@/lib/delivery-fee'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
 
@@ -57,7 +58,7 @@ export async function POST(req: NextRequest) {
     // Delivery fee is computed server-side too — never trust a client-sent amount.
     const normalisedPostcode = postcode.trim().toUpperCase().replace(/\s/g, '')
     const isStokeOnTrent = normalisedPostcode.startsWith('ST')
-    const deliveryFee = isStokeOnTrent ? 2.99 : 7.95
+    const deliveryFee = isStokeOnTrent ? LOCAL_DELIVERY_FEE : NATIONWIDE_DELIVERY_FEE
 
     const isSubscribe = payMode === 'subscribe'
 

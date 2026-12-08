@@ -59,7 +59,7 @@ export default function DeliveryCostsPanel() {
   return (
     <div style={{ maxWidth: 720, padding: '0 0 100px' }}>
       <p style={{ color: '#666', fontSize: 14, marginBottom: 20 }}>
-        Courier and payment processing costs. Delivery fee charged to customers is £7.95 nationwide,
+        Courier and payment processing costs. Delivery fee charged to customers is £9.99 nationwide,
         £2.99 Stoke-on-Trent (set in the app itself, not editable here).
       </p>
 

@@ -142,7 +142,7 @@ export default function CashLinksPanel() {
               Create and copy link
             </button>
           </div>
-          <p style={{ fontSize: 12, color: '#777', margin: '0 0 14px' }}>Leave per meal blank for £6 (breakfasts and desserts always use their normal price). Leave delivery blank for the normal fee (£2.99 for ST postcodes, £7.95 elsewhere). Put 0 for free delivery.</p>
+          <p style={{ fontSize: 12, color: '#777', margin: '0 0 14px' }}>Leave per meal blank for £6 (breakfasts and desserts always use their normal price). Leave delivery blank for the normal fee (£2.99 for ST postcodes, £9.99 elsewhere). Put 0 for free delivery.</p>
           {message && <p style={{ fontSize: 13, color: '#a33' }}>{message}</p>}
           {links.length === 0 ? (
             <div className="empty-panel">No links yet.</div>

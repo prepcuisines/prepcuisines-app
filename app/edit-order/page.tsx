@@ -4,6 +4,7 @@ import { Suspense, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { createClient } from '@/utils/supabase/client'
 import Header from '../Header'
+import { LOCAL_DELIVERY_FEE, NATIONWIDE_DELIVERY_FEE } from '@/lib/delivery-fee'
 
 type MenuItem = { id: string; name: string; price: number; category: string; image_url: string | null; discount_exempt: boolean }
 type OrderRow = {
@@ -119,7 +120,11 @@ function EditOrderInner() {
   }, [order, menu])
 
   const isStoke = (order?.ship_postcode || '').trim().toUpperCase().replace(/\s/g, '').startsWith('ST')
-  const deliveryFee = isStoke ? 2.99 : 7.95
+  const existingDelivery = (order?.items || []).find((l) => l.name === 'Delivery')
+  // Keep the fee originally paid so editing an older order doesn't re-price delivery.
+  const deliveryFee = existingDelivery && Number.isFinite(Number(existingDelivery.price))
+    ? Number(existingDelivery.price)
+    : isStoke ? LOCAL_DELIVERY_FEE : NATIONWIDE_DELIVERY_FEE
   const totalMeals = Object.values(qty).reduce((s, n) => s + n, 0)
   // Main meals only (not breakfast/dessert extras). We only sell meals in
   // even numbers (4, 6, 8 ...), same as the plan sizes when ordering.

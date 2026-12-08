@@ -4,6 +4,7 @@ import Stripe from 'stripe'
 import { createClient as createServerClient } from '@/utils/supabase/server'
 import { createClient as createServiceClient } from '@supabase/supabase-js'
 import { PANCAKE_ITEM_ID, PANCAKE_NEW_CUSTOMER_PRICE } from '@/lib/new-customer-offer'
+import { LOCAL_DELIVERY_FEE, NATIONWIDE_DELIVERY_FEE } from '@/lib/delivery-fee'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
 
@@ -149,7 +150,11 @@ export async function POST(req: Request) {
   })
   const newFood = newItems.reduce((s, it) => s + it.price * it.qty, 0)
   const isStoke = (order.ship_postcode || '').trim().toUpperCase().replace(/\s/g, '').startsWith('ST')
-  const deliveryFee = isStoke ? 2.99 : 7.95
+  const existingDelivery = (Array.isArray(snapshot) ? snapshot : []).find((l: any) => l?.name === 'Delivery')
+  // Keep the fee the customer originally paid so editing an older order doesn't re-price delivery.
+  const deliveryFee = existingDelivery && Number.isFinite(Number(existingDelivery.price))
+    ? Number(existingDelivery.price)
+    : isStoke ? LOCAL_DELIVERY_FEE : NATIONWIDE_DELIVERY_FEE
   const newTotal = Math.round((newFood + deliveryFee) * 100) / 100
   const oldTotal = Math.round((order.total_amount || 0) * 100) / 100
   const deltaPence = Math.round((newTotal - oldTotal) * 100)
