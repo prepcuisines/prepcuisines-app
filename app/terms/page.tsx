@@ -104,6 +104,12 @@ export default function TermsPage() {
               once left in accordance with your instructions passes to you
               at that point.
             </p>
+            <p>
+              Delivery is £2.99 to Stoke-on-Trent (ST postcodes) and £9.99
+              to the rest of the UK. The fee is shown before you confirm
+              each order and is added to every delivery, including orders
+              filled automatically under Section 4.
+            </p>
           </div>
 
           <div className="pc-content-section">
