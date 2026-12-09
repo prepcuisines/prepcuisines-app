@@ -12,6 +12,7 @@ import CostsPanel from '../../components/admin/CostsPanel'
 import BillsPanel from '../../components/admin/BillsPanel'
 import EmailMarketingPanel from '../../components/admin/EmailMarketingPanel'
 import CashLinksPanel from '../../components/admin/CashLinksPanel'
+import StokeDeliveryUpdatePanel from '../../components/admin/StokeDeliveryUpdatePanel'
 import ExtrasPanel from '../../components/admin/ExtrasPanel'
 import CreatorsPanel from '../../components/admin/CreatorsPanel'
 
@@ -6064,6 +6065,7 @@ Bukr / prepcuisines`
 
         {tab === 'delivery' && (
           <section>
+            <StokeDeliveryUpdatePanel />
             <div className="pc-modal-section" style={{ marginTop: 12 }}>
               <label className="field-label">🏷 Print Labels</label>
               <div

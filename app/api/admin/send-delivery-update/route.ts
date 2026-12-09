@@ -81,9 +81,13 @@ export async function POST(req: NextRequest) {
   }
 
   const subject = `Your prepcuisines delivery — ${found.deliveryDay}, ${formatDateUK(date)}`
+  const todayUK = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' })
+  const whenLabel = date === todayUK
+    ? `today, ${formatDateUK(date)}`
+    : `on ${found.deliveryDay}, ${formatDateUK(date)}`
   const messageBody = `Hi,
 
-A quick update on your prepcuisines order: your meals are out for delivery on ${found.deliveryDay}, ${formatDateUK(date)} and should arrive between ${startTime} and ${endTime}.
+A quick update on your prepcuisines order: your meals are out for delivery ${whenLabel} and should arrive between ${startTime} and ${endTime}.
 
 Everything is cooked fresh the day before and delivered chilled - pop your meals straight into the fridge when they arrive. If you won't be in, just reply to this email and let us know a safe place to leave your box.
 
