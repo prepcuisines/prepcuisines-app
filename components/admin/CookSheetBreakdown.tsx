@@ -28,6 +28,19 @@ type Props = {
 }
 
 export default function CookSheetBreakdown({ tally, dateLabel, dateKey }: Props) {
+  const [meatCopied, setMeatCopied] = useState<string | null>(null)
+
+  // Plain-text meat order for the butcher: names and weights only, no costs.
+  const copyMeatOrder = async (title: string, lines: { name: string; totalGrams: number }[]) => {
+    const text = [`Meat order - ${dateLabel}`, '', ...lines.map((l) => `${l.name}: ${formatWeight(l.totalGrams)}`)].join('\n')
+    try {
+      await navigator.clipboard.writeText(text)
+      setMeatCopied(title)
+    } catch {
+      setMeatCopied('failed')
+    }
+    setTimeout(() => setMeatCopied(null), 2500)
+  }
   // Sticky: whatever gets typed here is the number that counts — persisted
   // so no remount, refresh, or region switch can quietly revert it to the
   // default of 2.
@@ -273,8 +286,18 @@ export default function CookSheetBreakdown({ tally, dateLabel, dateKey }: Props)
             <h3 className="ops-subtitle" style={{ margin: 0 }}>
               {section.title}
             </h3>
-            <span className="pill pill-muted">
-              {section.totalCost !== null ? `£${section.totalCost.toFixed(2)} total` : 'cost n/a'}
+            <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              {section.lines.some((l) => l.isMeat) && (
+                <button
+                  className="segment-pill"
+                  onClick={() => copyMeatOrder(section.title, section.lines.filter((l) => l.isMeat))}
+                >
+                  {meatCopied === section.title ? 'Copied' : meatCopied === 'failed' ? 'Copy failed' : '🥩 Copy meat order'}
+                </button>
+              )}
+              <span className="pill pill-muted">
+                {section.totalCost !== null ? `£${section.totalCost.toFixed(2)} total` : 'cost n/a'}
+              </span>
             </span>
           </div>
           <div className="table-wrap">
