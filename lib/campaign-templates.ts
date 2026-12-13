@@ -1088,6 +1088,192 @@ export const CAMPAIGN_TEMPLATES: CampaignTemplate[] = [
     nameFallback: 'there',
     html: "<!DOCTYPE html>\n<html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>Winter, sorted.</title>\n<style>\n@media only screen and (max-width:520px){\n  .pad{padding-left:20px !important;padding-right:20px !important;}\n  .h1{font-size:34px !important;}\n  .stack{display:block !important;width:100% !important;}\n  .pic{width:100% !important;padding:0 0 14px !important;}\n  .pic img{width:100% !important;height:auto !important;}\n  .feat{display:block !important;width:100% !important;padding:0 0 14px !important;}\n}\n</style></head>\n<body style=\"margin:0;padding:0;background:#f5f0e8;\">\n<div style=\"display:none;max-height:0;overflow:hidden;\">Warm, hearty, chef-made meals for colder evenings. 40% off your first box.</div>\n<table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"100%\" style=\"background:#f5f0e8;padding:20px 10px;\">\n<tr><td align=\"center\">\n<table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"560\" style=\"max-width:560px;width:100%;\">\n\n  <!-- Header -->\n  <tr><td class=\"pad\" style=\"background:#1a2e1a;padding:30px 30px 6px;text-align:center;\">\n    <img alt=\"prepcuisines\" src=\"https://www.prepcuisines.co.uk/logo-email.png\" width=\"360\" style=\"display:block;width:360px;max-width:100%;height:auto;margin:0 auto 30px;border:0;\"/>\n    <h1 class=\"h1\" style=\"margin:0;font-family:Georgia,'Times New Roman',serif;font-weight:bold;font-size:46px;line-height:1.05;color:#f5f0e8;\">Winter,<br/><span style=\"color:#c9a84c;\">sorted.</span></h1>\n    <p style=\"margin:16px auto 26px;max-width:340px;font-family:Helvetica,Arial,sans-serif;font-size:17px;line-height:1.5;color:#e8d5b0;\">Colder evenings call for something warm and hearty.</p>\n  </td></tr>\n  <tr><td style=\"background:#1a2e1a;padding:0 30px;\">\n    <img alt=\"Chef-made prepcuisines meals\" src=\"https://www.prepcuisines.co.uk/meals-flatlay.jpg\" width=\"500\" style=\"display:block;width:100%;max-width:500px;height:auto;margin:0 auto;border:0;border-radius:14px;\"/>\n  </td></tr>\n  <tr><td align=\"center\" style=\"background:#1a2e1a;padding:26px 30px 36px;\">\n    <a href=\"https://prepcuisines.co.uk/menu\" style=\"display:inline-block;background:#c9a84c;color:#1a2e1a;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:800;letter-spacing:0.04em;text-decoration:none;padding:16px 34px;border-radius:999px;\">GET 40% OFF YOUR FIRST BOX</a>\n  </td></tr>\n\n  <!-- Picks heading -->\n  <tr><td align=\"center\" style=\"background:#f5f0e8;padding:38px 20px 14px;\">\n    <p style=\"margin:0;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:34px;color:#1a2e1a;\">Our picks</p>\n  </td></tr>\n\n  <!-- Pick 1: green card, image left -->\n  <tr><td style=\"background:#f5f0e8;padding:10px 0;\">\n    <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"100%\" style=\"background:#1a2e1a;border-radius:16px;\">\n      <tr>\n        <td class=\"stack pic\" valign=\"middle\" width=\"46%\" style=\"padding:18px 8px 18px 18px;\">\n          <img alt=\"Fuel for your week\" src=\"https://www.prepcuisines.co.uk/embrace-the-gains.jpg\" width=\"240\" style=\"display:block;width:100%;max-width:240px;height:auto;border-radius:12px;border:0;\"/>\n        </td>\n        <td class=\"stack\" valign=\"middle\" style=\"padding:18px 22px 18px 12px;\">\n          <p style=\"margin:0 0 8px;font-family:Georgia,'Times New Roman',serif;font-weight:bold;font-size:24px;line-height:1.15;color:#c9a84c;\">Fuel for your week</p>\n          <p style=\"margin:0;font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.5;color:#f5f0e8;\">High protein meals to keep you going, from the gym to the evening.</p>\n        </td>\n      </tr>\n    </table>\n  </td></tr>\n\n  <!-- Pick 2: gold card, image right -->\n  <tr><td style=\"background:#f5f0e8;padding:10px 0;\">\n    <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"100%\" style=\"background:#e8d5b0;border-radius:16px;\">\n      <tr>\n        <td class=\"stack\" valign=\"middle\" style=\"padding:18px 12px 18px 22px;\">\n          <p style=\"margin:0 0 8px;font-family:Georgia,'Times New Roman',serif;font-weight:bold;font-size:24px;line-height:1.15;color:#1a2e1a;\">Cooked by real chefs</p>\n          <p style=\"margin:0;font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.5;color:#1a2e1a;\">Made fresh in our Stoke-on-Trent kitchen, never frozen.</p>\n        </td>\n        <td class=\"stack pic\" valign=\"middle\" width=\"46%\" style=\"padding:18px 18px 18px 8px;\">\n          <img alt=\"Our chef at work\" src=\"https://www.prepcuisines.co.uk/cheffing-cooking.jpg\" width=\"240\" style=\"display:block;width:100%;max-width:240px;height:auto;border-radius:12px;border:0;\"/>\n        </td>\n      </tr>\n    </table>\n  </td></tr>\n\n  <!-- Pick 3: green card, image left -->\n  <tr><td style=\"background:#f5f0e8;padding:10px 0;\">\n    <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"100%\" style=\"background:#2d3510;border-radius:16px;\">\n      <tr>\n        <td class=\"stack pic\" valign=\"middle\" width=\"46%\" style=\"padding:18px 8px 18px 18px;\">\n          <img alt=\"Your prepcuisines box at the door\" src=\"https://www.prepcuisines.co.uk/december-delivery.jpg\" width=\"240\" style=\"display:block;width:100%;max-width:240px;height:auto;border-radius:12px;border:0;\"/>\n        </td>\n        <td class=\"stack\" valign=\"middle\" style=\"padding:18px 22px 18px 12px;\">\n          <p style=\"margin:0 0 8px;font-family:Georgia,'Times New Roman',serif;font-weight:bold;font-size:24px;line-height:1.15;color:#c9a84c;\">At your door</p>\n          <p style=\"margin:0;font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.5;color:#f5f0e8;\">Delivered fresh on Sunday or Wednesday, ready for your fridge.</p>\n        </td>\n      </tr>\n    </table>\n  </td></tr>\n\n  <!-- Tagline -->\n  <tr><td align=\"center\" class=\"pad\" style=\"background:#f5f0e8;padding:34px 30px 8px;\">\n    <p style=\"margin:0;font-family:Georgia,'Times New Roman',serif;font-weight:bold;font-size:26px;line-height:1.2;color:#1a2e1a;\">Chef-made, high protein, ready when you are.</p>\n    <p style=\"margin:10px 0 0;font-family:Helvetica,Arial,sans-serif;font-size:16px;color:#9a7c45;font-weight:bold;\">The hardest part is choosing.</p>\n  </td></tr>\n\n  <!-- Second CTA -->\n  <tr><td align=\"center\" style=\"background:#f5f0e8;padding:22px 30px 34px;\">\n    <a href=\"https://prepcuisines.co.uk/menu\" style=\"display:inline-block;background:#1a2e1a;color:#f5f0e8;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:800;letter-spacing:0.04em;text-decoration:none;padding:16px 34px;border-radius:999px;\">SEE THIS WEEK'S MENU</a>\n    <p style=\"margin:14px 0 0;font-family:Helvetica,Arial,sans-serif;font-size:13px;color:#666666;\">Sunday delivery: order by Thursday 8pm. Wednesday delivery: order by Sunday 8pm.</p>\n  </td></tr>\n\n  <!-- Features -->\n  <tr><td class=\"pad\" style=\"background:#e8d5b0;padding:26px 24px;\">\n    <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"100%\"><tr>\n      <td class=\"feat\" align=\"center\" width=\"33%\" style=\"font-family:Helvetica,Arial,sans-serif;font-size:13px;font-weight:800;letter-spacing:0.06em;color:#1a2e1a;\">CHEF-MADE</td>\n      <td class=\"feat\" align=\"center\" width=\"34%\" style=\"font-family:Helvetica,Arial,sans-serif;font-size:13px;font-weight:800;letter-spacing:0.06em;color:#1a2e1a;\">HIGH PROTEIN</td>\n      <td class=\"feat\" align=\"center\" width=\"33%\" style=\"font-family:Helvetica,Arial,sans-serif;font-size:13px;font-weight:800;letter-spacing:0.06em;color:#1a2e1a;\">SKIP ANY WEEK</td>\n    </tr></table>\n  </td></tr>\n\n  <!-- Footer -->\n  <tr><td align=\"center\" style=\"background:#1a2e1a;padding:24px 30px;\">\n    <p style=\"margin:0;font-family:Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#e8d5b0;\">prepcuisines, 102A Sun Street, Stoke-on-Trent, ST1 4JR<br/><a href=\"{{unsubscribe_url}}\" style=\"color:#e8d5b0;\">Unsubscribe</a></p>\n  </td></tr>\n\n</table>\n</td></tr>\n</table>\n</body></html>",
   },
+  {
+    key: 'cutoff-day-wednesday-leads',
+    name: 'Cut-off day - closes 8pm tonight, Wednesday box, 40% off (leads)',
+    defaultSubject: '{{first_name}}, orders close at 8pm tonight',
+    intendedFor: 'not_subscribed',
+    nameFallback: 'there',
+    html: `<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
+<title>Orders close at 8pm tonight</title>
+<style>
+@media only screen and (max-width:560px){
+  .pad{padding-left:20px !important;padding-right:20px !important;}
+  .h1{font-size:34px !important;line-height:1.08 !important;}
+  .stack{display:block !important;width:100% !important;padding:0 0 12px !important;}
+  .half{display:block !important;width:100% !important;padding:0 0 14px !important;}
+  .bignum{font-size:44px !important;}
+  .mealimg{width:120px !important;}
+  .mealimg img{width:120px !important;}
+}
+</style></head>
+<body style="margin:0;padding:0;background:#f5f0e8;">
+<div style="display:none;max-height:0;overflow:hidden;">Orders close at 8pm tonight. Get 40% off your first box, delivered Wednesday. Meals from &pound;4.80.</div>
+<table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#f5f0e8;"><tr><td align="center" style="padding:16px 10px;">
+<table border="0" cellpadding="0" cellspacing="0" width="600" style="max-width:600px;width:100%;">
+
+  <!-- Deadline bar -->
+  <tr><td align="center" style="background:#c9a84c;border-radius:14px 14px 0 0;padding:11px 16px;font-family:Helvetica,Arial,sans-serif;font-size:14px;font-weight:800;color:#1a2e1a;">
+    Orders close tonight at 8pm &middot; delivered Wednesday
+  </td></tr>
+
+  <!-- Logo -->
+  <tr><td align="center" style="background:#1a2e1a;padding:26px 20px 24px;">
+    <img alt="prepcuisines" src="https://www.prepcuisines.co.uk/logo-email.png" width="230" style="display:block;width:230px;max-width:100%;height:auto;margin:0 auto;border:0;"/>
+  </td></tr>
+
+  <!-- Hero photo -->
+  <tr><td style="background:#1a2e1a;padding:0;line-height:0;">
+    <a href="https://prepcuisines.co.uk/menu"><img alt="Turkish beef pasta with garlic yoghurt, packed and ready to go" src="https://www.prepcuisines.co.uk/email-wed-bowls.jpg" width="600" style="display:block;width:100%;max-width:600px;height:auto;border:0;"/></a>
+  </td></tr>
+  <tr><td align="center" style="background:#1a2e1a;padding:12px 20px 14px;font-family:Helvetica,Arial,sans-serif;font-size:13px;color:#e8d5b0;">
+    Turkish beef pasta with garlic yoghurt &middot; 503 kcal &middot; 51g protein
+  </td></tr>
+
+  <!-- Headline -->
+  <tr><td class="pad" align="center" style="background:#f5f0e8;padding:40px 40px 8px;">
+    <h1 class="h1" style="margin:0;font-family:Georgia,'Times New Roman',serif;font-weight:bold;font-size:42px;line-height:1.08;color:#1a2e1a;">December costs enough.<br/>Dinner doesn't have to.</h1>
+    <p style="margin:18px 0 0;font-family:Helvetica,Arial,sans-serif;font-size:16px;line-height:1.65;color:#333333;">Hey {{first_name}}, chef-made, high protein meals, cooked fresh and delivered chilled to your door. Order by <strong>8pm tonight</strong> and your first box arrives on <strong>Wednesday</strong>.</p>
+  </td></tr>
+  <tr><td align="center" style="background:#f5f0e8;padding:22px 20px 38px;">
+    <table border="0" cellpadding="0" cellspacing="0" align="center"><tr><td align="center" style="background:#1a2e1a;border-radius:40px;">
+      <a href="https://prepcuisines.co.uk/menu" style="display:inline-block;padding:18px 40px;font-family:Helvetica,Arial,sans-serif;font-size:16px;font-weight:800;letter-spacing:0.03em;color:#f5f0e8;text-decoration:none;">Get 40% off my first box</a>
+    </td></tr></table>
+  </td></tr>
+
+  <!-- Offer -->
+  <tr><td class="pad" style="background:#1a2e1a;padding:34px 30px 30px;">
+    <p style="margin:0 0 20px;text-align:center;font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:1.2;color:#f5f0e8;">Your welcome offer</p>
+    <table border="0" cellpadding="0" cellspacing="0" width="100%"><tr>
+      <td class="stack" valign="top" width="33%" style="padding:0 5px 0 0;">
+        <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#c9a84c;border-radius:12px;"><tr><td align="center" style="padding:22px 8px;">
+          <p class="bignum" style="margin:0;font-family:Georgia,serif;font-size:42px;line-height:1;color:#1a2e1a;">40%</p>
+          <p style="margin:6px 0 0;font-family:Helvetica,Arial,sans-serif;font-size:13px;font-weight:800;color:#1a2e1a;">off your first box</p>
+        </td></tr></table>
+      </td>
+      <td class="stack" valign="top" width="34%" style="padding:0 5px;">
+        <table border="0" cellpadding="0" cellspacing="0" width="100%" style="border:2px solid #c9a84c;border-radius:12px;"><tr><td align="center" style="padding:20px 8px;">
+          <p class="bignum" style="margin:0;font-family:Georgia,serif;font-size:42px;line-height:1;color:#c9a84c;">&pound;4.80</p>
+          <p style="margin:6px 0 0;font-family:Helvetica,Arial,sans-serif;font-size:13px;color:#f5f0e8;">a meal, was <span style="text-decoration:line-through;">&pound;8.00</span></p>
+        </td></tr></table>
+      </td>
+      <td class="stack" valign="top" width="33%" style="padding:0 0 0 5px;">
+        <table border="0" cellpadding="0" cellspacing="0" width="100%" style="border:2px solid #c9a84c;border-radius:12px;"><tr><td align="center" style="padding:20px 8px;">
+          <p class="bignum" style="margin:0;font-family:Georgia,serif;font-size:42px;line-height:1;color:#c9a84c;">20%</p>
+          <p style="margin:6px 0 0;font-family:Helvetica,Arial,sans-serif;font-size:13px;color:#f5f0e8;">off your next 5 orders</p>
+        </td></tr></table>
+      </td>
+    </tr></table>
+    <p style="margin:18px 0 0;text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:14px;line-height:1.6;color:#e8d5b0;">A box of 6 meals is <strong style="color:#f5f0e8;">&pound;28.80</strong> instead of &pound;48.00. Subscribe and orders 2 to 6 are 20% off too, which saves <strong style="color:#f5f0e8;">&pound;67.20</strong> across your first six boxes.</p>
+  </td></tr>
+
+  <!-- Dishes -->
+  <tr><td class="pad" align="center" style="background:#f5f0e8;padding:40px 36px 6px;">
+    <h2 style="margin:0;font-family:Georgia,'Times New Roman',serif;font-weight:bold;font-size:28px;line-height:1.15;color:#1a2e1a;">On Wednesday's menu</h2>
+    <p style="margin:8px 0 0;font-family:Helvetica,Arial,sans-serif;font-size:14px;line-height:1.6;color:#555555;">Choose from 25+ dishes. Here are two to start with.</p>
+  </td></tr>
+  <tr><td class="pad" style="background:#f5f0e8;padding:18px 36px 6px;">
+    <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#ffffff;border-radius:14px;overflow:hidden;">
+      <tr>
+        <td class="mealimg" width="170" valign="middle" style="width:170px;background:#e8e0d0;line-height:0;"><img alt="Lebanese garlic herb chicken bowl" src="https://moqvizvlfqmehzhutzds.supabase.co/storage/v1/object/public/menu-images/IMG_0466.jpeg" width="170" style="display:block;width:170px;height:auto;border:0;"/></td>
+        <td valign="middle" style="padding:14px 18px;font-family:Helvetica,Arial,sans-serif;">
+          <p style="margin:0 0 6px;font-size:16px;font-weight:700;line-height:1.3;color:#1a2e1a;">Lebanese Garlic Herb Chicken Bowl</p>
+          <p style="margin:0 0 8px;font-size:12px;color:#666666;">555 kcal &middot; 46g protein</p>
+          <p style="margin:0;font-size:14px;color:#1a2e1a;"><span style="text-decoration:line-through;color:#999999;">&pound;8.00</span>&nbsp; <strong>&pound;4.80</strong> on your first box</p>
+        </td>
+      </tr>
+    </table>
+  </td></tr>
+  <tr><td class="pad" style="background:#f5f0e8;padding:12px 36px 10px;">
+    <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#ffffff;border-radius:14px;overflow:hidden;">
+      <tr>
+        <td class="mealimg" width="170" valign="middle" style="width:170px;background:#e8e0d0;line-height:0;"><img alt="Bang bang chicken with rice and cucumber slaw" src="https://www.prepcuisines.co.uk/bang-bang-chicken.jpg" width="170" style="display:block;width:170px;height:auto;border:0;"/></td>
+        <td valign="middle" style="padding:14px 18px;font-family:Helvetica,Arial,sans-serif;">
+          <p style="margin:0 0 6px;font-size:16px;font-weight:700;line-height:1.3;color:#1a2e1a;">Bang Bang Chicken with Rice and Cucumber Slaw</p>
+          <p style="margin:0 0 8px;font-size:12px;color:#666666;">525 kcal &middot; 35g protein</p>
+          <p style="margin:0;font-size:14px;color:#1a2e1a;"><span style="text-decoration:line-through;color:#999999;">&pound;8.00</span>&nbsp; <strong>&pound;4.80</strong> on your first box</p>
+        </td>
+      </tr>
+    </table>
+  </td></tr>
+
+  <!-- Breakfast -->
+  <tr><td class="pad" align="center" style="background:#f5f0e8;padding:30px 36px 6px;">
+    <h2 style="margin:0;font-family:Georgia,'Times New Roman',serif;font-weight:bold;font-size:28px;line-height:1.15;color:#1a2e1a;">Breakfast, done the night before</h2>
+  </td></tr>
+  <tr><td class="pad" style="background:#f5f0e8;padding:18px 36px 14px;">
+    <table border="0" cellpadding="0" cellspacing="0" width="100%"><tr>
+      <td class="half" valign="top" width="50%" style="padding:0 7px 0 0;">
+        <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#ffffff;border-radius:14px;overflow:hidden;">
+          <tr><td style="line-height:0;"><img alt="Protein pancakes with strawberries and chocolate drizzle" src="https://www.prepcuisines.co.uk/email-pancakes.jpg" width="260" style="display:block;width:100%;height:auto;border:0;"/></td></tr>
+          <tr><td style="padding:14px 16px 16px;font-family:Helvetica,Arial,sans-serif;">
+            <p style="margin:0 0 5px;font-size:15px;font-weight:700;line-height:1.3;color:#1a2e1a;">Protein Pancakes with Strawberries</p>
+            <p style="margin:0 0 8px;font-size:12px;color:#666666;">374 kcal</p>
+            <p style="margin:0;font-size:14px;color:#1a2e1a;"><span style="text-decoration:line-through;color:#999999;">&pound;4.49</span>&nbsp; <strong>&pound;1.99</strong> for new customers</p>
+          </td></tr>
+        </table>
+      </td>
+      <td class="half" valign="top" width="50%" style="padding:0 0 0 7px;">
+        <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#ffffff;border-radius:14px;overflow:hidden;">
+          <tr><td style="line-height:0;"><img alt="Overnight oats with raspberries, banana, walnuts and peanut butter" src="https://www.prepcuisines.co.uk/email-oats.jpg" width="260" style="display:block;width:100%;height:auto;border:0;"/></td></tr>
+          <tr><td style="padding:14px 16px 16px;font-family:Helvetica,Arial,sans-serif;">
+            <p style="margin:0 0 5px;font-size:15px;font-weight:700;line-height:1.3;color:#1a2e1a;">Overnight Oats</p>
+            <p style="margin:0 0 8px;font-size:12px;color:#666666;">Banana, blueberry or raspberry</p>
+            <p style="margin:0;font-size:14px;color:#1a2e1a;"><span style="text-decoration:line-through;color:#999999;">&pound;4.99</span>&nbsp; <strong>&pound;2.99</strong> on your first box</p>
+          </td></tr>
+        </table>
+      </td>
+    </tr></table>
+    <p style="margin:6px 0 0;text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:12px;color:#888888;">Pancake price is for new customers until 31 December.</p>
+  </td></tr>
+
+  <!-- Time back -->
+  <tr><td class="pad" style="background:#f5f0e8;padding:20px 36px 36px;">
+    <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#c9a84c;border-radius:14px;"><tr><td align="center" style="padding:26px 22px;">
+      <p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-weight:bold;font-size:34px;line-height:1.1;color:#1a2e1a;">5 hours back, every week.</p>
+      <p style="margin:10px 0 0;font-family:Helvetica,Arial,sans-serif;font-size:14px;line-height:1.6;color:#1a2e1a;">That's the food shop, the cooking and the washing up, gone. Heat, eat, done.</p>
+    </td></tr></table>
+  </td></tr>
+
+  <!-- How it works -->
+  <tr><td class="pad" style="background:#1a2e1a;padding:36px 34px 8px;">
+    <p style="margin:0 0 18px;text-align:center;font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:1.2;color:#f5f0e8;">How it works</p>
+    <table border="0" cellpadding="0" cellspacing="0" width="100%" style="font-family:Helvetica,Arial,sans-serif;color:#f5f0e8;font-size:15px;line-height:1.5;">
+      <tr><td width="44" valign="top" style="padding:0 0 18px;"><table border="0" cellpadding="0" cellspacing="0"><tr><td align="center" width="34" height="34" style="width:34px;height:34px;background:#c9a84c;border-radius:17px;font-weight:800;color:#1a2e1a;">1</td></tr></table></td><td valign="top" style="padding:5px 0 18px;"><strong>Pick your meals</strong> from the Wednesday menu.</td></tr>
+      <tr><td width="44" valign="top" style="padding:0 0 18px;"><table border="0" cellpadding="0" cellspacing="0"><tr><td align="center" width="34" height="34" style="width:34px;height:34px;background:#c9a84c;border-radius:17px;font-weight:800;color:#1a2e1a;">2</td></tr></table></td><td valign="top" style="padding:5px 0 18px;"><strong>We cook everything fresh</strong> and pack it chilled.</td></tr>
+      <tr><td width="44" valign="top" style="padding:0 0 18px;"><table border="0" cellpadding="0" cellspacing="0"><tr><td align="center" width="34" height="34" style="width:34px;height:34px;background:#c9a84c;border-radius:17px;font-weight:800;color:#1a2e1a;">3</td></tr></table></td><td valign="top" style="padding:5px 0 18px;"><strong>It's at your door on Wednesday.</strong> Two deliveries a week, anywhere in the UK. Skip or change any week.</td></tr>
+    </table>
+  </td></tr>
+
+  <!-- Final call -->
+  <tr><td class="pad" align="center" style="background:#1a2e1a;padding:10px 34px 40px;">
+    <p style="margin:0 0 6px;font-family:Georgia,'Times New Roman',serif;font-weight:bold;font-size:30px;line-height:1.15;color:#c9a84c;">Closes at 8pm tonight.</p>
+    <p style="margin:0 0 22px;font-family:Helvetica,Arial,sans-serif;font-size:14px;line-height:1.6;color:#e8d5b0;">Everything is cooked to order, so once the Wednesday menu closes it's gone.</p>
+    <table border="0" cellpadding="0" cellspacing="0" align="center"><tr><td align="center" style="background:#c9a84c;border-radius:40px;">
+      <a href="https://prepcuisines.co.uk/menu" style="display:inline-block;padding:18px 40px;font-family:Helvetica,Arial,sans-serif;font-size:16px;font-weight:800;letter-spacing:0.03em;color:#1a2e1a;text-decoration:none;">Pick my meals</a>
+    </td></tr></table>
+    <p style="margin:22px 0 0;font-family:Helvetica,Arial,sans-serif;font-size:13px;line-height:1.7;color:#e8d5b0;">Wednesday delivery: order by Sunday 8pm<br/>Sunday delivery: order by Thursday 8pm</p>
+  </td></tr>
+
+  <!-- Sign off -->
+  <tr><td class="pad" style="background:#ffffff;padding:30px 36px 32px;font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.7;color:#333333;">
+    <p style="margin:0;">Hope to feed you soon,<br/><strong>Bukr</strong></p>
+    <p style="margin:16px 0 0;font-size:12px;line-height:1.6;color:#888888;">Delivery is charged separately and isn't discounted. The 40% offer is for your first order.</p>
+  </td></tr>
+
+  <!-- Footer -->
+  <tr><td align="center" style="background:#1a2e1a;border-radius:0 0 14px 14px;padding:24px 30px;font-family:Helvetica,Arial,sans-serif;font-size:11px;line-height:1.7;color:rgba(245,240,232,0.5);">
+    prepcuisines &middot; 102A Sun Street, Stoke-on-Trent, ST1 4JR<br/>
+    <a href="{{unsubscribe_url}}" style="color:rgba(245,240,232,0.5);">Unsubscribe</a>
+  </td></tr>
+
+</table>
+</td></tr>
+</table>
+</body></html>
+`,
+  },
 ]
 
 // Simple image + subject email for the batched Image Campaign flow - an
