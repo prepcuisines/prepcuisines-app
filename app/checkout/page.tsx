@@ -759,7 +759,7 @@ export default function CheckoutPage() {
               <ul className="pc-checkout-features">
                 <li>No commitment</li>
                 <li>Pay only for this order</li>
-                <li>£8.00 per meal</li>
+                <li>From £8.00 per meal</li>
               </ul>
               <button
                 className="pc-checkout-btn secondary"
