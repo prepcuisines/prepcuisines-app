@@ -237,12 +237,14 @@ export default function DashboardPage() {
   const handleForgotPassword = async (e: React.FormEvent) => {
     e.preventDefault()
     setError(null)
-    const supabase = createClient()
-    const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/reset-password`,
-    })
-    if (resetError) {
-      setError(resetError.message)
+    try {
+      await fetch('/api/auth/forgot-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      })
+    } catch {
+      setError('Something went wrong. Please try again.')
       return
     }
     setResetSent(true)

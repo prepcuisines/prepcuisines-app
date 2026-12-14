@@ -11,8 +11,17 @@ export default function ResetPasswordPage() {
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [done, setDone] = useState(false)
+  // Link from our own reset email: /reset-password?token_hash=...
+  // The token is only used once the person taps Continue.
+  const [tokenHash, setTokenHash] = useState<string | null>(null)
+  const [verifying, setVerifying] = useState(false)
 
   useEffect(() => {
+    const th = new URLSearchParams(window.location.search).get('token_hash')
+    if (th) {
+      setTokenHash(th)
+      return
+    }
     // Supabase handles the recovery token from the emailed link
     // automatically and starts a session for this browser — we just need
     // to wait for that to settle before showing the form.
@@ -34,6 +43,21 @@ export default function ResetPasswordPage() {
       subscription.unsubscribe()
     }
   }, [])
+
+  const handleContinue = async () => {
+    if (!tokenHash) return
+    setError(null)
+    setVerifying(true)
+    const supabase = createClient()
+    const { error: verifyError } = await supabase.auth.verifyOtp({ type: 'recovery', token_hash: tokenHash })
+    setVerifying(false)
+    if (verifyError) {
+      setError('This link has expired or has already been used. Please request a new one.')
+      return
+    }
+    setTokenHash(null)
+    setReady(true)
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -82,6 +106,20 @@ export default function ResetPasswordPage() {
                 Go to your account
               </a>
             </p>
+          ) : tokenHash && !ready ? (
+            <div className="pc-account-form" style={{ textAlign: 'center' }}>
+              {error && <div className="pc-account-error">{error}</div>}
+              <button className="pc-checkout-btn primary" type="button" onClick={handleContinue} disabled={verifying}>
+                {verifying ? 'Checking…' : 'Continue'}
+              </button>
+              {error && (
+                <p className="pc-mp-subtitle" style={{ marginTop: 16 }}>
+                  <a href="/dashboard" style={{ color: 'var(--pc-green)', fontWeight: 700 }}>
+                    Request a new link
+                  </a>
+                </p>
+              )}
+            </div>
           ) : !ready ? (
             <p className="pc-mp-subtitle" style={{ textAlign: 'center' }}>
               Confirming your reset link…
