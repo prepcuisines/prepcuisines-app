@@ -242,10 +242,12 @@ export default function OrderingFlow({
   windows,
   itemsByWindow,
   ignoreCutoff,
+  hideHeader,
 }: {
   windows: MenuWindow[]
   itemsByWindow: Record<string, WindowItem[]>
   ignoreCutoff?: boolean
+  hideHeader?: boolean
 }) {
   const router = useRouter()
   const [selectedDayId, setSelectedDayId] = useState<string | null>(null)
@@ -308,7 +310,7 @@ export default function OrderingFlow({
 
   return (
     <>
-      <Header />
+      {!hideHeader && <Header />}
       <div className="pc-mp">
       <div className="pc-mp-wrapper">
         <div className="pc-mp-header">
