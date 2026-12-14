@@ -1274,6 +1274,246 @@ export const CAMPAIGN_TEMPLATES: CampaignTemplate[] = [
 </body></html>
 `,
   },
+  {
+    key: 'busy-week-leads',
+    name: "Busy week, sorted - Sunday 20 + Wednesday 23 deliveries, 40% off (leads)",
+    defaultSubject: "{{first_name}}, the busy week, sorted. 40% off your first box",
+    intendedFor: 'not_subscribed',
+    nameFallback: 'there',
+    html: `<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
+<title>Busy week, sorted</title>
+<style>
+@media only screen and (max-width:560px){
+  .pad{padding-left:20px !important;padding-right:20px !important;}
+  .h1{font-size:38px !important;line-height:1.06 !important;}
+  .dish{padding:0 5px 10px !important;}
+  .pill{display:block !important;margin:0 auto 8px !important;}
+  .bignum{font-size:40px !important;}
+  .stack{display:block !important;width:100% !important;padding:0 0 12px !important;}
+}
+</style></head>
+<body style="margin:0;padding:0;background:#f5f0e8;">
+<div style="display:none;max-height:0;overflow:hidden;">Order by Thursday 8pm for Sunday 20, or Sunday 8pm for Wednesday 23. Get 40% off your first box.</div>
+<table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#f5f0e8;"><tr><td align="center" style="padding:16px 10px;">
+<table border="0" cellpadding="0" cellspacing="0" width="600" style="max-width:600px;width:100%;">
+
+  <!-- Header -->
+  <tr><td class="pad" align="center" style="background:#1a2e1a;border-radius:14px 14px 0 0;padding:28px 30px 6px;">
+    <img alt="prepcuisines" src="https://www.prepcuisines.co.uk/logo-email.png" width="230" style="display:block;width:230px;max-width:100%;height:auto;margin:0 auto 26px;border:0;"/>
+    <h1 class="h1" style="margin:0;font-family:Georgia,'Times New Roman',serif;font-weight:bold;font-size:48px;line-height:1.05;color:#f5f0e8;">Busy week,<br/><span style="color:#c9a84c;font-style:italic;">sorted.</span></h1>
+    <p style="margin:16px auto 24px;max-width:460px;font-family:Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#e8d5b0;">Hey {{first_name}}, chef-made, high protein meals, cooked fresh and delivered chilled to your door. Order this week and your first box arrives on <strong style="color:#c9a84c;">Sunday 20</strong> or <strong style="color:#c9a84c;">Wednesday 23</strong>.</p>
+  </td></tr>
+  <tr><td style="background:#1a2e1a;padding:0 24px;line-height:0;">
+    <a href="https://prepcuisines.co.uk/menu"><img alt="Chef-made meals, packed and ready to deliver" src="https://www.prepcuisines.co.uk/email-wed-bowls.jpg" width="552" style="display:block;width:100%;max-width:552px;height:auto;border-radius:14px;border:0;margin:0 auto;"/></a>
+  </td></tr>
+  <tr><td align="center" style="background:#1a2e1a;border-radius:0 0 14px 14px;padding:26px 20px 34px;">
+    <table border="0" cellpadding="0" cellspacing="0" align="center"><tr><td align="center" style="background:#c9a84c;border-radius:40px;"><a href="https://prepcuisines.co.uk/menu" style="display:inline-block;padding:18px 38px;font-family:Helvetica,Arial,sans-serif;font-size:16px;font-weight:800;letter-spacing:0.03em;color:#1a2e1a;text-decoration:none;">Get 40% off my first box</a></td></tr></table>
+  </td></tr>
+
+  <!-- Note card -->
+  <tr><td class="pad" style="background:#f5f0e8;padding:34px 36px 8px;">
+    <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#ffffff;border-radius:14px;border-left:6px solid #c9a84c;"><tr><td style="padding:22px 24px 14px;"><p style="margin:0 0 10px;font-family:Georgia,'Times New Roman',serif;font-weight:bold;font-size:22px;line-height:1.25;color:#1a2e1a;">The last week before Christmas is the worst week to cook.</p><table border="0" cellpadding="0" cellspacing="0" width="100%"><tr><td width="30" valign="top" style="padding:7px 0;"><table border="0" cellpadding="0" cellspacing="0"><tr><td align="center" width="20" height="20" style="width:20px;height:20px;border:2px solid #1a2e1a;font-family:Helvetica,Arial,sans-serif;font-size:13px;font-weight:800;line-height:18px;color:#1a2e1a;">&#10005;</td></tr></table></td><td valign="middle" style="padding:7px 0;font-family:Helvetica,Arial,sans-serif;font-size:16px;line-height:1.4;color:#1a2e1a;text-decoration:line-through;text-decoration-color:#c9a84c;">Late finishes</td></tr><tr><td width="30" valign="top" style="padding:7px 0;"><table border="0" cellpadding="0" cellspacing="0"><tr><td align="center" width="20" height="20" style="width:20px;height:20px;border:2px solid #1a2e1a;font-family:Helvetica,Arial,sans-serif;font-size:13px;font-weight:800;line-height:18px;color:#1a2e1a;">&#10005;</td></tr></table></td><td valign="middle" style="padding:7px 0;font-family:Helvetica,Arial,sans-serif;font-size:16px;line-height:1.4;color:#1a2e1a;text-decoration:line-through;text-decoration-color:#c9a84c;">Last-minute shopping</td></tr><tr><td width="30" valign="top" style="padding:7px 0;"><table border="0" cellpadding="0" cellspacing="0"><tr><td align="center" width="20" height="20" style="width:20px;height:20px;border:2px solid #1a2e1a;font-family:Helvetica,Arial,sans-serif;font-size:13px;font-weight:800;line-height:18px;color:#1a2e1a;">&#10005;</td></tr></table></td><td valign="middle" style="padding:7px 0;font-family:Helvetica,Arial,sans-serif;font-size:16px;line-height:1.4;color:#1a2e1a;text-decoration:line-through;text-decoration-color:#c9a84c;">At least one night you didn&#8217;t plan for</td></tr></table></td></tr></table>
+  </td></tr>
+
+  <!-- Dates -->
+  <tr><td class="pad" align="center" style="background:#f5f0e8;padding:36px 36px 14px;">
+    <h2 style="margin:0;font-family:Georgia,'Times New Roman',serif;font-weight:bold;font-size:30px;line-height:1.15;color:#1a2e1a;">Two deliveries, two cut-offs.</h2>
+    <p style="margin:8px 0 0;font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#555555;">Order by 8pm on the day below and your meals arrive in time.</p>
+  </td></tr>
+  <tr><td class="pad" style="background:#f5f0e8;padding:6px 36px 0;">
+    <table border="0" cellpadding="0" cellspacing="0" width="100%">
+      <tr><td style="padding:0 0 12px;"><table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#ffffff;border-radius:14px;"><tr><td width="96" valign="middle" style="padding:12px 0 12px 12px;"><table border="0" cellpadding="0" cellspacing="0" width="84" style="background:#c9a84c;border-radius:12px;"><tr><td align="center" style="padding:10px 0 0;font-family:Helvetica,Arial,sans-serif;font-size:12px;font-weight:800;letter-spacing:0.1em;color:#1a2e1a;opacity:0.85;">THU</td></tr><tr><td align="center" style="padding:0 0 10px;font-family:Georgia,'Times New Roman',serif;font-weight:bold;font-size:38px;line-height:1.1;color:#1a2e1a;">17</td></tr></table></td><td valign="middle" style="padding:12px 18px 12px 16px;"><p style="margin:0 0 4px;font-family:Helvetica,Arial,sans-serif;font-size:16px;font-weight:800;line-height:1.3;color:#1a2e1a;">Last orders for Sunday delivery</p><p style="margin:0;font-family:Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5;color:#555555;">Order by 8pm on Thursday and your box arrives on Sunday 20.</p></td></tr></table></td></tr>
+      <tr><td style="padding:0 0 12px;"><table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#ffffff;border-radius:14px;"><tr><td width="96" valign="middle" style="padding:12px 0 12px 12px;"><table border="0" cellpadding="0" cellspacing="0" width="84" style="background:#1a2e1a;border-radius:12px;"><tr><td align="center" style="padding:10px 0 0;font-family:Helvetica,Arial,sans-serif;font-size:12px;font-weight:800;letter-spacing:0.1em;color:#f5f0e8;opacity:0.85;">SUN</td></tr><tr><td align="center" style="padding:0 0 10px;font-family:Georgia,'Times New Roman',serif;font-weight:bold;font-size:38px;line-height:1.1;color:#f5f0e8;">20</td></tr></table></td><td valign="middle" style="padding:12px 18px 12px 16px;"><p style="margin:0 0 4px;font-family:Helvetica,Arial,sans-serif;font-size:16px;font-weight:800;line-height:1.3;color:#1a2e1a;">Sunday delivery</p><p style="margin:0;font-family:Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5;color:#555555;">Also the last day to order for Wednesday delivery, by 8pm.</p></td></tr></table></td></tr>
+      <tr><td style="padding:0 0 12px;"><table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#ffffff;border-radius:14px;"><tr><td width="96" valign="middle" style="padding:12px 0 12px 12px;"><table border="0" cellpadding="0" cellspacing="0" width="84" style="background:#1a2e1a;border-radius:12px;"><tr><td align="center" style="padding:10px 0 0;font-family:Helvetica,Arial,sans-serif;font-size:12px;font-weight:800;letter-spacing:0.1em;color:#f5f0e8;opacity:0.85;">WED</td></tr><tr><td align="center" style="padding:0 0 10px;font-family:Georgia,'Times New Roman',serif;font-weight:bold;font-size:38px;line-height:1.1;color:#f5f0e8;">23</td></tr></table></td><td valign="middle" style="padding:12px 18px 12px 16px;"><p style="margin:0 0 4px;font-family:Helvetica,Arial,sans-serif;font-size:16px;font-weight:800;line-height:1.3;color:#1a2e1a;">Wednesday delivery</p><p style="margin:0;font-family:Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5;color:#555555;">Order by 8pm on Sunday 20 and it&#8217;s with you on Wednesday.</p></td></tr></table></td></tr>
+    </table>
+  </td></tr>
+
+  <!-- Menu -->
+  <tr><td class="pad" align="center" style="background:#f5f0e8;padding:34px 36px 6px;">
+    <h2 style="margin:0;font-family:Georgia,'Times New Roman',serif;font-weight:bold;font-size:30px;line-height:1.15;color:#1a2e1a;">On the menu this week</h2>
+    <p style="margin:8px 0 0;font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#555555;">Choose from 25+ dishes. Here are four to start with.</p>
+  </td></tr>
+  <tr><td class="pad" style="background:#f5f0e8;padding:16px 30px 10px;">
+    <table border="0" cellpadding="0" cellspacing="0" width="100%"><tr><td class="dish" valign="top" width="50%" style="padding:0 6px 12px 0;"><table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#1a2e1a;border-radius:16px;"><tr><td align="center" style="padding:16px 14px 18px;"><img alt="Turkish Beef Pasta with Garlic Yoghurt" src="https://www.prepcuisines.co.uk/email-dish-turkish.jpg" width="190" style="display:block;width:100%;max-width:190px;height:auto;border-radius:50%;border:0;margin:0 auto;"/><p style="margin:12px 0 4px;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:800;line-height:1.3;color:#f5f0e8;">Turkish Beef Pasta with Garlic Yoghurt</p><p style="margin:0 0 4px;font-family:Helvetica,Arial,sans-serif;font-size:12px;color:#e8d5b0;">503 kcal &middot; 51g protein</p><p style="margin:0;font-family:Helvetica,Arial,sans-serif;font-size:12px;font-weight:700;color:#e8d5b0;">Sunday</p></td></tr></table></td><td class="dish" valign="top" width="50%" style="padding:0 0 12px 6px;"><table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#c9a84c;border-radius:16px;"><tr><td align="center" style="padding:16px 14px 18px;"><img alt="Peri Rosa Chicken Rigatoni with Peas" src="https://www.prepcuisines.co.uk/email-dish-rigatoni.jpg" width="190" style="display:block;width:100%;max-width:190px;height:auto;border-radius:50%;border:0;margin:0 auto;"/><p style="margin:12px 0 4px;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:800;line-height:1.3;color:#1a2e1a;">Peri Rosa Chicken Rigatoni with Peas</p><p style="margin:0 0 4px;font-family:Helvetica,Arial,sans-serif;font-size:12px;color:#1a2e1a;">528 kcal &middot; 50g protein</p><p style="margin:0;font-family:Helvetica,Arial,sans-serif;font-size:12px;font-weight:700;color:#1a2e1a;">Sunday and Wednesday</p></td></tr></table></td></tr><tr><td class="dish" valign="top" width="50%" style="padding:0 6px 0 0;"><table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#c9a84c;border-radius:16px;"><tr><td align="center" style="padding:16px 14px 18px;"><img alt="Butter Chicken with Rice and Green Beans" src="https://www.prepcuisines.co.uk/email-dish-butterchicken.jpg" width="190" style="display:block;width:100%;max-width:190px;height:auto;border-radius:50%;border:0;margin:0 auto;"/><p style="margin:12px 0 4px;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:800;line-height:1.3;color:#1a2e1a;">Butter Chicken with Rice and Green Beans</p><p style="margin:0 0 4px;font-family:Helvetica,Arial,sans-serif;font-size:12px;color:#1a2e1a;">832 kcal &middot; 77g protein</p><p style="margin:0;font-family:Helvetica,Arial,sans-serif;font-size:12px;font-weight:700;color:#1a2e1a;">Sunday and Wednesday</p></td></tr></table></td><td class="dish" valign="top" width="50%" style="padding:0 0 0 6px;"><table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#1a2e1a;border-radius:16px;"><tr><td align="center" style="padding:16px 14px 18px;"><img alt="Cajun Chicken Pasta with Broccoli" src="https://www.prepcuisines.co.uk/email-dish-cajun.jpg" width="190" style="display:block;width:100%;max-width:190px;height:auto;border-radius:50%;border:0;margin:0 auto;"/><p style="margin:12px 0 4px;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:800;line-height:1.3;color:#f5f0e8;">Cajun Chicken Pasta with Broccoli</p><p style="margin:0 0 4px;font-family:Helvetica,Arial,sans-serif;font-size:12px;color:#e8d5b0;">541 kcal &middot; 59g protein</p><p style="margin:0;font-family:Helvetica,Arial,sans-serif;font-size:12px;font-weight:700;color:#e8d5b0;">Sunday</p></td></tr></table></td></tr></table>
+  </td></tr>
+  <tr><td class="pad" align="center" style="background:#f5f0e8;padding:18px 36px 8px;">
+    <table border="0" cellpadding="0" cellspacing="0" align="center"><tr><td class="pill" align="center" style="border:2px solid #1a2e1a;border-radius:30px;padding:9px 18px;font-family:Helvetica,Arial,sans-serif;font-size:14px;font-weight:800;color:#1a2e1a;">Chef-made</td><td width="8" class="pill" style="font-size:0;line-height:0;">&nbsp;</td><td class="pill" align="center" style="border:2px solid #1a2e1a;border-radius:30px;padding:9px 18px;font-family:Helvetica,Arial,sans-serif;font-size:14px;font-weight:800;color:#1a2e1a;">High protein</td><td width="8" class="pill" style="font-size:0;line-height:0;">&nbsp;</td><td class="pill" align="center" style="border:2px solid #1a2e1a;border-radius:30px;padding:9px 18px;font-family:Helvetica,Arial,sans-serif;font-size:14px;font-weight:800;color:#1a2e1a;">Heat, eat, done</td></tr></table>
+  </td></tr>
+
+  <!-- Offer -->
+  <tr><td class="pad" style="background:#f5f0e8;padding:30px 24px 8px;">
+    <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#1a2e1a;border-radius:14px;"><tr><td class="pad" style="padding:30px 26px 28px;">
+      <p style="margin:0 0 20px;text-align:center;font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:1.2;color:#f5f0e8;">Your welcome offer</p>
+      <table border="0" cellpadding="0" cellspacing="0" width="100%"><tr>
+        <td class="stack" valign="top" width="50%" style="padding:0 6px 0 0;">
+          <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#c9a84c;border-radius:12px;"><tr><td align="center" style="padding:22px 8px;">
+            <p class="bignum" style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:46px;line-height:1;color:#1a2e1a;">40%</p>
+            <p style="margin:6px 0 0;font-family:Helvetica,Arial,sans-serif;font-size:14px;font-weight:800;color:#1a2e1a;">off your first box</p>
+          </td></tr></table>
+        </td>
+        <td class="stack" valign="top" width="50%" style="padding:0 0 0 6px;">
+          <table border="0" cellpadding="0" cellspacing="0" width="100%" style="border:2px solid #c9a84c;border-radius:12px;"><tr><td align="center" style="padding:20px 8px;">
+            <p class="bignum" style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:46px;line-height:1;color:#c9a84c;">&pound;4.80</p>
+            <p style="margin:6px 0 0;font-family:Helvetica,Arial,sans-serif;font-size:14px;color:#f5f0e8;">a meal, was <span style="text-decoration:line-through;">&pound;8.00</span></p>
+          </td></tr></table>
+        </td>
+      </tr></table>
+      <p style="margin:18px 0 0;text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:14px;line-height:1.6;color:#e8d5b0;">A box of 6 meals is <strong style="color:#f5f0e8;">&pound;28.80</strong> instead of &pound;48.00. Subscribe and your next 5 orders are 20% off too.</p>
+    </td></tr></table>
+  </td></tr>
+
+  <!-- Time back -->
+  <tr><td class="pad" style="background:#f5f0e8;padding:12px 24px 30px;">
+    <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#c9a84c;border-radius:14px;"><tr><td align="center" style="padding:26px 22px;">
+      <p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-weight:bold;font-size:32px;line-height:1.1;color:#1a2e1a;">5 hours back, every week.</p>
+      <p style="margin:10px 0 0;font-family:Helvetica,Arial,sans-serif;font-size:14px;line-height:1.6;color:#1a2e1a;">The food shop, the cooking and the washing up, gone. Heat, eat, done.</p>
+    </td></tr></table>
+  </td></tr>
+
+  <!-- Second CTA -->
+  <tr><td align="center" style="background:#f5f0e8;padding:6px 20px 36px;">
+    <table border="0" cellpadding="0" cellspacing="0" align="center"><tr><td align="center" style="background:#1a2e1a;border-radius:40px;"><a href="https://prepcuisines.co.uk/menu" style="display:inline-block;padding:18px 38px;font-family:Helvetica,Arial,sans-serif;font-size:16px;font-weight:800;letter-spacing:0.03em;color:#f5f0e8;text-decoration:none;">Get 40% off my first box</a></td></tr></table>
+    <p style="margin:16px 0 0;font-family:Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#888888;">Delivery is charged separately and isn&#8217;t discounted. The 40% offer is for your first order.</p>
+  </td></tr>
+
+  <!-- Features -->
+  <tr><td class="pad" style="background:#e8d5b0;padding:24px 24px;">
+    <table border="0" cellpadding="0" cellspacing="0" width="100%"><tr>
+      <td align="center" width="33%" style="font-family:Helvetica,Arial,sans-serif;font-size:13px;font-weight:800;letter-spacing:0.06em;color:#1a2e1a;">CHEF-MADE</td>
+      <td align="center" width="34%" style="font-family:Helvetica,Arial,sans-serif;font-size:13px;font-weight:800;letter-spacing:0.06em;color:#1a2e1a;">HIGH PROTEIN</td>
+      <td align="center" width="33%" style="font-family:Helvetica,Arial,sans-serif;font-size:13px;font-weight:800;letter-spacing:0.06em;color:#1a2e1a;">SAVE TIME</td>
+    </tr></table>
+  </td></tr>
+
+  <!-- Footer -->
+  <tr><td align="center" style="background:#1a2e1a;border-radius:0 0 14px 14px;padding:24px 30px;font-family:Helvetica,Arial,sans-serif;font-size:11px;line-height:1.7;color:rgba(245,240,232,0.5);">
+    prepcuisines &middot; 102A Sun Street, Stoke-on-Trent, ST1 4JR<br/>
+    <a href="{{unsubscribe_url}}" style="color:rgba(245,240,232,0.5);">Unsubscribe</a>
+  </td></tr>
+
+</table>
+</td></tr>
+</table>
+</body></html>
+`,
+  },
+  {
+    key: 'busy-week-customers',
+    name: "Busy week, sorted - Sunday 20 + Wednesday 23 cut-offs (customers)",
+    defaultSubject: "{{first_name}}, two deliveries this week. Here are the cut-offs",
+    intendedFor: 'any',
+    nameFallback: 'there',
+    html: `<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
+<title>Busy week, sorted</title>
+<style>
+@media only screen and (max-width:560px){
+  .pad{padding-left:20px !important;padding-right:20px !important;}
+  .h1{font-size:38px !important;line-height:1.06 !important;}
+  .dish{padding:0 5px 10px !important;}
+  .pill{display:block !important;margin:0 auto 8px !important;}
+  .bignum{font-size:40px !important;}
+  .stack{display:block !important;width:100% !important;padding:0 0 12px !important;}
+}
+</style></head>
+<body style="margin:0;padding:0;background:#f5f0e8;">
+<div style="display:none;max-height:0;overflow:hidden;">Two deliveries this week: Sunday 20 and Wednesday 23. Here are the cut-offs.</div>
+<table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#f5f0e8;"><tr><td align="center" style="padding:16px 10px;">
+<table border="0" cellpadding="0" cellspacing="0" width="600" style="max-width:600px;width:100%;">
+
+  <!-- Header -->
+  <tr><td class="pad" align="center" style="background:#1a2e1a;border-radius:14px 14px 0 0;padding:28px 30px 6px;">
+    <img alt="prepcuisines" src="https://www.prepcuisines.co.uk/logo-email.png" width="230" style="display:block;width:230px;max-width:100%;height:auto;margin:0 auto 26px;border:0;"/>
+    <h1 class="h1" style="margin:0;font-family:Georgia,'Times New Roman',serif;font-weight:bold;font-size:48px;line-height:1.05;color:#f5f0e8;">Busy week,<br/><span style="color:#c9a84c;font-style:italic;">sorted.</span></h1>
+    <p style="margin:16px auto 24px;max-width:460px;font-family:Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#e8d5b0;">Hey {{first_name}}, the busy week is coming. Two deliveries to choose from, so pick the one that suits you, or fill the fridge with both.</p>
+  </td></tr>
+  <tr><td style="background:#1a2e1a;padding:0 24px;line-height:0;">
+    <a href="https://prepcuisines.co.uk/menu"><img alt="Chef-made meals, packed and ready to deliver" src="https://www.prepcuisines.co.uk/email-wed-bowls.jpg" width="552" style="display:block;width:100%;max-width:552px;height:auto;border-radius:14px;border:0;margin:0 auto;"/></a>
+  </td></tr>
+  <tr><td align="center" style="background:#1a2e1a;border-radius:0 0 14px 14px;padding:26px 20px 34px;">
+    <table border="0" cellpadding="0" cellspacing="0" align="center"><tr><td align="center" style="background:#c9a84c;border-radius:40px;"><a href="https://prepcuisines.co.uk/menu" style="display:inline-block;padding:18px 38px;font-family:Helvetica,Arial,sans-serif;font-size:16px;font-weight:800;letter-spacing:0.03em;color:#1a2e1a;text-decoration:none;">Choose my meals</a></td></tr></table>
+  </td></tr>
+
+  <!-- Note card -->
+  <tr><td class="pad" style="background:#f5f0e8;padding:34px 36px 8px;">
+    <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#ffffff;border-radius:14px;border-left:6px solid #c9a84c;"><tr><td style="padding:22px 24px 14px;"><p style="margin:0 0 10px;font-family:Georgia,'Times New Roman',serif;font-weight:bold;font-size:22px;line-height:1.25;color:#1a2e1a;">The last week before Christmas is the worst week to cook.</p><table border="0" cellpadding="0" cellspacing="0" width="100%"><tr><td width="30" valign="top" style="padding:7px 0;"><table border="0" cellpadding="0" cellspacing="0"><tr><td align="center" width="20" height="20" style="width:20px;height:20px;border:2px solid #1a2e1a;font-family:Helvetica,Arial,sans-serif;font-size:13px;font-weight:800;line-height:18px;color:#1a2e1a;">&#10005;</td></tr></table></td><td valign="middle" style="padding:7px 0;font-family:Helvetica,Arial,sans-serif;font-size:16px;line-height:1.4;color:#1a2e1a;text-decoration:line-through;text-decoration-color:#c9a84c;">Late finishes</td></tr><tr><td width="30" valign="top" style="padding:7px 0;"><table border="0" cellpadding="0" cellspacing="0"><tr><td align="center" width="20" height="20" style="width:20px;height:20px;border:2px solid #1a2e1a;font-family:Helvetica,Arial,sans-serif;font-size:13px;font-weight:800;line-height:18px;color:#1a2e1a;">&#10005;</td></tr></table></td><td valign="middle" style="padding:7px 0;font-family:Helvetica,Arial,sans-serif;font-size:16px;line-height:1.4;color:#1a2e1a;text-decoration:line-through;text-decoration-color:#c9a84c;">Last-minute shopping</td></tr><tr><td width="30" valign="top" style="padding:7px 0;"><table border="0" cellpadding="0" cellspacing="0"><tr><td align="center" width="20" height="20" style="width:20px;height:20px;border:2px solid #1a2e1a;font-family:Helvetica,Arial,sans-serif;font-size:13px;font-weight:800;line-height:18px;color:#1a2e1a;">&#10005;</td></tr></table></td><td valign="middle" style="padding:7px 0;font-family:Helvetica,Arial,sans-serif;font-size:16px;line-height:1.4;color:#1a2e1a;text-decoration:line-through;text-decoration-color:#c9a84c;">At least one night you didn&#8217;t plan for</td></tr></table></td></tr></table>
+  </td></tr>
+
+  <!-- Dates -->
+  <tr><td class="pad" align="center" style="background:#f5f0e8;padding:36px 36px 14px;">
+    <h2 style="margin:0;font-family:Georgia,'Times New Roman',serif;font-weight:bold;font-size:30px;line-height:1.15;color:#1a2e1a;">Two deliveries, two cut-offs.</h2>
+    <p style="margin:8px 0 0;font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#555555;">Order by 8pm on the day below and your meals arrive in time.</p>
+  </td></tr>
+  <tr><td class="pad" style="background:#f5f0e8;padding:6px 36px 0;">
+    <table border="0" cellpadding="0" cellspacing="0" width="100%">
+      <tr><td style="padding:0 0 12px;"><table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#ffffff;border-radius:14px;"><tr><td width="96" valign="middle" style="padding:12px 0 12px 12px;"><table border="0" cellpadding="0" cellspacing="0" width="84" style="background:#c9a84c;border-radius:12px;"><tr><td align="center" style="padding:10px 0 0;font-family:Helvetica,Arial,sans-serif;font-size:12px;font-weight:800;letter-spacing:0.1em;color:#1a2e1a;opacity:0.85;">THU</td></tr><tr><td align="center" style="padding:0 0 10px;font-family:Georgia,'Times New Roman',serif;font-weight:bold;font-size:38px;line-height:1.1;color:#1a2e1a;">17</td></tr></table></td><td valign="middle" style="padding:12px 18px 12px 16px;"><p style="margin:0 0 4px;font-family:Helvetica,Arial,sans-serif;font-size:16px;font-weight:800;line-height:1.3;color:#1a2e1a;">Last orders for Sunday delivery</p><p style="margin:0;font-family:Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5;color:#555555;">Order by 8pm on Thursday and your box arrives on Sunday 20.</p></td></tr></table></td></tr>
+      <tr><td style="padding:0 0 12px;"><table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#ffffff;border-radius:14px;"><tr><td width="96" valign="middle" style="padding:12px 0 12px 12px;"><table border="0" cellpadding="0" cellspacing="0" width="84" style="background:#1a2e1a;border-radius:12px;"><tr><td align="center" style="padding:10px 0 0;font-family:Helvetica,Arial,sans-serif;font-size:12px;font-weight:800;letter-spacing:0.1em;color:#f5f0e8;opacity:0.85;">SUN</td></tr><tr><td align="center" style="padding:0 0 10px;font-family:Georgia,'Times New Roman',serif;font-weight:bold;font-size:38px;line-height:1.1;color:#f5f0e8;">20</td></tr></table></td><td valign="middle" style="padding:12px 18px 12px 16px;"><p style="margin:0 0 4px;font-family:Helvetica,Arial,sans-serif;font-size:16px;font-weight:800;line-height:1.3;color:#1a2e1a;">Sunday delivery</p><p style="margin:0;font-family:Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5;color:#555555;">Also the last day to order for Wednesday delivery, by 8pm.</p></td></tr></table></td></tr>
+      <tr><td style="padding:0 0 12px;"><table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#ffffff;border-radius:14px;"><tr><td width="96" valign="middle" style="padding:12px 0 12px 12px;"><table border="0" cellpadding="0" cellspacing="0" width="84" style="background:#1a2e1a;border-radius:12px;"><tr><td align="center" style="padding:10px 0 0;font-family:Helvetica,Arial,sans-serif;font-size:12px;font-weight:800;letter-spacing:0.1em;color:#f5f0e8;opacity:0.85;">WED</td></tr><tr><td align="center" style="padding:0 0 10px;font-family:Georgia,'Times New Roman',serif;font-weight:bold;font-size:38px;line-height:1.1;color:#f5f0e8;">23</td></tr></table></td><td valign="middle" style="padding:12px 18px 12px 16px;"><p style="margin:0 0 4px;font-family:Helvetica,Arial,sans-serif;font-size:16px;font-weight:800;line-height:1.3;color:#1a2e1a;">Wednesday delivery</p><p style="margin:0;font-family:Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5;color:#555555;">Order by 8pm on Sunday 20 and it&#8217;s with you on Wednesday.</p></td></tr></table></td></tr>
+    </table>
+  </td></tr>
+
+  <!-- Menu -->
+  <tr><td class="pad" align="center" style="background:#f5f0e8;padding:34px 36px 6px;">
+    <h2 style="margin:0;font-family:Georgia,'Times New Roman',serif;font-weight:bold;font-size:30px;line-height:1.15;color:#1a2e1a;">On the menu this week</h2>
+    <p style="margin:8px 0 0;font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#555555;">Choose from 25+ dishes. Here are four to start with.</p>
+  </td></tr>
+  <tr><td class="pad" style="background:#f5f0e8;padding:16px 30px 10px;">
+    <table border="0" cellpadding="0" cellspacing="0" width="100%"><tr><td class="dish" valign="top" width="50%" style="padding:0 6px 12px 0;"><table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#1a2e1a;border-radius:16px;"><tr><td align="center" style="padding:16px 14px 18px;"><img alt="Turkish Beef Pasta with Garlic Yoghurt" src="https://www.prepcuisines.co.uk/email-dish-turkish.jpg" width="190" style="display:block;width:100%;max-width:190px;height:auto;border-radius:50%;border:0;margin:0 auto;"/><p style="margin:12px 0 4px;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:800;line-height:1.3;color:#f5f0e8;">Turkish Beef Pasta with Garlic Yoghurt</p><p style="margin:0 0 4px;font-family:Helvetica,Arial,sans-serif;font-size:12px;color:#e8d5b0;">503 kcal &middot; 51g protein</p><p style="margin:0;font-family:Helvetica,Arial,sans-serif;font-size:12px;font-weight:700;color:#e8d5b0;">Sunday</p></td></tr></table></td><td class="dish" valign="top" width="50%" style="padding:0 0 12px 6px;"><table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#c9a84c;border-radius:16px;"><tr><td align="center" style="padding:16px 14px 18px;"><img alt="Peri Rosa Chicken Rigatoni with Peas" src="https://www.prepcuisines.co.uk/email-dish-rigatoni.jpg" width="190" style="display:block;width:100%;max-width:190px;height:auto;border-radius:50%;border:0;margin:0 auto;"/><p style="margin:12px 0 4px;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:800;line-height:1.3;color:#1a2e1a;">Peri Rosa Chicken Rigatoni with Peas</p><p style="margin:0 0 4px;font-family:Helvetica,Arial,sans-serif;font-size:12px;color:#1a2e1a;">528 kcal &middot; 50g protein</p><p style="margin:0;font-family:Helvetica,Arial,sans-serif;font-size:12px;font-weight:700;color:#1a2e1a;">Sunday and Wednesday</p></td></tr></table></td></tr><tr><td class="dish" valign="top" width="50%" style="padding:0 6px 0 0;"><table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#c9a84c;border-radius:16px;"><tr><td align="center" style="padding:16px 14px 18px;"><img alt="Butter Chicken with Rice and Green Beans" src="https://www.prepcuisines.co.uk/email-dish-butterchicken.jpg" width="190" style="display:block;width:100%;max-width:190px;height:auto;border-radius:50%;border:0;margin:0 auto;"/><p style="margin:12px 0 4px;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:800;line-height:1.3;color:#1a2e1a;">Butter Chicken with Rice and Green Beans</p><p style="margin:0 0 4px;font-family:Helvetica,Arial,sans-serif;font-size:12px;color:#1a2e1a;">832 kcal &middot; 77g protein</p><p style="margin:0;font-family:Helvetica,Arial,sans-serif;font-size:12px;font-weight:700;color:#1a2e1a;">Sunday and Wednesday</p></td></tr></table></td><td class="dish" valign="top" width="50%" style="padding:0 0 0 6px;"><table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#1a2e1a;border-radius:16px;"><tr><td align="center" style="padding:16px 14px 18px;"><img alt="Cajun Chicken Pasta with Broccoli" src="https://www.prepcuisines.co.uk/email-dish-cajun.jpg" width="190" style="display:block;width:100%;max-width:190px;height:auto;border-radius:50%;border:0;margin:0 auto;"/><p style="margin:12px 0 4px;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:800;line-height:1.3;color:#f5f0e8;">Cajun Chicken Pasta with Broccoli</p><p style="margin:0 0 4px;font-family:Helvetica,Arial,sans-serif;font-size:12px;color:#e8d5b0;">541 kcal &middot; 59g protein</p><p style="margin:0;font-family:Helvetica,Arial,sans-serif;font-size:12px;font-weight:700;color:#e8d5b0;">Sunday</p></td></tr></table></td></tr></table>
+  </td></tr>
+  <tr><td class="pad" align="center" style="background:#f5f0e8;padding:18px 36px 8px;">
+    <table border="0" cellpadding="0" cellspacing="0" align="center"><tr><td class="pill" align="center" style="border:2px solid #1a2e1a;border-radius:30px;padding:9px 18px;font-family:Helvetica,Arial,sans-serif;font-size:14px;font-weight:800;color:#1a2e1a;">Chef-made</td><td width="8" class="pill" style="font-size:0;line-height:0;">&nbsp;</td><td class="pill" align="center" style="border:2px solid #1a2e1a;border-radius:30px;padding:9px 18px;font-family:Helvetica,Arial,sans-serif;font-size:14px;font-weight:800;color:#1a2e1a;">High protein</td><td width="8" class="pill" style="font-size:0;line-height:0;">&nbsp;</td><td class="pill" align="center" style="border:2px solid #1a2e1a;border-radius:30px;padding:9px 18px;font-family:Helvetica,Arial,sans-serif;font-size:14px;font-weight:800;color:#1a2e1a;">Heat, eat, done</td></tr></table>
+  </td></tr>
+
+  <!-- Both days -->
+  <tr><td class="pad" style="background:#f5f0e8;padding:30px 24px 30px;">
+    <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#1a2e1a;border-radius:14px;"><tr><td class="pad" style="padding:30px 26px 28px;">
+      <p style="margin:0 0 6px;text-align:center;font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:1.2;color:#f5f0e8;">Fill the fridge for the whole week</p>
+      <p style="margin:0 0 18px;text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:14px;line-height:1.6;color:#e8d5b0;">Order for both deliveries and you won&#8217;t need to think about dinner until the week is out.</p>
+      <table border="0" cellpadding="0" cellspacing="0" width="100%"><tr>
+        <td class="stack" valign="top" width="50%" style="padding:0 6px 0 0;">
+          <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#c9a84c;border-radius:12px;"><tr><td align="center" style="padding:20px 8px;">
+            <p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-weight:bold;font-size:28px;line-height:1.1;color:#1a2e1a;">Sunday 20</p>
+            <p style="margin:6px 0 0;font-family:Helvetica,Arial,sans-serif;font-size:13px;font-weight:800;color:#1a2e1a;">order by Thursday 8pm</p>
+          </td></tr></table>
+        </td>
+        <td class="stack" valign="top" width="50%" style="padding:0 0 0 6px;">
+          <table border="0" cellpadding="0" cellspacing="0" width="100%" style="border:2px solid #c9a84c;border-radius:12px;"><tr><td align="center" style="padding:18px 8px;">
+            <p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-weight:bold;font-size:28px;line-height:1.1;color:#c9a84c;">Wednesday 23</p>
+            <p style="margin:6px 0 0;font-family:Helvetica,Arial,sans-serif;font-size:13px;font-weight:800;color:#f5f0e8;">order by Sunday 8pm</p>
+          </td></tr></table>
+        </td>
+      </tr></table>
+      <p style="margin:18px 0 0;text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:14px;line-height:1.6;color:#e8d5b0;">Skip or change any week. Delivery is charged separately.</p>
+    </td></tr></table>
+  </td></tr>
+
+  <!-- Second CTA -->
+  <tr><td align="center" style="background:#f5f0e8;padding:6px 20px 36px;">
+    <table border="0" cellpadding="0" cellspacing="0" align="center"><tr><td align="center" style="background:#1a2e1a;border-radius:40px;"><a href="https://prepcuisines.co.uk/menu" style="display:inline-block;padding:18px 38px;font-family:Helvetica,Arial,sans-serif;font-size:16px;font-weight:800;letter-spacing:0.03em;color:#f5f0e8;text-decoration:none;">Choose my meals</a></td></tr></table>
+  </td></tr>
+
+  <!-- Features -->
+  <tr><td class="pad" style="background:#e8d5b0;padding:24px 24px;">
+    <table border="0" cellpadding="0" cellspacing="0" width="100%"><tr>
+      <td align="center" width="33%" style="font-family:Helvetica,Arial,sans-serif;font-size:13px;font-weight:800;letter-spacing:0.06em;color:#1a2e1a;">CHEF-MADE</td>
+      <td align="center" width="34%" style="font-family:Helvetica,Arial,sans-serif;font-size:13px;font-weight:800;letter-spacing:0.06em;color:#1a2e1a;">HIGH PROTEIN</td>
+      <td align="center" width="33%" style="font-family:Helvetica,Arial,sans-serif;font-size:13px;font-weight:800;letter-spacing:0.06em;color:#1a2e1a;">SAVE TIME</td>
+    </tr></table>
+  </td></tr>
+
+  <!-- Footer -->
+  <tr><td align="center" style="background:#1a2e1a;border-radius:0 0 14px 14px;padding:24px 30px;font-family:Helvetica,Arial,sans-serif;font-size:11px;line-height:1.7;color:rgba(245,240,232,0.5);">
+    prepcuisines &middot; 102A Sun Street, Stoke-on-Trent, ST1 4JR<br/>
+    <a href="{{unsubscribe_url}}" style="color:rgba(245,240,232,0.5);">Unsubscribe</a>
+  </td></tr>
+
+</table>
+</td></tr>
+</table>
+</body></html>
+`,
+  },
 ]
 
 // Simple image + subject email for the batched Image Campaign flow - an
