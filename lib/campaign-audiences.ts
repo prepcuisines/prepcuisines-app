@@ -6,14 +6,8 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 export const CAMPAIGN_AUDIENCES = [
   {
     key: 'not_subscribed',
-    label: 'Not subscribed yet',
-    hint: "Leads, Pay As You Go customers and Incomplete signups who can still get 40% off their first box",
-  },
-  { key: 'leads', label: 'Leads only', hint: 'Never ordered, can still get 40% off' },
-  {
-    key: 'latest_leads',
-    label: 'New-site signups (incl. incomplete)',
-    hint: 'Newest signups on the new site (up to 400) who haven\'t really subscribed: Pay As You Go customers plus Incomplete signups (account made, no plan or orders). Can still get 40% off. Excludes the Shopify import',
+    label: 'All leads',
+    hint: "Everyone who hasn't subscribed yet (signups, Pay As You Go and incomplete signups) and can still get 40% off their first box",
   },
   { key: 'payg', label: 'Pay As You Go customers', hint: 'Ordered one-off, never subscribed' },
   {
@@ -54,7 +48,6 @@ export type CampaignAudienceKey = (typeof CAMPAIGN_AUDIENCES)[number]['key']
 export type CampaignRecipient = { email: string; firstName: string | null }
 
 // Most people the "Latest 400 leads" audience takes (newest signups first).
-const LATEST_LEADS_COUNT = 400
 
 const norm = (e: string | null | undefined) => (e || '').trim().toLowerCase()
 
@@ -155,27 +148,6 @@ export async function buildCampaignAudience(
       add(e, l.full_name)
     }
   }
-  // People who signed up on the new site (an account, or a Pay As You Go
-  // order) and haven't subscribed, who can still get the 40% first-box offer.
-  // Shopify-imported leads are deliberately left out. Newest signup first,
-  // stopping at the limit.
-  const addLatestSignups = (limit: number) => {
-    const when = (d: string | null | undefined) => Date.parse(d || '') || 0
-    const candidates = new Map<string, { name: string | null; at: number }>()
-    const consider = (email: string, name: string | null | undefined, at: number) => {
-      const e = norm(email)
-      if (!e || hasSubscribed(e) || usedOffer.has(e)) return
-      const prev = candidates.get(e)
-      if (!prev || at < prev.at) candidates.set(e, { name: name || prev?.name || null, at })
-    }
-    for (const p of profiles) consider(p.email, p.full_name, when(p.created_at))
-    for (const o of paygOrders) consider(o.ship_email, o.ship_full_name, when(o.created_at))
-    const newestFirst = Array.from(candidates.entries()).sort((x, y) => y[1].at - x[1].at)
-    for (const [e, c] of newestFirst) {
-      if (result.size >= limit) break
-      add(e, c.name || profileByEmail.get(e)?.full_name)
-    }
-  }
   const addIncomplete = () => {
     for (const p of profiles) {
       if (isIncomplete(p) && !usedOffer.has(norm(p.email)) && (p.orders_completed || 0) === 0) add(p.email, p.full_name)
@@ -188,8 +160,7 @@ export async function buildCampaignAudience(
     }
   }
 
-  if (audience === 'latest_leads') addLatestSignups(LATEST_LEADS_COUNT)
-  if (audience === 'leads' || audience === 'not_subscribed') addLeads()
+  if (audience === 'not_subscribed') addLeads()
   if (audience === 'payg' || audience === 'not_subscribed') addPayg()
   if (audience === 'not_subscribed') addIncomplete()
 
