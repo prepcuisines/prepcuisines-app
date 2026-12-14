@@ -26,6 +26,7 @@ export default function HomeBowlScroll() {
   const rotRef = useRef<HTMLDivElement>(null)
   const imgRef = useRef<HTMLImageElement>(null)
   const tintRef = useRef<HTMLDivElement>(null)
+  const shadeRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 640px), (min-width: 901px)')
@@ -34,7 +35,8 @@ export default function HomeBowlScroll() {
     const rot = rotRef.current
     const img = imgRef.current
     const tint = tintRef.current
-    if (!bowl || !rot || !img || !tint) return
+    const shade = shadeRef.current
+    if (!bowl || !rot || !img || !tint || !shade) return
 
     const ids = ['pc-hero', 'pc-hs1', 'pc-hs2', 'pc-hs3', 'pc-hs4', 'pc-hs5']
     const X = [50, 74, 26, 74, 26, 50]
@@ -177,9 +179,12 @@ export default function HomeBowlScroll() {
       })
       const px = (cur.x / 100) * pw
       bowl.style.transform = `translate3d(${px}px,${cur.y}px,0) scale(${cur.s})`
+      bowl.classList.add('pc-ready') // stays invisible until it has been sized and placed
       rot.style.transform = `rotate(${cur.r}deg)`
       const q = (cur.b - 0.64) / 0.36
-      img.style.filter = `drop-shadow(0 ${4 + 14 * q}px 22px rgba(0,0,0,${0.15 + 0.25 * q}))`
+      // soft shadow is its own layer (gradient circle), so moving it never re-draws the bowl image
+      shade.style.transform = `translate3d(0,${4 + 14 * q}px,0)`
+      shade.style.opacity = String(0.15 + 0.25 * q)
       tint.style.opacity = String(1 - q)
       if (fin) {
         const p = cur.p
@@ -231,6 +236,7 @@ export default function HomeBowlScroll() {
 
   return (
     <div className="pc-hs-bowl" ref={bowlRef} aria-hidden="true">
+      <div className="pc-hs-shade" ref={shadeRef} />
       <div className="pc-hs-rot" ref={rotRef}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/bowl-hero.webp" alt="" ref={imgRef} />

@@ -906,7 +906,9 @@ html, body { margin: 0; padding: 0; }
   .pc-hs-scroll svg { animation: pc-hs-nudge 1.6s ease-in-out infinite; }
   .pc-hs-scroll span { font-family: var(--font-playfair), Georgia, serif; font-style: italic; font-weight: 700; font-size: 16px; line-height: 1.35; }
   @keyframes pc-hs-nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+  .pc-hs-bowl:not(.pc-ready) { visibility: hidden; }
   .pc-hs-bowl { display: block; position: fixed; left: 0; top: 0; z-index: 1; pointer-events: none; will-change: transform; }
+  .pc-hs-shade { position: absolute; inset: -7%; border-radius: 50%; background: radial-gradient(closest-side, #000 80%, rgba(0,0,0,0) 100%); pointer-events: none; will-change: transform, opacity; }
   .pc-hs-rot { position: relative; width: 100%; height: 100%; will-change: transform; }
   .pc-hs-rot img { width: 100%; height: 100%; display: block; }
   .pc-hs-tint { position: absolute; inset: 0; border-radius: 50%; background: rgba(45,53,16,0.57); pointer-events: none; }
