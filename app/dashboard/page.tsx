@@ -439,7 +439,7 @@ export default function DashboardPage() {
               resetSent ? (
                 <p className="pc-mp-subtitle" style={{ textAlign: 'center' }}>
                   If an account exists for that email, a password reset link is on its way.
-                  Check your inbox.
+                  Check your inbox, and your spam or junk folder if you can&apos;t see it.
                 </p>
               ) : (
                 <form className="pc-account-form" onSubmit={handleForgotPassword}>
