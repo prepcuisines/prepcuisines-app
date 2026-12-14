@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
-import { sendEmail } from '@/lib/send-email'
+import { sendEmailViaNeo } from '@/lib/send-email'
 
 // Sends our own branded password-reset email instead of Supabase's default
 // one (which says "Supabase Auth" and links back to the project Site URL).
@@ -55,7 +55,31 @@ export async function POST(req: NextRequest) {
     const tokenHash = data?.properties?.hashed_token
     if (error || !tokenHash) return ok
     const link = `${SITE}/reset-password?token_hash=${encodeURIComponent(tokenHash)}`
-    await sendEmail(email, 'Reset your prepcuisines password', buildResetEmailHtml(link))
+    const subject = 'Reset your prepcuisines password'
+    const html = buildResetEmailHtml(link)
+    let sent = false
+    if (process.env.RESEND_API_KEY) {
+      try {
+        const res = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            from: process.env.RESEND_FROM_ADDRESS || 'prepcuisines <onboarding@resend.dev>',
+            to: email,
+            subject,
+            html,
+          }),
+        })
+        sent = res.ok
+        if (!res.ok) console.error('Reset email: Resend rejected it', res.status, await res.text())
+      } catch (err) {
+        console.error('Reset email: Resend request failed', err)
+      }
+    } else {
+      console.error('Reset email: RESEND_API_KEY is not set')
+    }
+    // Resend didn't take it: send from the shop mailbox instead so the customer still gets it.
+    if (!sent) await sendEmailViaNeo(email, subject, html)
   } catch (err) {
     console.error('forgot-password failed:', err)
   }

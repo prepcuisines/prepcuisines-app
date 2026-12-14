@@ -89,7 +89,7 @@ function getNeoTransporter() {
   return neoTransporter
 }
 
-async function sendEmailViaNeo(to: string, subject: string, html: string) {
+export async function sendEmailViaNeo(to: string, subject: string, html: string) {
   const transporter = getNeoTransporter()
   if (!transporter) {
     console.error(
