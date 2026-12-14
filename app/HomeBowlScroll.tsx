@@ -2,11 +2,12 @@
 
 import { useEffect, useRef } from 'react'
 
-// Mobile-only scroll story on the home page. A copy of the hero bowl sits on
+// Scroll story on the home page, on phones (up to 640px) and laptops (901px and up). A copy of the hero bowl sits on
 // top of the (bowl-less) hero photo, lifts out as you scroll, rides down the
 // "how it works" steps, and finally drops into a delivery box which is then
-// sealed, with the new-customer offer stuck on the lid. On desktop (above 640px) nothing here runs and the original
-// hero and step cards are shown, unchanged.
+// sealed, with the new-customer offer stuck on the lid. Tablet widths in between keep the original
+// hero and step cards, unchanged. On laptops the bowl is bigger and swings between the right and left
+// of the screen, with the step text on the opposite side.
 //
 // Layout facts it relies on:
 //   #pc-hero-clean   the bowl-less hero photo (mobile image)
@@ -27,7 +28,8 @@ export default function HomeBowlScroll() {
   const tintRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const mq = window.matchMedia('(max-width: 640px)')
+    const mq = window.matchMedia('(max-width: 640px), (min-width: 901px)')
+    const desk = window.matchMedia('(min-width: 901px)')
     const bowl = bowlRef.current
     const rot = rotRef.current
     const img = imgRef.current
@@ -68,7 +70,12 @@ export default function HomeBowlScroll() {
       active = true
       VH = Math.max(VH || 0, window.innerHeight)
       pw = document.documentElement.clientWidth
-      D = pw * 0.62
+      const isD = desk.matches
+      D = isD ? Math.min(pw * 0.32, VH * 0.7) : pw * 0.62
+      for (let j = 1; j <= 4; j++) {
+        X[j] = isD ? (j % 2 === 1 ? 70 : 30) : (j % 2 === 1 ? 74 : 26)
+        S[j] = isD ? 0.9 : 0.78
+      }
       bowl.style.width = D + 'px'
       bowl.style.height = D + 'px'
       bowl.style.margin = -D / 2 + 'px 0 0 ' + -D / 2 + 'px'
@@ -81,13 +88,23 @@ export default function HomeBowlScroll() {
       fin = secs[secs.length - 1]
       const back = fin!.querySelector<HTMLElement>('.pc-hs-fin-back')
       const pack = back?.querySelector<HTMLElement>('.pc-hs-pack')
-      const kBox = Math.min(1.17, (VH - 230) / 300, (pw - 40) / 300)
+      const kBox = isD ? Math.min(1.5, (VH - 230) / 300) : Math.min(1.17, (VH - 230) / 300, (pw - 40) / 300)
       fin!.style.setProperty('--k', String(Math.max(0.5, kBox)))
       SL = Math.max(1, fin!.offsetHeight - (back ? back.offsetHeight : VH))
       restY = pack ? pack.offsetTop + pack.offsetHeight / 2 : VH * 0.46
       kb = Math.max(0.5, kBox)
       S[5] = (0.8 * 206 * kb) / D
-      const ib = photo.getBoundingClientRect()
+      let ib = photo.getBoundingClientRect()
+      if (isD) {
+        // On a laptop the photo is cropped to fill the hero (object-fit: cover), so work out
+        // where the picture actually lands inside its box.
+        const nw = (photo as HTMLImageElement).naturalWidth || 1800
+        const nh = (photo as HTMLImageElement).naturalHeight || 1200
+        const sc = Math.max(ib.width / nw, ib.height / nh)
+        const w = nw * sc
+        const h = nh * sc
+        ib = new DOMRect(ib.left + (ib.width - w) / 2, ib.top + (ib.height - h) * 0.55, w, h)
+      }
       X[0] = ((ib.left + X0 * ib.width) / pw) * 100
       S[0] = (D0 * ib.width) / D
       Y = [ib.top + window.scrollY + Y0 * ib.height, VH * 0.5, VH * 0.5, VH * 0.5, VH * 0.5, VH * 0.5]
@@ -185,8 +202,8 @@ export default function HomeBowlScroll() {
     const onScroll = () => measure(false)
     let lastW = window.innerWidth
     const onResize = () => {
-      // Ignore height-only resizes (the phone's address bar sliding in/out).
-      if (window.innerWidth !== lastW) {
+      // On phones, ignore height-only resizes (the address bar sliding in/out).
+      if (desk.matches || window.innerWidth !== lastW) {
         lastW = window.innerWidth
         VH = 0
         layout()

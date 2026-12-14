@@ -851,11 +851,11 @@ html, body { margin: 0; padding: 0; }
 }
 
 
-/* ---- Home: phone-only hero bowl scroll story (see HomeBowlScroll.tsx) ---- */
+/* ---- Home: hero bowl scroll story (phones and laptops) (see HomeBowlScroll.tsx) ---- */
 .pc-hero-clean { display: none; }
 .pc-hs { display: none; }
 .pc-hs-bowl { display: none; }
-@media (max-width: 640px) {
+@media (max-width: 640px), (min-width: 901px) {
   .pc-hero-orig { display: none; }
   .pc-hero-clean { display: block; }
   .pc-how-section { display: none; }
@@ -872,17 +872,6 @@ html, body { margin: 0; padding: 0; }
   .pc-hs-num { font-family: var(--font-playfair), Georgia, serif; font-weight: 900; font-size: 64px; line-height: 1; color: var(--pc-gold); }
   .pc-hs-txt h2 { font-family: var(--font-playfair), Georgia, serif; font-weight: 900; font-size: 26px; line-height: 1.05; margin-top: 8px; }
   .pc-hs-txt p { font-size: 13px; line-height: 1.5; margin-top: 10px; opacity: 0.75; }
-  /* Reviews: dark section with swipeable cards */
-  .pc-testimonials-section { background: var(--pc-green); padding-top: 56px; padding-bottom: 40px; }
-  .pc-testimonials-section .pc-section-eyebrow { font-size: 11px; letter-spacing: 0.18em; }
-  .pc-testimonials-section .pc-section-title { color: var(--pc-cream); }
-  .pc-testimonials-section .pc-section-title em { color: var(--pc-gold); }
-  .pc-testimonials-grid { display: flex; align-items: flex-start; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 30px -20px 0; padding: 0 20px 8px; scrollbar-width: none; }
-  .pc-testimonials-grid::-webkit-scrollbar { display: none; }
-  .pc-testimonial-card:nth-child(n+7) { display: block; }
-  .pc-testimonial-card { flex: 0 0 82%; min-width: 0; scroll-snap-align: center; background: var(--pc-cream); border: 0; padding: 24px 22px 20px; box-shadow: 0 14px 30px rgba(0,0,0,0.28); }
-  .pc-testimonial-card:hover { transform: none; box-shadow: 0 14px 30px rgba(0,0,0,0.28); }
-  .pc-testimonial-quote { font-family: var(--font-playfair), Georgia, serif; font-weight: 700; font-size: 18px; line-height: 1.4; margin-bottom: 18px; }
   /* sticky needs a wrapper that is not a scroll container */
   .pc-wrap { overflow-x: clip; }
   .pc-hs-fin { position: relative; height: 290vh; height: 290svh; --k: 1; --rise: 0; --fl: .1; --fr: .1; --tape: 0; --lab: 0; --btn: 0; }
@@ -923,8 +912,35 @@ html, body { margin: 0; padding: 0; }
   .pc-hs-tint { position: absolute; inset: 0; border-radius: 50%; background: rgba(45,53,16,0.57); pointer-events: none; }
   .pc-hs-chip { position: absolute; font-size: 11px; font-weight: 700; letter-spacing: 0.6px; padding: 7px 12px; border-radius: 999px; background: #f5f1e8; color: var(--pc-green); white-space: nowrap; opacity: 0; transform: scale(0.8); transition: opacity 0.5s, transform 0.5s; }
   .pc-hs-chip.on { opacity: 1; transform: none; }
+
 }
-@media (max-width: 640px) and (prefers-reduced-motion: reduce) {
+@media (max-width: 640px) {
+  /* Reviews: dark section with swipeable cards */
+  .pc-testimonials-section { background: var(--pc-green); padding-top: 56px; padding-bottom: 40px; }
+  .pc-testimonials-section .pc-section-eyebrow { font-size: 11px; letter-spacing: 0.18em; }
+  .pc-testimonials-section .pc-section-title { color: var(--pc-cream); }
+  .pc-testimonials-section .pc-section-title em { color: var(--pc-gold); }
+  .pc-testimonials-grid { display: flex; align-items: flex-start; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 30px -20px 0; padding: 0 20px 8px; scrollbar-width: none; }
+  .pc-testimonials-grid::-webkit-scrollbar { display: none; }
+  .pc-testimonial-card:nth-child(n+7) { display: block; }
+  .pc-testimonial-card { flex: 0 0 82%; min-width: 0; scroll-snap-align: center; background: var(--pc-cream); border: 0; padding: 24px 22px 20px; box-shadow: 0 14px 30px rgba(0,0,0,0.28); }
+  .pc-testimonial-card:hover { transform: none; box-shadow: 0 14px 30px rgba(0,0,0,0.28); }
+  .pc-testimonial-quote { font-family: var(--font-playfair), Georgia, serif; font-weight: 700; font-size: 18px; line-height: 1.4; margin-bottom: 18px; }
+}
+/* Laptop version of the story: bigger bowl, text on the opposite side. */
+@media (min-width: 901px) {
+  .pc-hs-sec { height: 78vh; padding: 0 8vw; }
+  .pc-hs-txt { width: 34%; }
+  .pc-hs-head { top: 44px; left: 8vw; right: auto; text-align: left; font-size: 44px; }
+  .pc-hs-head::after { width: 64px; margin: 16px 0 0; }
+  .pc-hs-num { font-size: 104px; }
+  .pc-hs-txt h2 { font-size: 46px; margin-top: 10px; }
+  .pc-hs-txt p { font-size: 19px; margin-top: 14px; }
+  .pc-hs-chip { font-size: 13px; padding: 9px 16px; }
+  .pc-hs-label .a { font-size: 19px; }
+  .pc-hs-scroll span { font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) and (max-width: 640px), (prefers-reduced-motion: reduce) and (min-width: 901px) {
   .pc-hs-txt { opacity: 1; transform: none; transition: none; }
   .pc-hs-scroll svg { animation: none; }
 }
