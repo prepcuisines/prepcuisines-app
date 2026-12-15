@@ -14,9 +14,17 @@ export function cashDeliveryFee(postcode: string, override: number | null | unde
 }
 
 // mealPrice is the per-link price Bukr sets; blank means the standard £6.
+// Dishes that cost more than the standard £8 menu price (minced beef at £9,
+// steak and salmon at £9.50) add the same extra on top of the cash price, so
+// a £6 link pays £7 for minced beef and £7.50 for steak or salmon.
+export const STANDARD_MENU_MEAL_PRICE = 8
+
 export function cashUnitPrice(category: string, menuPrice: number, mealPrice?: number | null) {
   if (category !== 'meal') return Number(menuPrice)
-  return mealPrice !== null && mealPrice !== undefined && !Number.isNaN(Number(mealPrice)) ? Number(mealPrice) : CASH_MEAL_PRICE
+  const base =
+    mealPrice !== null && mealPrice !== undefined && !Number.isNaN(Number(mealPrice)) ? Number(mealPrice) : CASH_MEAL_PRICE
+  const extra = Math.max(0, Math.round((Number(menuPrice) - STANDARD_MENU_MEAL_PRICE) * 100) / 100)
+  return Math.round((base + extra) * 100) / 100
 }
 
 export type CashMenuItem = {
