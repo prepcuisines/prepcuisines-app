@@ -194,7 +194,7 @@ export async function POST(req: NextRequest) {
 
         const { data: windowItems } = await supabase
           .from('menu_window_items')
-          .select('menu_item_id, menu_items(id, name, price, category, discount_exempt)')
+          .select('menu_item_id, menu_items(id, name, price, category, discount_exempt, promo_label)')
           .eq('menu_window_id', window.id)
 
         const availableMeals = (windowItems || [])
@@ -261,7 +261,11 @@ export async function POST(req: NextRequest) {
 
         const eligibleMeals = availableMeals.filter((m: any) => !dislikedIds.has(m.id))
         const likedAvailable = eligibleMeals.filter((m: any) => likedIds.has(m.id))
-        const restAvailable = eligibleMeals.filter((m: any) => !likedIds.has(m.id))
+        // Premium dishes (steak and salmon, labelled 'Premium') cost more, so
+        // they are never auto-filled unless the customer has them as a
+        // favourite - nobody gets a surprise higher charge they didn't pick.
+        const isPremium = (m: any) => m?.promo_label === 'Premium'
+        const restAvailable = eligibleMeals.filter((m: any) => !likedIds.has(m.id) && !isPremium(m))
 
         const chosen: any[] = [...extraChosen]
         let remaining = planSize
