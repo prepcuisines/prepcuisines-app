@@ -1659,7 +1659,7 @@ export const CAMPAIGN_TEMPLATES: CampaignTemplate[] = [
 
   <tr><td class="pad" align="center" style="background:#e8d5b0;padding:34px 24px 0;">
     <h1 class="h1" style="margin:0 0 24px;font-family:Georgia,'Times New Roman',serif;font-weight:bold;font-size:56px;line-height:1.02;text-transform:uppercase;color:#1a2e1a;">Sort the<br/>weeknights.</h1>
-    <a href="https://prepcuisines.co.uk/menu"><img alt="Chef-made meals, packed and ready to deliver" src="https://www.prepcuisines.co.uk/email-wed-bowls.jpg" width="552" style="display:block;width:100%;max-width:552px;height:auto;border-radius:18px;border:0;margin:0 auto;"/></a>
+    <a href="https://prepcuisines.co.uk/menu"><img alt="Chef-made meals, ready to heat and eat" src="https://www.prepcuisines.co.uk/meals-flatlay.jpg" width="552" style="display:block;width:100%;max-width:552px;height:auto;border-radius:18px;border:0;margin:0 auto;"/></a>
   </td></tr>
   <tr><td align="center" style="background:#e8d5b0;border-radius:0 0 34px 34px;padding:28px 20px 38px;">
     <table class="cta" border="0" cellpadding="0" cellspacing="0" align="center"><tr><td align="center" style="background:#1a2e1a;border-radius:40px;"><a href="https://prepcuisines.co.uk/menu" style="display:inline-block;padding:19px 40px;font-family:Helvetica,Arial,sans-serif;font-size:16px;font-weight:800;letter-spacing:0.02em;text-transform:uppercase;color:#f5f0e8;text-decoration:none;">Get 40% off my first box</a></td></tr></table>
