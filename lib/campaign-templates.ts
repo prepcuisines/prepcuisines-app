@@ -1628,6 +1628,95 @@ export const CAMPAIGN_TEMPLATES: CampaignTemplate[] = [
 </body></html>
 `,
   },
+  {
+    key: 'weeknights-sorted-leads',
+    name: "Sort the weeknights - December is busy, 40% off first box (leads)",
+    defaultSubject: "{{first_name}}, sort the weeknights. 40% off your first box",
+    intendedFor: 'not_subscribed',
+    nameFallback: 'there',
+    html: `<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
+<title>Sort the weeknights</title>
+<style>
+@media only screen and (max-width:560px){
+  .pad{padding-left:18px !important;padding-right:18px !important;}
+  .h1{font-size:44px !important;line-height:1.02 !important;}
+  .h2{font-size:30px !important;}
+  .tk{font-size:19px !important;}
+  .dcell{padding:10px 0 !important;}
+  .dl{font-size:9px !important;}
+  .cta a{padding:17px 22px !important;font-size:15px !important;}
+}
+</style></head>
+<body style="margin:0;padding:0;background:#f5f0e8;">
+<div style="display:none;max-height:0;overflow:hidden;">Chef-made meals for the nights in between. 40% off your first box, delivered Sunday and Wednesday.</div>
+<table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#f5f0e8;"><tr><td align="center" style="padding:16px 10px;">
+<table border="0" cellpadding="0" cellspacing="0" width="600" style="max-width:600px;width:100%;">
+
+  <tr><td align="center" style="background:#1a2e1a;border-radius:14px 14px 0 0;padding:22px 30px;">
+    <img alt="prepcuisines" src="https://www.prepcuisines.co.uk/logo-email.png" width="200" style="display:block;width:200px;max-width:100%;height:auto;margin:0 auto;border:0;"/>
+  </td></tr>
+
+  <tr><td class="pad" align="center" style="background:#e8d5b0;padding:34px 24px 0;">
+    <h1 class="h1" style="margin:0 0 24px;font-family:Georgia,'Times New Roman',serif;font-weight:bold;font-size:56px;line-height:1.02;text-transform:uppercase;color:#1a2e1a;">Sort the<br/>weeknights.</h1>
+    <a href="https://prepcuisines.co.uk/menu"><img alt="Chef-made meals, packed and ready to deliver" src="https://www.prepcuisines.co.uk/email-wed-bowls.jpg" width="552" style="display:block;width:100%;max-width:552px;height:auto;border-radius:18px;border:0;margin:0 auto;"/></a>
+  </td></tr>
+  <tr><td align="center" style="background:#e8d5b0;border-radius:0 0 34px 34px;padding:28px 20px 38px;">
+    <table class="cta" border="0" cellpadding="0" cellspacing="0" align="center"><tr><td align="center" style="background:#1a2e1a;border-radius:40px;"><a href="https://prepcuisines.co.uk/menu" style="display:inline-block;padding:19px 40px;font-family:Helvetica,Arial,sans-serif;font-size:16px;font-weight:800;letter-spacing:0.02em;text-transform:uppercase;color:#f5f0e8;text-decoration:none;">Get 40% off my first box</a></td></tr></table>
+  </td></tr>
+
+  <tr><td class="pad" align="center" style="background:#f5f0e8;padding:44px 30px 18px;">
+    <h2 class="h2" style="margin:0;font-family:Georgia,'Times New Roman',serif;font-weight:bold;font-size:34px;line-height:1.12;color:#1a2e1a;">December is the busiest month of the year.</h2>
+    <p style="margin:12px 0 0;font-family:Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#555555;">Hey {{first_name}}, you know how it goes.</p>
+  </td></tr>
+  <tr><td class="pad" style="background:#f5f0e8;padding:8px 30px 10px;">
+    <table border="0" cellpadding="0" cellspacing="0" width="100%">
+      <tr><td style="padding:0 0 12px;"><table border="0" cellpadding="0" cellspacing="0" width="100%"><tr><td width="0" style="font-size:0;line-height:0;">&nbsp;</td><td style="background:#1a2e1a;border-radius:16px;padding:22px 24px;"><p class="tk" style="margin:0;font-family:Georgia,'Times New Roman',serif;font-weight:bold;font-size:22px;line-height:1.25;color:#f5f0e8;">The work do.</p></td><td width="40" style="font-size:0;line-height:0;">&nbsp;</td></tr></table></td></tr>
+      <tr><td style="padding:0 0 12px;"><table border="0" cellpadding="0" cellspacing="0" width="100%"><tr><td width="40" style="font-size:0;line-height:0;">&nbsp;</td><td style="background:#c9a84c;border-radius:16px;padding:22px 24px;"><p class="tk" style="margin:0;font-family:Georgia,'Times New Roman',serif;font-weight:bold;font-size:22px;line-height:1.25;color:#1a2e1a;">Drinks with the old crew.</p></td><td width="0" style="font-size:0;line-height:0;">&nbsp;</td></tr></table></td></tr>
+      <tr><td style="padding:0 0 12px;"><table border="0" cellpadding="0" cellspacing="0" width="100%"><tr><td width="10" style="font-size:0;line-height:0;">&nbsp;</td><td style="background:#2f4a2f;border-radius:16px;padding:22px 24px;"><p class="tk" style="margin:0;font-family:Georgia,'Times New Roman',serif;font-weight:bold;font-size:22px;line-height:1.25;color:#f5f0e8;">The last-minute shop, and everything you forgot.</p></td><td width="30" style="font-size:0;line-height:0;">&nbsp;</td></tr></table></td></tr>
+    </table>
+  </td></tr>
+
+  <tr><td class="pad" align="center" style="background:#f5f0e8;padding:30px 30px 6px;">
+    <p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:bold;font-size:32px;line-height:1.2;color:#1a2e1a;">None of it should come with a side of stress.</p>
+    <p style="margin:18px auto 0;max-width:430px;font-family:Helvetica,Arial,sans-serif;font-size:17px;line-height:1.55;color:#1a2e1a;"><strong>The trick isn&#8217;t saying no.</strong> It&#8217;s getting the basics right on <strong>the nights in between.</strong></p>
+  </td></tr>
+
+  <tr><td class="pad" style="background:#f5f0e8;padding:26px 22px 8px;">
+    <table border="0" cellpadding="0" cellspacing="0" width="100%"><tr><td class="dcell" align="center" valign="top" width="14%" style="border:2px solid #1a2e1a;border-radius:14px;padding:10px 2px 12px;"><p style="margin:0 0 8px;font-family:Helvetica,Arial,sans-serif;font-size:17px;font-weight:800;color:#1a2e1a;">M</p><p style="margin:0;height:50px;font-family:Helvetica,Arial,sans-serif;font-size:10px;line-height:1.3;color:#666666;">Work do</p></td><td width="5" style="font-size:0;line-height:0;">&nbsp;</td><td class="dcell" align="center" valign="top" width="14%" style="border:2px solid #1a2e1a;border-radius:14px;padding:10px 2px 12px;"><p style="margin:0 0 8px;font-family:Helvetica,Arial,sans-serif;font-size:17px;font-weight:800;color:#1a2e1a;">T</p><p style="margin:0;height:50px;font-family:Helvetica,Arial,sans-serif;font-size:10px;line-height:1.3;color:#666666;">Late finish</p></td><td width="5" style="font-size:0;line-height:0;">&nbsp;</td><td class="dcell" align="center" valign="top" width="14%" style="background:#1a2e1a;border-radius:14px;padding:12px 2px 12px;"><p style="margin:0 0 8px;font-family:Helvetica,Arial,sans-serif;font-size:17px;font-weight:800;color:#f5f0e8;">W</p><img alt="" src="https://www.prepcuisines.co.uk/email-dish-rigatoni.jpg" width="44" style="display:block;width:44px;height:44px;border-radius:50%;border:0;margin:0 auto 6px;"/><p class="dl" style="margin:0;font-family:Helvetica,Arial,sans-serif;font-size:10px;font-weight:800;color:#c9a84c;">Delivery</p></td><td width="5" style="font-size:0;line-height:0;">&nbsp;</td><td class="dcell" align="center" valign="top" width="14%" style="border:2px solid #1a2e1a;border-radius:14px;padding:10px 2px 12px;"><p style="margin:0 0 8px;font-family:Helvetica,Arial,sans-serif;font-size:17px;font-weight:800;color:#1a2e1a;">T</p><p style="margin:0;height:50px;font-family:Helvetica,Arial,sans-serif;font-size:10px;line-height:1.3;color:#666666;">Drinks</p></td><td width="5" style="font-size:0;line-height:0;">&nbsp;</td><td class="dcell" align="center" valign="top" width="14%" style="border:2px solid #1a2e1a;border-radius:14px;padding:10px 2px 12px;"><p style="margin:0 0 8px;font-family:Helvetica,Arial,sans-serif;font-size:17px;font-weight:800;color:#1a2e1a;">F</p><p style="margin:0;height:50px;font-family:Helvetica,Arial,sans-serif;font-size:10px;line-height:1.3;color:#666666;">Dinner out</p></td><td width="5" style="font-size:0;line-height:0;">&nbsp;</td><td class="dcell" align="center" valign="top" width="14%" style="border:2px solid #1a2e1a;border-radius:14px;padding:10px 2px 12px;"><p style="margin:0 0 8px;font-family:Helvetica,Arial,sans-serif;font-size:17px;font-weight:800;color:#1a2e1a;">S</p><p style="margin:0;height:50px;font-family:Helvetica,Arial,sans-serif;font-size:10px;line-height:1.3;color:#666666;">Shops</p></td><td width="5" style="font-size:0;line-height:0;">&nbsp;</td><td class="dcell" align="center" valign="top" width="14%" style="background:#1a2e1a;border-radius:14px;padding:12px 2px 12px;"><p style="margin:0 0 8px;font-family:Helvetica,Arial,sans-serif;font-size:17px;font-weight:800;color:#f5f0e8;">S</p><img alt="" src="https://www.prepcuisines.co.uk/email-dish-turkish.jpg" width="44" style="display:block;width:44px;height:44px;border-radius:50%;border:0;margin:0 auto 6px;"/><p class="dl" style="margin:0;font-family:Helvetica,Arial,sans-serif;font-size:10px;font-weight:800;color:#c9a84c;">Delivery</p></td></tr></table>
+  </td></tr>
+
+  <tr><td class="pad" align="center" style="background:#f5f0e8;padding:26px 34px 40px;">
+    <p style="margin:0;font-family:Helvetica,Arial,sans-serif;font-size:17px;font-weight:800;line-height:1.5;color:#c9a84c;">That&#8217;s where we come in.</p>
+    <p style="margin:6px auto 0;max-width:440px;font-family:Helvetica,Arial,sans-serif;font-size:17px;line-height:1.55;color:#1a2e1a;"><strong>Chef-made, high protein meals, ready in minutes,</strong> for the nights you&#8217;d otherwise grab whatever&#8217;s in the cupboard. Delivered Sunday and Wednesday.</p>
+  </td></tr>
+
+  <tr><td class="pad" align="center" style="background:#1a2e1a;border-radius:34px 34px 0 0;padding:44px 26px 14px;">
+    <h2 class="h1" style="margin:0;font-family:Georgia,'Times New Roman',serif;font-weight:bold;font-size:44px;line-height:1.05;text-transform:uppercase;color:#c9a84c;">Weeknights sorted.</h2>
+    <p style="margin:14px auto 26px;max-width:400px;font-family:Helvetica,Arial,sans-serif;font-size:17px;line-height:1.55;color:#f5f0e8;">So when the party comes round, you can actually enjoy it.</p>
+    <table class="cta" border="0" cellpadding="0" cellspacing="0" align="center"><tr><td align="center" style="background:#c9a84c;border-radius:40px;"><a href="https://prepcuisines.co.uk/menu" style="display:inline-block;padding:19px 40px;font-family:Helvetica,Arial,sans-serif;font-size:16px;font-weight:800;letter-spacing:0.02em;text-transform:uppercase;color:#1a2e1a;text-decoration:none;">Get 40% off my first box</a></td></tr></table>
+    <p style="margin:20px 0 0;font-family:Helvetica,Arial,sans-serif;font-size:14px;line-height:1.6;color:#e8d5b0;">Meals from <strong style="color:#f5f0e8;">&pound;4.80</strong> on your first order, was &pound;8.00.</p>
+    <p style="margin:10px 0 0;font-family:Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#e8d5b0;">Order by Thursday 8pm for Sunday 20, or Sunday 8pm for Wednesday 23.</p>
+  </td></tr>
+  <tr><td class="pad" style="background:#1a2e1a;padding:26px 24px 30px;">
+    <table border="0" cellpadding="0" cellspacing="0" width="100%"><tr>
+      <td align="center" width="33%" style="font-family:Helvetica,Arial,sans-serif;font-size:12px;font-weight:800;letter-spacing:0.05em;color:#f5f0e8;">CHEF-MADE</td>
+      <td align="center" width="34%" style="font-family:Helvetica,Arial,sans-serif;font-size:12px;font-weight:800;letter-spacing:0.05em;color:#f5f0e8;">HIGH PROTEIN</td>
+      <td align="center" width="33%" style="font-family:Helvetica,Arial,sans-serif;font-size:12px;font-weight:800;letter-spacing:0.05em;color:#f5f0e8;">SAVE TIME</td>
+    </tr></table>
+  </td></tr>
+
+  <tr><td align="center" style="background:#1a2e1a;border-top:1px solid rgba(245,240,232,0.15);border-radius:0 0 14px 14px;padding:22px 30px;font-family:Helvetica,Arial,sans-serif;font-size:11px;line-height:1.7;color:rgba(245,240,232,0.5);">
+    The 40% offer is for your first order. Delivery is charged separately and isn&#8217;t discounted.<br/>
+    prepcuisines &middot; 102A Sun Street, Stoke-on-Trent, ST1 4JR<br/>
+    <a href="{{unsubscribe_url}}" style="color:rgba(245,240,232,0.5);">Unsubscribe</a>
+  </td></tr>
+
+</table>
+</td></tr></table>
+</body></html>
+`,
+  },
 ]
 
 // Simple image + subject email for the batched Image Campaign flow - an
