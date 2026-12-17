@@ -472,7 +472,7 @@ export const RECIPES: Recipe[] = [
     ],
   },
   {
-    name: 'Festive Roast Chicken',
+    name: 'The Festive Roast Chicken',
     cat: 'high',
     stickerColour: 'dark green',
     // 250g raw chicken per portion (whole spatchcocked chicken, roasted).
