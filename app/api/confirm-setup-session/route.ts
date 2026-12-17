@@ -6,6 +6,7 @@ import { createClient } from '@supabase/supabase-js'
 import { sendPaymentFailedEmailToCustomer, sendOrderConfirmationEmailToCustomer } from '@/lib/send-email'
 import { offerAdjustedPrice } from '@/lib/new-customer-offer'
 import { LOCAL_DELIVERY_FEE, NATIONWIDE_DELIVERY_FEE } from '@/lib/delivery-fee'
+import { localOnlyBlock } from '@/lib/local-only'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
 
@@ -128,6 +129,10 @@ export async function GET(req: NextRequest) {
         return NextResponse.redirect(`${siteUrl}/order-complete?cutoffPassed=1`)
       }
       matchedWindowId = windowRow.id
+    }
+
+    if (await localOnlyBlock(supabase, { windowId: matchedWindowId, postcode: profile.postcode })) {
+      return NextResponse.redirect(`${siteUrl}/menu`)
     }
 
     if (matchedWindowId) {

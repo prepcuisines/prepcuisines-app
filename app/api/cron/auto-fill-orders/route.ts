@@ -5,7 +5,7 @@ import Stripe from 'stripe'
 import { createClient } from '@supabase/supabase-js'
 import { sendPaymentFailedEmailToCustomer, sendOrderConfirmationEmailToCustomer, sendAdminAlertEmail } from '@/lib/send-email'
 import { klaviyoTrackEvent } from '@/lib/klaviyo'
-import { LOCAL_DELIVERY_FEE, NATIONWIDE_DELIVERY_FEE } from '@/lib/delivery-fee'
+import { LOCAL_DELIVERY_FEE, NATIONWIDE_DELIVERY_FEE, isStokePostcode } from '@/lib/delivery-fee'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
 
@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
 
     const { data: windows, error: windowsError } = await supabase
       .from('menu_windows')
-      .select('id, delivery_day, available')
+      .select('id, delivery_day, available, local_only')
       .gt('cutoff_datetime', twoHoursAgo)
       .lt('cutoff_datetime', now)
       .eq('available', true)
@@ -84,6 +84,14 @@ export async function POST(req: NextRequest) {
       if (!subscribers) continue
 
       for (const sub of subscribers) {
+        // Stoke-only delivery (courier closed): leave everyone else completely
+        // alone - no order, no charge, and any skip they've set is kept for
+        // their next normal delivery.
+        if (window.local_only && !isStokePostcode(sub.postcode)) {
+          results.push({ customer: sub.id, status: 'outside_local_area' })
+          continue
+        }
+
         // Atomically claim this (customer, window) slot before doing
         // anything else - including before touching Stripe. The unique
         // index on (customer_id, menu_window_id) means a concurrent

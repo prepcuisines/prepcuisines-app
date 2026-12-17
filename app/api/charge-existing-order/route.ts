@@ -10,6 +10,7 @@ import { hasAdConsent } from '@/lib/consentServer'
 import { sendMetaConversionEvent } from '@/lib/metaConversionsApi'
 import { offerAdjustedPrice } from '@/lib/new-customer-offer'
 import { LOCAL_DELIVERY_FEE, NATIONWIDE_DELIVERY_FEE } from '@/lib/delivery-fee'
+import { localOnlyBlock } from '@/lib/local-only'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
 
@@ -126,6 +127,11 @@ export async function POST(req: NextRequest) {
         )
       }
       matchedWindowId = window.id
+    }
+
+    const localOnly = await localOnlyBlock(supabase, { windowId: matchedWindowId, postcode: profile.postcode })
+    if (localOnly) {
+      return NextResponse.json({ error: localOnly }, { status: 400 })
     }
 
     // One order per delivery window, no exceptions — this is what stops a

@@ -45,6 +45,7 @@ export default function PayAsYouGoPage() {
           postcode: order.postcode || '',
           payMode: 'full',
           deliveryDay: order.deliveryDay,
+          windowId: order.windowId,
           planSize: order.planSize,
           marketingConsent,
           customerEmail: email.trim(),

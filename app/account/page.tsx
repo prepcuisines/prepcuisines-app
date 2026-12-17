@@ -54,6 +54,7 @@ export default function AccountPage() {
           houseNumber: houseNumber.trim(),
           payMode: 'subscribe',
           deliveryDay: order.deliveryDay,
+          windowId: order.windowId,
           planSize: order.planSize,
           marketingConsent: marketingConsentValue,
           customerEmail,

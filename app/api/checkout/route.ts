@@ -3,6 +3,7 @@ import Stripe from 'stripe'
 import { createClient } from '@supabase/supabase-js'
 import { offerAdjustedPrice } from '@/lib/new-customer-offer'
 import { LOCAL_DELIVERY_FEE, NATIONWIDE_DELIVERY_FEE } from '@/lib/delivery-fee'
+import { localOnlyBlock } from '@/lib/local-only'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
 
@@ -31,6 +32,11 @@ export async function POST(req: NextRequest) {
       customerEmail,
       userId, // Supabase auth user id — only present for 'subscribe' mode
     } = body
+
+    const localOnly = await localOnlyBlock(supabase, { windowId, deliveryDay, postcode })
+    if (localOnly) {
+      return NextResponse.json({ error: localOnly }, { status: 400 })
+    }
 
     // Never trust prices from the client — look them up ourselves.
     const allIds = [

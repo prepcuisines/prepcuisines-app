@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { localOnlyBlock } from '@/lib/local-only'
 import { createClient } from '@supabase/supabase-js'
 import { cashDeliveryFee, cashUnitPrice, getLinkByToken } from '@/lib/cashOrder'
 
@@ -37,6 +38,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'That delivery day is not available.' }, { status: 400 })
   if (new Date(window.cutoff_datetime).getTime() <= Date.now())
     return NextResponse.json({ error: 'Orders for that delivery have closed.' }, { status: 400 })
+  const localOnly = await localOnlyBlock(supabase, { windowId: window.id, postcode })
+  if (localOnly) return NextResponse.json({ error: localOnly }, { status: 400 })
 
   const quantities: Record<string, number> = {}
   for (const [id, q] of Object.entries((body.quantities || {}) as Record<string, unknown>)) {

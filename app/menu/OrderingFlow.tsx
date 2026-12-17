@@ -11,6 +11,7 @@ type MenuWindow = {
   week_start_date: string
   cutoff_datetime: string
   available?: boolean | null
+  local_only?: boolean | null
 }
 
 type MenuItem = {
@@ -147,16 +148,18 @@ function DayCard({
   selected,
   onSelect,
   ignoreCutoff,
+  stokeOnlyLocked,
 }: {
   window: MenuWindow
   selected: boolean
   onSelect: () => void
   ignoreCutoff?: boolean
+  stokeOnlyLocked?: boolean
 }) {
   const countdown = useCountdown(window.cutoff_datetime)
   const cutoffPassed = ignoreCutoff ? false : !countdown
   const unavailable = window.available === false
-  const disabled = unavailable || cutoffPassed
+  const disabled = unavailable || cutoffPassed || !!stokeOnlyLocked
   return (
     <div
       className={`pc-day-card ${selected ? 'pc-day-selected' : ''} ${disabled ? 'pc-day-disabled' : ''}`}
@@ -170,6 +173,8 @@ function DayCard({
       </div>
       {unavailable ? (
         <div className="pc-day-countdown">Unavailable this week</div>
+      ) : stokeOnlyLocked ? (
+        <div className="pc-day-countdown">Stoke-on-Trent only this week</div>
       ) : ignoreCutoff ? null : countdown ? (
         <div className="pc-day-countdown">
           <span className="pc-day-countdown-dot" />
@@ -238,13 +243,18 @@ function DishCard({
   )
 }
 
+const dayMonth = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })
+
 export default function OrderingFlow({
-  windows,
+  windows: upcoming,
+  nextOpen = {},
   itemsByWindow,
   ignoreCutoff,
   hideHeader,
 }: {
   windows: MenuWindow[]
+  // For a delivery that's closed: the next one on the same day that isn't.
+  nextOpen?: Record<string, MenuWindow>
   itemsByWindow: Record<string, WindowItem[]>
   ignoreCutoff?: boolean
   hideHeader?: boolean
@@ -257,6 +267,13 @@ export default function OrderingFlow({
   const [dessertQty, setDessertQty] = useState<Record<string, number>>({})
   const [skipBreakfast, setSkipBreakfast] = useState(false)
   const [skipDessert, setSkipDessert] = useState(false)
+
+  // Stoke-on-Trent customers can switch to the Stoke-only delivery. The
+  // postcode is checked by the server at checkout, whatever is chosen here.
+  const [showStokeDelivery, setShowStokeDelivery] = useState(false)
+  const isClosed = (w: MenuWindow) =>
+    !ignoreCutoff && (w.available === false || (!!w.local_only && !showStokeDelivery))
+  const windows = upcoming.map((w) => (isClosed(w) && nextOpen[w.id]) || w)
 
   const planSectionRef = useRef<HTMLDivElement>(null)
   const menuSectionRef = useRef<HTMLDivElement>(null)
@@ -298,7 +315,7 @@ export default function OrderingFlow({
   // keep adding breakfast items without being pushed forward. They can scroll
   // down manually once they're happy with their breakfast selection.
 
-  const handleDaySelect = (id: string) => {
+  const handleDaySelect = (id: string | null) => {
     setSelectedDayId(id)
     setPlanSize(null)
     setMealQty({})
@@ -327,6 +344,45 @@ export default function OrderingFlow({
             When shall we <em>deliver?</em>
           </h2>
           <p className="pc-day-selector-sub">Select a day before choosing your plan</p>
+          {!ignoreCutoff &&
+            upcoming
+              .filter((w) => w.available === false || w.local_only)
+              .map((w) => {
+                const next = nextOpen[w.id]
+                const stokeDelivery = !!w.local_only && w.available !== false
+                return (
+                  <div className="pc-closed-note" key={w.id}>
+                    {stokeDelivery && showStokeDelivery ? (
+                      <p>
+                        {w.delivery_day} {dayMonth(w.week_start_date)} is for Stoke-on-Trent (ST postcodes) only.
+                      </p>
+                    ) : (
+                      <p>
+                        Our courier is closed on {w.delivery_day} {dayMonth(w.week_start_date)} due to Christmas.
+                        {next && (
+                          <>
+                            {' '}
+                            Our next available {w.delivery_day} delivery is <strong>{dayMonth(next.week_start_date)}</strong>.
+                          </>
+                        )}
+                      </p>
+                    )}
+                    {stokeDelivery && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowStokeDelivery(!showStokeDelivery)
+                          handleDaySelect(null)
+                        }}
+                      >
+                        {showStokeDelivery
+                          ? 'Not in Stoke-on-Trent? Go back'
+                          : `In Stoke-on-Trent? We're still delivering on ${dayMonth(w.week_start_date)}`}
+                      </button>
+                    )}
+                  </div>
+                )
+              })}
           <div className="pc-day-grid">
             {windows.map((w) => (
               <DayCard
@@ -335,6 +391,7 @@ export default function OrderingFlow({
                 selected={selectedDayId === w.id}
                 onSelect={() => handleDaySelect(w.id)}
                 ignoreCutoff={ignoreCutoff}
+                stokeOnlyLocked={!ignoreCutoff && !!w.local_only && !showStokeDelivery}
               />
             ))}
           </div>
