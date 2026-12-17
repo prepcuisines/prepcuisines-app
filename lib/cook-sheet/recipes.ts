@@ -472,6 +472,20 @@ export const RECIPES: Recipe[] = [
     ],
   },
   {
+    name: 'Festive Roast Chicken',
+    cat: 'high',
+    stickerColour: 'dark green',
+    // 250g raw chicken per portion (whole spatchcocked chicken, roasted).
+    // Potatoes and carrots are estimates worked out from the dish's macros;
+    // baby onions, gravy and the chipotle marinade are not weighed yet.
+    meat: { name: 'Whole Chicken (Spatchcocked)', raw: 250, cookedWeight: 200 },
+    ingredients: [
+      { name: 'Whole Chicken (Spatchcocked)', raw: 250, isMeat: true },
+      { name: 'White Potato (for crispy)', raw: 200 },
+      { name: 'Carrots', raw: 80 },
+    ],
+  },
+  {
     name: 'Mexicano Burrito',
     cat: 'high',
     stickerColour: 'light green',
