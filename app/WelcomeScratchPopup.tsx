@@ -11,7 +11,7 @@ import { createClient } from '@/utils/supabase/client'
 // email, so the offer can't be claimed twice.)
 const SEEN_KEY = 'pc_welcome_scratch_seen'
 const SHOW_ON = ['/', '/menu']
-const SHOW_AFTER_MS = 7000
+const SHOW_AFTER_MS = 800
 
 type Step = 'scratch' | 'email' | 'done' | 'existing'
 
@@ -49,6 +49,24 @@ export default function WelcomeScratchPopup() {
       cancelled = true
     }
   }, [])
+
+  // Lock page scrolling while the popup is open
+  useEffect(() => {
+    if (!open) return
+    const html = document.documentElement
+    const body = document.body
+    const prevHtml = html.style.overflow
+    const prevBody = body.style.overflow
+    const prevTouch = body.style.touchAction
+    html.style.overflow = 'hidden'
+    body.style.overflow = 'hidden'
+    body.style.touchAction = 'none'
+    return () => {
+      html.style.overflow = prevHtml
+      body.style.overflow = prevBody
+      body.style.touchAction = prevTouch
+    }
+  }, [open])
 
   useEffect(() => {
     if (!eligible || !SHOW_ON.includes(pathname || '')) return
