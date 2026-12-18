@@ -9,6 +9,11 @@ export const CAMPAIGN_AUDIENCES = [
     label: 'All leads',
     hint: "Everyone who hasn't subscribed yet (signups, Pay As You Go and incomplete signups) and can still get 40% off their first box",
   },
+  {
+    key: 'popup_leads',
+    label: 'Website popup signups',
+    hint: 'Gave their email in the website popup and have not ordered yet (they get 40% off their first box)',
+  },
   { key: 'payg', label: 'Pay As You Go customers', hint: 'Ordered one-off, never subscribed' },
   {
     key: 'past_customers',
@@ -81,8 +86,8 @@ export async function buildCampaignAudience(
   audience: CampaignAudienceKey
 ): Promise<CampaignRecipient[]> {
   const [leads, profiles, paygOrders, used40, suppressions, ordersByCustomer] = await Promise.all([
-    fetchAll<{ email: string; full_name: string | null }>((a, b) =>
-      supabase.from('marketing_leads').select('email, full_name').not('email', 'is', null).range(a, b)
+    fetchAll<{ email: string; full_name: string | null; source: string | null }>((a, b) =>
+      supabase.from('marketing_leads').select('email, full_name, source').not('email', 'is', null).range(a, b)
     ),
     fetchAll<{
       id: string
@@ -153,8 +158,9 @@ export async function buildCampaignAudience(
   }
 
   // Leads = never ordered anything and never had the first-box offer.
-  const addLeads = () => {
+  const addLeads = (onlySource?: string) => {
     for (const l of leads) {
+      if (onlySource && l.source !== onlySource) continue
       const e = norm(l.email)
       if (profileByEmail.has(e) || paygEmails.has(e) || usedOffer.has(e)) continue
       add(e, l.full_name)
@@ -173,6 +179,7 @@ export async function buildCampaignAudience(
   }
 
   if (audience === 'not_subscribed') addLeads()
+  if (audience === 'popup_leads') addLeads('welcome_popup')
   if (audience === 'payg' || audience === 'not_subscribed') addPayg()
   if (audience === 'not_subscribed') addIncomplete()
 

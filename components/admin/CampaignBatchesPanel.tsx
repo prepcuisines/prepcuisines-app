@@ -114,7 +114,7 @@ export default function CampaignBatchesPanel() {
   const audienceMismatch =
     !!template &&
     !!audience &&
-    ((template.intendedFor === 'not_subscribed' && !['not_subscribed', 'payg'].includes(audience)) ||
+    ((template.intendedFor === 'not_subscribed' && !['not_subscribed', 'popup_leads', 'payg'].includes(audience)) ||
       (template.intendedFor === 'cancelled_40' && audience !== 'cancelled_40') ||
       (template.intendedFor === 'cancelled_pre_nov_40' && audience !== 'cancelled_pre_nov_40') ||
       (template.intendedFor === 'cancelled_pre_nov_20' && audience !== 'cancelled_pre_nov_20'))

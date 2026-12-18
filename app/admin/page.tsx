@@ -346,7 +346,7 @@ export default function AdminDashboard() {
   const [importError, setImportError] = useState<string | null>(null)
   const [importProgress, setImportProgress] = useState({ done: 0, total: 0 })
   const [marketingLeads, setMarketingLeads] = useState<
-    { id: string; email: string; full_name: string | null; phone: string | null; source?: string | null }[]
+    { id: string; email: string; full_name: string | null; phone: string | null; source?: string | null; created_at?: string | null }[]
   >([])
   const [marketingLeadsLoaded, setMarketingLeadsLoaded] = useState(false)
 
@@ -4319,6 +4319,37 @@ Bukr / prepcuisines`
 
         {tab === 'customers' && (
           <section>
+            {(() => {
+              const popup = marketingLeads.filter((l) => l.source === 'welcome_popup')
+              const day = (d?: string | null) =>
+                d ? new Date(d).toLocaleDateString('en-GB', { timeZone: 'Europe/London' }) : ''
+              const todayStr = day(new Date().toISOString())
+              const today = popup.filter((l) => day(l.created_at) === todayStr).length
+              return (
+                <div style={{ marginBottom: 16, padding: 16, background: "#fff", border: "1px solid #e6dfd0", borderRadius: 10 }}>
+                  <div style={{ display: 'flex', gap: 24, alignItems: 'baseline', flexWrap: 'wrap' }}>
+                    <strong>Website popup signups</strong>
+                    <span>Today: {marketingLeadsLoaded ? today : '…'}</span>
+                    <span>Total: {marketingLeadsLoaded ? popup.length : '…'}</span>
+                  </div>
+                  <p style={{ margin: '6px 0 0', fontSize: 13, opacity: 0.7 }}>
+                    They are saved as leads. To email them, choose the audience &ldquo;Website popup signups&rdquo; in Email marketing.
+                  </p>
+                  {popup.length > 0 && (
+                    <details style={{ marginTop: 10 }}>
+                      <summary style={{ cursor: 'pointer' }}>Latest signups</summary>
+                      <ul style={{ margin: '8px 0 0', paddingLeft: 18, fontSize: 14 }}>
+                        {popup.slice(0, 15).map((l) => (
+                          <li key={l.id}>
+                            {l.email} <span style={{ opacity: 0.6 }}>· {day(l.created_at)}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  )}
+                </div>
+              )
+            })()}
             <div className="status-breakdown">
               <button
                 className={`status-card ${segment === 'active' ? 'status-card-active' : ''}`}
