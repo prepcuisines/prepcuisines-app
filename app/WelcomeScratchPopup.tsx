@@ -10,7 +10,7 @@ import { createClient } from '@/utils/supabase/client'
 // ordered or subscribed is also refused server-side when they enter an
 // email, so the offer can't be claimed twice.)
 const SEEN_KEY = 'pc_welcome_scratch_seen'
-const SHOW_ON = ['/', '/menu']
+const SHOW_ON = ['/']
 const SHOW_AFTER_MS = 800
 
 type Step = 'scratch' | 'email' | 'done' | 'existing'
@@ -69,8 +69,18 @@ export default function WelcomeScratchPopup() {
   }, [open])
 
   useEffect(() => {
-    if (!eligible || !SHOW_ON.includes(pathname || '')) return
-    const t = window.setTimeout(() => setOpen(true), SHOW_AFTER_MS)
+    if (!SHOW_ON.includes(pathname || '')) {
+      // Never carry the popup over to another page
+      setOpen(false)
+      return
+    }
+    if (!eligible) return
+    const t = window.setTimeout(() => {
+      setOpen(true)
+      try {
+        localStorage.setItem(SEEN_KEY, String(Date.now()))
+      } catch {}
+    }, SHOW_AFTER_MS)
     return () => window.clearTimeout(t)
   }, [eligible, pathname])
 
