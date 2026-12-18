@@ -587,9 +587,12 @@ export default function CheckoutPage() {
                 className="pc-delivery-instructions-input"
                 value={deliveryInstructions}
                 onChange={(e) => setDeliveryInstructions(e.target.value)}
-                placeholder="e.g. Leave in the porch if no answer"
+                placeholder="e.g. Leave behind the side gate, out of sight"
                 rows={2}
               />
+              <p style={{ fontSize: 13, lineHeight: 1.5, opacity: 0.8, margin: '8px 0 10px' }}>
+                If you ask us to leave your order in a safe place, choose somewhere out of sight that passers-by can&apos;t reach. If it&apos;s left where you asked and goes missing, we may not be able to replace or refund it.
+              </p>
               <label className="pc-skip-checkbox" style={{ background: 'transparent', border: 'none', justifyContent: 'flex-start', padding: 0 }}>
                 <input
                   type="checkbox"

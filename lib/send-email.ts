@@ -324,6 +324,9 @@ export function buildOrderReceiptEmailHtml(o: {
       </tr>
     </table>
     ${autoFillNote}
+    <p style="margin:20px 0 0;font-family:${SANS};font-size:13px;line-height:1.7;color:${G};background:${CREAM};border-left:3px solid ${GOLD};padding:12px 16px;">
+      <strong>Safe place:</strong> if you're not in, please choose a safe place that is out of sight and can't be reached by passers-by. If your order is left in the place you chose and goes missing, we may not be able to replace or refund it.
+    </p>
   </td></tr>
   <tr><td class="pc-pad" style="padding:0 36px 32px;">
     <div style="border-top:1px solid ${LINE};padding-top:20px;">${footerAction}</div>

@@ -105,6 +105,15 @@ export default function TermsPage() {
               at that point.
             </p>
             <p>
+              If you ask us to leave your order in a safe place, or you are
+              not in when it is delivered, you must choose a place that is
+              out of sight and cannot be reached by passers-by, such as a
+              locked porch, a closed back garden or a trusted neighbour.
+              Once the courier has left your order in the place you chose,
+              it is treated as delivered and the security of it passes to
+              you.
+            </p>
+            <p>
               Delivery is £2.99 to Stoke-on-Trent (ST postcodes) and £9.99
               to the rest of the UK. The fee is shown before you confirm
               each order and is added to every delivery, including orders
@@ -142,6 +151,19 @@ export default function TermsPage() {
               damaged, is missing items, or does not arrive at all, provided
               you contact us within a reasonable time of the delivery. Beyond
               these circumstances, refunds are governed by Section 6 above.
+            </p>
+            <p>
+              <strong>Lost or stolen orders.</strong> If your order is marked
+              as delivered but goes missing, contact us and we will look into
+              it with the courier. If the courier did not follow your
+              delivery instructions, or left your order somewhere other than
+              the place you chose, we will redo your order or refund you in
+              full. If the courier left your order in the place you chose and
+              it was then stolen or lost, you are not automatically entitled
+              to a replacement or a full refund, because the courier will not
+              compensate us for it. Any help we offer is at our discretion,
+              and will be a refund of what you paid less the delivery charge
+              and the cost to us of making the meals.
             </p>
           </div>
 
