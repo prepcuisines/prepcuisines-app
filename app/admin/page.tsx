@@ -346,7 +346,7 @@ export default function AdminDashboard() {
   const [importError, setImportError] = useState<string | null>(null)
   const [importProgress, setImportProgress] = useState({ done: 0, total: 0 })
   const [marketingLeads, setMarketingLeads] = useState<
-    { id: string; email: string; full_name: string | null; phone: string | null }[]
+    { id: string; email: string; full_name: string | null; phone: string | null; source?: string | null }[]
   >([])
   const [marketingLeadsLoaded, setMarketingLeadsLoaded] = useState(false)
 
@@ -2240,6 +2240,9 @@ export default function AdminDashboard() {
     // customers, so they don't have the full Customer shape — only email
     // matters for this card, so they're merged in as minimal stand-ins.
     const leadsAsEntries = marketingLeads.map((l) => ({ email: l.email }) as Customer)
+    const popupLeadsAsEntries = marketingLeads
+      .filter((l) => l.source === 'welcome_popup')
+      .map((l) => ({ email: l.email }) as Customer)
 
     const topSpenders = consented
       .slice()
@@ -2254,8 +2257,13 @@ export default function AdminDashboard() {
       },
       {
         key: 'shopify_leads',
-        label: 'Imported Shopify leads',
+        label: 'All leads',
         customers: leadsAsEntries,
+      },
+      {
+        key: 'popup_leads',
+        label: 'Website popup leads',
+        customers: popupLeadsAsEntries,
       },
       {
         key: 'lapsed_30',

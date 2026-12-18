@@ -4,6 +4,7 @@ import "./globals.css";
 import MetaPixel from "@/components/MetaPixel";
 import GoogleAds from "@/components/GoogleAds";
 import CookieBanner from "@/components/CookieBanner";
+import WelcomeScratchPopup from "./WelcomeScratchPopup";
 
 // Fonts are bundled in app/fonts (not fetched from Google at build time):
 // production builds were failing whenever Google Fonts couldn't be reached
@@ -61,6 +62,7 @@ export default function RootLayout({
       <GoogleAds />
       <CookieBanner />
       {children}
+      <WelcomeScratchPopup />
     </body>
     </html>
   );
