@@ -321,11 +321,8 @@ export default function WelcomeScratchPopup() {
         {step === 'done' && (
           <div className="pc-ws-done">
             <Link className="pc-ws-cta" href="/menu" onClick={close}>
-              Order now
-            </Link>
-            <button className="pc-ws-cta ghost" type="button" onClick={close}>
               Browse the menu
-            </button>
+            </Link>
             <p className="pc-ws-fine">
               Your 40% off is applied automatically at checkout when you choose Subscribe and save. Skip a week or
               cancel any time.
