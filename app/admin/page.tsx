@@ -4416,6 +4416,14 @@ Bukr / prepcuisines`
                   </button>
                 ))}
                 <button
+                  onClick={() => setSegment('popup_signups')}
+                  className={`segment-pill ${segment === 'popup_signups' ? 'segment-pill-active' : ''}`}
+                  role="tab"
+                  aria-selected={segment === 'popup_signups'}
+                >
+                  Popup signups
+                </button>
+                <button
                   className={`segment-pill ${
                     customerDateField === 'delivery_day' &&
                     customerSingleDate &&
@@ -4568,6 +4576,47 @@ Bukr / prepcuisines`
               </div>
             )}
 
+            {segment === 'popup_signups' ? (
+              <>
+                <div className="result-count">
+                  {marketingLeads.filter((l) => l.source === 'welcome_popup').length} website popup signups
+                </div>
+                <div className="table-wrap">
+                  <div className="pc-order-list">
+                    {marketingLeads
+                      .filter((l) => l.source === 'welcome_popup')
+                      .map((l) => (
+                        <div key={l.id} className="pc-order-card">
+                          <div className="pc-order-card-top">
+                            <span className="avatar">{(l.email || '?').slice(0, 2).toUpperCase()}</span>
+                            <div style={{ flex: 1 }}>
+                              <div className="pc-order-card-name">{l.email}</div>
+                              <div className="pc-modal-summary-item-meta">
+                                {l.created_at
+                                  ? new Date(l.created_at).toLocaleString('en-GB', {
+                                      timeZone: 'Europe/London',
+                                      day: 'numeric',
+                                      month: 'short',
+                                      hour: '2-digit',
+                                      minute: '2-digit',
+                                    })
+                                  : ''}
+                              </div>
+                            </div>
+                          </div>
+                          <div className="pc-order-card-meta">
+                            <span className="pill pill-muted">Website popup</span>
+                          </div>
+                        </div>
+                      ))}
+                  </div>
+                </div>
+                {marketingLeadsLoaded && marketingLeads.filter((l) => l.source === 'welcome_popup').length === 0 && (
+                  <div className="empty-panel">No popup signups yet.</div>
+                )}
+              </>
+            ) : (
+            <>
             <div className="result-count">{filteredCustomers.length} customers</div>
 
             {loading ? (
@@ -4621,6 +4670,8 @@ Bukr / prepcuisines`
                   ))}
                 </div>
               </div>
+            )}
+            </>
             )}
           </section>
         )}
