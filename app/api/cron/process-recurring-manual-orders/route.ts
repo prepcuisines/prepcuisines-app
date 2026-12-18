@@ -3,6 +3,7 @@ import Stripe from 'stripe'
 import { createClient } from '@supabase/supabase-js'
 import { selectAnyMeals } from '../../../../lib/recurringManualOrderFill'
 import { sendAdminAlertEmail } from '@/lib/send-email'
+import { isStokePostcode } from '@/lib/delivery-fee'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
 
@@ -42,7 +43,7 @@ export async function POST(req: NextRequest) {
     for (const ro of recurringOrders || []) {
       const { data: window } = await supabase
         .from('menu_windows')
-        .select('id, delivery_day, cutoff_datetime')
+        .select('id, delivery_day, cutoff_datetime, local_only')
         .eq('delivery_day', ro.delivery_day)
         .gt('cutoff_datetime', new Date().toISOString())
         .order('cutoff_datetime', { ascending: true })
@@ -51,6 +52,14 @@ export async function POST(req: NextRequest) {
 
       if (!window) {
         results.push({ id: ro.id, skipped: 'no upcoming window found' })
+        continue
+      }
+
+      // Stoke-only window (courier closed): never create or charge an order
+      // for anyone outside ST postcodes. A blank postcode counts as not
+      // Stoke, so it is skipped rather than risk a nationwide order.
+      if (window.local_only && !isStokePostcode(ro.postcode)) {
+        results.push({ id: ro.id, skipped: 'Stoke-only window, postcode not ST' })
         continue
       }
 

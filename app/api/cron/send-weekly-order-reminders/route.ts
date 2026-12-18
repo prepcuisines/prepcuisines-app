@@ -11,6 +11,7 @@ import {
   sendBulkEmailSummaryToAdmin,
   sendFlattenedHeroEmailToCustomer,
 } from '@/lib/send-email'
+import { isStokePostcode } from '@/lib/delivery-fee'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -36,7 +37,7 @@ const MAX_PER_RUN = 400
 async function getUpcomingWindowInfo(deliveryDay: string) {
   const { data: window } = await supabase
     .from('menu_windows')
-    .select('id, cutoff_datetime')
+    .select('id, cutoff_datetime, local_only')
     .eq('delivery_day', deliveryDay)
     .gt('cutoff_datetime', new Date().toISOString())
     .order('cutoff_datetime', { ascending: true })
@@ -63,7 +64,7 @@ async function getUpcomingWindowInfo(deliveryDay: string) {
   const cutoffDate = new Date(window.cutoff_datetime)
   const cutoffText = `${cutoffDate.toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'Europe/London' })} at ${cutoffDate.toLocaleTimeString('en-GB', { hour: 'numeric', minute: cutoffDate.getMinutes() === 0 ? undefined : '2-digit', hour12: true, timeZone: 'Europe/London' }).replace(' ', '').toLowerCase()}`
 
-  return { id: window.id as string, sampleDishNames, cutoffText }
+  return { id: window.id as string, sampleDishNames, cutoffText, localOnly: !!window.local_only }
 }
 
 export async function POST(req: NextRequest) {
@@ -201,7 +202,7 @@ export async function POST(req: NextRequest) {
 
   const { data: subscribers } = await supabase
     .from('customer_profiles')
-    .select('id, email, full_name')
+    .select('id, email, full_name, postcode')
     .eq('subscription_status', 'active')
     .not('standing_plan_size', 'is', null)
     .or(`standing_delivery_day.eq.${targetDeliveryDay},second_delivery_day.eq.${targetDeliveryDay}`)
@@ -211,7 +212,9 @@ export async function POST(req: NextRequest) {
     : (subscribers || [])
         .filter(
           (sub) =>
-            !alreadyOrderedForWindowIds.has(sub.id) && !alreadySentIds.has(sub.id) && sub.email
+            !alreadyOrderedForWindowIds.has(sub.id) && !alreadySentIds.has(sub.id) && sub.email &&
+            // Stoke-only window: don't remind subscribers who can't order it
+            (!subscriberWindow.localOnly || isStokePostcode((sub as any).postcode))
         )
         .map((sub) => ({ ...sub, kind: 'subscriber' as const }))
 
