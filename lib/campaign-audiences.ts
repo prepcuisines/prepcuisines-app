@@ -17,6 +17,16 @@ export const CAMPAIGN_AUDIENCES = [
   },
   { key: 'subscribers', label: 'Active subscribers', hint: 'Currently subscribed' },
   {
+    key: 'subscribers_sunday',
+    label: 'Active subscribers: Sunday',
+    hint: 'Subscribed with a Sunday delivery day (including people who get both Sunday and Wednesday)',
+  },
+  {
+    key: 'subscribers_wednesday',
+    label: 'Active subscribers: Wednesday only',
+    hint: 'Subscribed and only ever get Wednesday deliveries',
+  },
+  {
     key: 'everyone',
     label: 'Everyone on the email list',
     hint: 'Leads, Pay As You Go, active, past and cancelled customers. Opted-out and bounced addresses are excluded',
@@ -79,6 +89,8 @@ export async function buildCampaignAudience(
       email: string
       full_name: string | null
       standing_plan_size: number | null
+      standing_delivery_day: string | null
+      second_delivery_day: string | null
       marketing_consent: boolean | null
       subscription_status: string | null
       orders_completed: number | null
@@ -88,7 +100,7 @@ export async function buildCampaignAudience(
     }>((a, b) =>
       supabase
         .from('customer_profiles')
-        .select('id, email, full_name, standing_plan_size, marketing_consent, subscription_status, orders_completed, created_at, winback_discount_pending, subscription_cancelled_at')
+        .select('id, email, full_name, standing_plan_size, standing_delivery_day, second_delivery_day, marketing_consent, subscription_status, orders_completed, created_at, winback_discount_pending, subscription_cancelled_at')
         .not('email', 'is', null)
         .range(a, b)
     ),
@@ -172,6 +184,19 @@ export async function buildCampaignAudience(
 
   if (audience === 'subscribers') {
     for (const p of profiles) if (p.subscription_status === 'active' && !isIncomplete(p)) add(p.email, p.full_name)
+  }
+
+  const hasSunday = (p: (typeof profiles)[number]) =>
+    p.standing_delivery_day === 'Sunday' || p.second_delivery_day === 'Sunday'
+  if (audience === 'subscribers_sunday') {
+    for (const p of profiles) {
+      if (p.subscription_status === 'active' && !isIncomplete(p) && hasSunday(p)) add(p.email, p.full_name)
+    }
+  }
+  if (audience === 'subscribers_wednesday') {
+    for (const p of profiles) {
+      if (p.subscription_status === 'active' && !isIncomplete(p) && !hasSunday(p)) add(p.email, p.full_name)
+    }
   }
 
   if (audience === 'cancelled_40') {
