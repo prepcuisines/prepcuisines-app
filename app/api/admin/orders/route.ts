@@ -15,10 +15,18 @@ function isAuthorized(req: NextRequest) {
 // not real customers — excluded here so it never shows up as if it were.
 const LAUNCH_CUTOFF = '2026-08-04T00:00:00Z'
 
+const LATEST = 500
+const OLDER_BATCH = 1000
+
 export async function GET(req: NextRequest) {
   if (!isAuthorized(req)) {
     return NextResponse.json({ error: 'Not authorized' }, { status: 401 })
   }
+
+  // The latest 500 by default, which is what labels, packing and the kitchen use.
+  // The Orders page then asks for the older ones in batches with ?offset=.
+  const offset = Math.max(0, Math.floor(Number(req.nextUrl.searchParams.get('offset')) || 0))
+  const batch = offset ? OLDER_BATCH : LATEST
 
   const { data: orders, error } = await supabase
     .from('customer_window_orders')
@@ -27,7 +35,8 @@ export async function GET(req: NextRequest) {
     )
     .gte('created_at', LAUNCH_CUTOFF)
     .order('created_at', { ascending: false })
-    .limit(500)
+    .order('id')
+    .range(offset, offset + batch - 1)
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 })
@@ -81,5 +90,5 @@ export async function GET(req: NextRequest) {
     }
   })
 
-  return NextResponse.json({ orders: withNames })
+  return NextResponse.json({ orders: withNames, hasMore: withNames.length === batch })
 }

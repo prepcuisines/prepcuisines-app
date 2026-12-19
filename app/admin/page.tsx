@@ -295,6 +295,11 @@ export default function AdminDashboard() {
   const [showInsightsDates, setShowInsightsDates] = useState(false)
   const [customers, setCustomers] = useState<Customer[]>([])
   const [orders, setOrders] = useState<Order[]>([])
+  // Orders older than the latest 500, for the Orders page only. Labels, packing
+  // and the kitchen deliberately never see these, so they can't act on old orders.
+  const [olderOrders, setOlderOrders] = useState<Order[]>([])
+  const [olderOrdersStatus, setOlderOrdersStatus] = useState<'idle' | 'loading' | 'done' | 'error'>('idle')
+  const olderOrdersRun = useRef(0)
   const [segment, setSegment] = useState('all')
   const [customerSearch, setCustomerSearch] = useState('')
   const [customerDateField, setCustomerDateField] = useState<'signup' | 'last_order' | 'delivery_day'>(
@@ -725,10 +730,33 @@ export default function AdminDashboard() {
       }
       const data = await res.json()
       setOrders(data.orders || [])
+      if (tab === 'orders') loadOlderOrders(data.orders?.length || 0, !!data.hasMore)
+      else setOlderOrdersStatus('idle')
     } catch {
       setOrders([])
     } finally {
       setLoading(false)
+    }
+  }
+
+  const loadOlderOrders = async (offset: number, hasMore: boolean) => {
+    const run = ++olderOrdersRun.current
+    setOlderOrdersStatus('loading')
+    const found: Order[] = []
+    try {
+      while (hasMore) {
+        const res = await fetch(`/api/admin/orders?offset=${offset}`, { cache: 'no-store' })
+        if (!res.ok) throw new Error()
+        const data = await res.json()
+        if (run !== olderOrdersRun.current) return
+        found.push(...data.orders)
+        offset += data.orders.length
+        hasMore = data.hasMore
+      }
+      setOlderOrders(found)
+      setOlderOrdersStatus('done')
+    } catch {
+      if (run === olderOrdersRun.current) setOlderOrdersStatus('error')
     }
   }
 
@@ -1885,6 +1913,7 @@ export default function AdminDashboard() {
 
   const setOrderCashFields = (id: string, fields: Partial<Pick<Order, 'cash_order' | 'cash_collected'>>) => {
     setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, ...fields } : o)))
+    setOlderOrders((prev) => prev.map((o) => (o.id === id ? { ...o, ...fields } : o)))
   }
 
   const toggleCashOrder = async (o: Order) => {
@@ -2087,6 +2116,7 @@ export default function AdminDashboard() {
     if (tab === 'customers' && customers.length === 0) loadCustomers()
     if (tab === 'customers' && !marketingLeadsLoaded) loadMarketingLeads()
     if (tab === 'orders' && orders.length === 0) loadOrders()
+    else if (tab === 'orders' && olderOrdersStatus === 'idle') loadOlderOrders(orders.length, orders.length >= 500)
     if (tab === 'orders' && recurringOrdersList.length === 0) loadRecurringOrders()
     if (tab === 'menu' && !menuLoaded) loadMenu()
     if (tab === 'delivery' && !mapLoaded) loadMapPoints()
@@ -2588,11 +2618,18 @@ export default function AdminDashboard() {
     }
   }, [customers])
 
-  const skippedCount = useMemo(() => orders.filter((o) => o.status === 'skipped').length, [orders])
+  // Every order on the Orders page; only the latest 500 anywhere else.
+  const pageOrders = useMemo(() => {
+    if (tab !== 'orders' || !olderOrders.length) return orders
+    const latest = new Set(orders.map((o) => o.id))
+    return [...orders, ...olderOrders.filter((o) => !latest.has(o.id))]
+  }, [tab, orders, olderOrders])
+
+  const skippedCount = useMemo(() => pageOrders.filter((o) => o.status === 'skipped').length, [pageOrders])
 
   const filteredOrders = useMemo(
     () =>
-      orders
+      pageOrders
         .filter((o) => {
           // on_hold/reserved are internal bookkeeping from the
           // reserve-before-charge concurrency fix (a failed/no-card/still-
@@ -2616,7 +2653,7 @@ export default function AdminDashboard() {
             (statusLabels[o.status] || o.status).toLowerCase().includes(q)
           )
         }),
-    [orders, orderSearch, ordersView]
+    [pageOrders, orderSearch, ordersView]
   )
 
   // Manual/bulk orders store richer day labels like "Sunday — 09/08/2026";
@@ -3581,6 +3618,14 @@ Bukr / prepcuisines`
       return locationFilter === 'st' ? isStoke : !isStoke
     })
   }, [printLabelsOrders, locationFilter, orderStateFilter])
+
+  // Draw 200 at a time. "Select all" only ever picks the ones on screen.
+  const [ordersShown, setOrdersShown] = useState(200)
+  useEffect(
+    () => setOrdersShown(200),
+    [orderSearch, ordersView, orderStateFilter, locationFilter, printLabelsFrom, printLabelsTo]
+  )
+  const visibleOrders = useMemo(() => locationScopedOrders.slice(0, ordersShown), [locationScopedOrders, ordersShown])
 
   const printLabelsStokeCount = useMemo(
     () => deliverableOrders.filter(isStokeOrder).length,
@@ -5227,7 +5272,19 @@ Bukr / prepcuisines`
               )
             })()}
 
-            <div className="result-count">{locationScopedOrders.length} orders</div>
+            <div className="result-count">
+              {locationScopedOrders.length.toLocaleString('en-GB')} orders
+              {olderOrdersStatus === 'loading' && ' · loading older orders…'}
+              {olderOrdersStatus === 'error' && (
+                <>
+                  {' '}
+                  · older orders didn&apos;t load{' '}
+                  <button className="segment-pill" onClick={() => loadOrders()}>
+                    Try again
+                  </button>
+                </>
+              )}
+            </div>
 
             {loading ? (
               <div className="empty-panel">Loading…</div>
@@ -5321,18 +5378,18 @@ Bukr / prepcuisines`
                       type="checkbox"
                       aria-label="Select all orders shown"
                       checked={
-                        locationScopedOrders.length > 0 &&
-                        locationScopedOrders.every((o) => selectedOrderIds.includes(o.id))
+                        visibleOrders.length > 0 &&
+                        visibleOrders.every((o) => selectedOrderIds.includes(o.id))
                       }
                       onChange={(e) =>
                         setSelectedOrderIds(
-                          e.target.checked ? locationScopedOrders.map((o) => o.id) : []
+                          e.target.checked ? visibleOrders.map((o) => o.id) : []
                         )
                       }
                     />
                     <span>Select all</span>
                   </div>
-                  {locationScopedOrders.map((o) => (
+                  {visibleOrders.map((o) => (
                     <div
                       key={o.id}
                       className={`pc-order-card ${selectedOrderIds.includes(o.id) ? 'pc-order-card-selected' : ''}`}
@@ -5396,6 +5453,15 @@ Bukr / prepcuisines`
                     </div>
                   ))}
                 </div>
+                {locationScopedOrders.length > ordersShown && (
+                  <button
+                    className="segment-pill"
+                    style={{ display: 'block', margin: '16px auto' }}
+                    onClick={() => setOrdersShown((n) => n + 200)}
+                  >
+                    Show more ({(locationScopedOrders.length - ordersShown).toLocaleString('en-GB')} left)
+                  </button>
+                )}
 
               </div>
             )}

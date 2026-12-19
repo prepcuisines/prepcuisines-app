@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { fetchAllRows } from '@/lib/fetch-all'
+import { NOT_A_SALE } from '@/lib/real-orders'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -153,6 +154,8 @@ export async function GET(req: NextRequest) {
     supabase
       .from('customer_window_orders')
       .select('customer_id, total_amount')
+      .not('status', 'in', NOT_A_SALE)
+      .not('cancelled', 'is', true)
       .gte('created_at', LAUNCH_CUTOFF)
       .not('customer_id', 'is', null)
       .order('id')

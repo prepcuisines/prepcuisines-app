@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { fetchAllRows } from '@/lib/fetch-all'
+import { NOT_A_SALE } from '@/lib/real-orders'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -144,6 +145,8 @@ export async function GET(req: NextRequest) {
       supabase
         .from('customer_window_orders')
         .select('customer_id, created_at, total_amount')
+        .not('status', 'in', NOT_A_SALE)
+        .not('cancelled', 'is', true)
         .gte('created_at', since)
         .lte('created_at', until || new Date().toISOString())
         .order('id')
@@ -164,6 +167,8 @@ export async function GET(req: NextRequest) {
     supabase
       .from('customer_window_orders')
       .select('id, customer_id')
+      .not('status', 'in', NOT_A_SALE)
+      .not('cancelled', 'is', true)
       .not('customer_id', 'is', null)
       .lt('created_at', since)
       .order('id')
@@ -180,6 +185,8 @@ export async function GET(req: NextRequest) {
     supabase
       .from('customer_window_orders')
       .select('customer_id, created_at')
+      .not('status', 'in', NOT_A_SALE)
+      .not('cancelled', 'is', true)
       .gte('created_at', LAUNCH_CUTOFF)
       .not('customer_id', 'is', null)
       .order('id')
@@ -234,6 +241,8 @@ export async function GET(req: NextRequest) {
     supabase
       .from('customer_window_orders')
       .select('items')
+      .not('status', 'in', NOT_A_SALE)
+      .not('cancelled', 'is', true)
       .gte('created_at', LAUNCH_CUTOFF)
       .order('id')
       .range(from, to)
