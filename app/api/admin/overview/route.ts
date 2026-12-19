@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { fetchAllRows } from '@/lib/fetch-all'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -26,10 +27,26 @@ export async function GET(req: NextRequest) {
   const startOfWeekIso =
     startOfWeek.toISOString() > LAUNCH_CUTOFF ? startOfWeek.toISOString() : LAUNCH_CUTOFF
 
-  const { count: totalCustomers } = await supabase
-    .from('customer_profiles')
-    .select('id', { count: 'exact', head: true })
-    .gte('created_at', LAUNCH_CUTOFF)
+  // Everyone on the customer list: people with an account, plus people who have
+  // only given their email (website popup, Shopify list). Someone who is both
+  // counts once. Same rule as the Customers tab.
+  const [accountRows, leadRows] = await Promise.all([
+    fetchAllRows<{ email: string | null }>((from, to) =>
+      supabase
+        .from('customer_profiles')
+        .select('id, email')
+        .gte('created_at', LAUNCH_CUTOFF)
+        .order('id')
+        .range(from, to)
+    ),
+    fetchAllRows<{ email: string | null }>((from, to) =>
+      supabase.from('marketing_leads').select('id, email').order('id').range(from, to)
+    ),
+  ])
+  const normEmail = (e: string | null) => (e || '').trim().toLowerCase()
+  const accountEmails = new Set(accountRows.map((r) => normEmail(r.email)))
+  const totalCustomers =
+    accountRows.length + leadRows.filter((l) => !accountEmails.has(normEmail(l.email))).length
 
   // "Active" requires an actual plan or at least one real order — a
   // database flag alone (e.g. an incomplete signup) doesn't count, same

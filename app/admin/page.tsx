@@ -2149,6 +2149,27 @@ export default function AdminDashboard() {
     return { active, cancelled, payg, total: customers.length }
   }, [customers])
 
+  // People who have only given their email (website popup or the old Shopify
+  // list). Anyone who has since made an account is left out, so they count once.
+  const emailSignups = useMemo(() => {
+    const accounts = new Set(customers.map((c) => (c.email || '').trim().toLowerCase()))
+    return marketingLeads.filter((l) => !accounts.has((l.email || '').trim().toLowerCase()))
+  }, [customers, marketingLeads])
+
+  const filteredSignups = useMemo(() => {
+    if (!['all', 'email_signups', 'email_subscribed'].includes(segment)) return []
+    const q = customerSearch.toLowerCase()
+    return emailSignups.filter((l) => {
+      if (q && !`${l.full_name || ''} ${l.email || ''}`.toLowerCase().includes(q)) return false
+      if (customerDateField === 'delivery_day') return !customerSingleDate
+      if (!customerDateFrom && !customerDateTo) return true
+      // They've never ordered, so a last-order date can't match.
+      if (customerDateField === 'last_order' || !l.created_at) return false
+      const d = l.created_at.slice(0, 10)
+      return (!customerDateFrom || d >= customerDateFrom) && (!customerDateTo || d <= customerDateTo)
+    })
+  }, [emailSignups, segment, customerSearch, customerDateField, customerDateFrom, customerDateTo, customerSingleDate])
+
   const filteredCustomers = useMemo(
     () =>
       customers.filter((c) => {
@@ -2156,7 +2177,10 @@ export default function AdminDashboard() {
         const matchesSegment = (() => {
           switch (segment) {
             case 'active':
+            case 'subscribed':
               return status === 'active'
+            case 'email_signups':
+              return false
             case 'cancelled':
               return status === 'cancelled'
             case 'payg':
@@ -2228,6 +2252,18 @@ export default function AdminDashboard() {
       customerSingleDate,
     ]
   )
+
+  // Accounts and email sign-ups in one list. Newest first, except where a
+  // segment (cancelled) has already put the accounts in its own order.
+  const customerRows = useMemo(() => {
+    const rows: { customer?: Customer; signup?: (typeof emailSignups)[number]; at: string }[] = [
+      ...filteredCustomers.map((customer) => ({ customer, at: customer.created_at || '' })),
+      ...filteredSignups.map((signup) => ({ signup, at: signup.created_at || '' })),
+    ]
+    return filteredSignups.length ? rows.sort((a, b) => b.at.localeCompare(a.at)) : rows
+  }, [filteredCustomers, filteredSignups])
+  const [customerRowsShown, setCustomerRowsShown] = useState(200)
+  useEffect(() => setCustomerRowsShown(200), [segment, customerSearch])
 
   const emailLists = useMemo(() => {
     // Only customers who explicitly ticked "Keep me updated" at signup —
@@ -4319,37 +4355,6 @@ Bukr / prepcuisines`
 
         {tab === 'customers' && (
           <section>
-            {(() => {
-              const popup = marketingLeads.filter((l) => l.source === 'welcome_popup')
-              const day = (d?: string | null) =>
-                d ? new Date(d).toLocaleDateString('en-GB', { timeZone: 'Europe/London' }) : ''
-              const todayStr = day(new Date().toISOString())
-              const today = popup.filter((l) => day(l.created_at) === todayStr).length
-              return (
-                <div style={{ marginBottom: 16, padding: 16, background: "#fff", border: "1px solid #e6dfd0", borderRadius: 10 }}>
-                  <div style={{ display: 'flex', gap: 24, alignItems: 'baseline', flexWrap: 'wrap' }}>
-                    <strong>Website popup signups</strong>
-                    <span>Today: {marketingLeadsLoaded ? today : '…'}</span>
-                    <span>Total: {marketingLeadsLoaded ? popup.length : '…'}</span>
-                  </div>
-                  <p style={{ margin: '6px 0 0', fontSize: 13, opacity: 0.7 }}>
-                    They are saved as leads. To email them, choose the audience &ldquo;Website popup signups&rdquo; in Email marketing.
-                  </p>
-                  {popup.length > 0 && (
-                    <details style={{ marginTop: 10 }}>
-                      <summary style={{ cursor: 'pointer' }}>Latest signups</summary>
-                      <ul style={{ margin: '8px 0 0', paddingLeft: 18, fontSize: 14 }}>
-                        {popup.slice(0, 15).map((l) => (
-                          <li key={l.id}>
-                            {l.email} <span style={{ opacity: 0.6 }}>· {day(l.created_at)}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </details>
-                  )}
-                </div>
-              )
-            })()}
             <div className="status-breakdown">
               <button
                 className={`status-card ${segment === 'active' ? 'status-card-active' : ''}`}
@@ -4373,11 +4378,20 @@ Bukr / prepcuisines`
                 <div className="status-card-value">{statusBreakdown.payg}</div>
               </button>
               <button
+                className={`status-card ${segment === 'email_signups' ? 'status-card-active' : ''}`}
+                onClick={() => setSegment('email_signups')}
+              >
+                <div className="status-card-label">Email sign-ups</div>
+                <div className="status-card-value">{marketingLeadsLoaded ? emailSignups.length : '…'}</div>
+              </button>
+              <button
                 className={`status-card ${segment === 'all' ? 'status-card-active' : ''}`}
                 onClick={() => setSegment('all')}
               >
                 <div className="status-card-label">All customers</div>
-                <div className="status-card-value">{statusBreakdown.total}</div>
+                <div className="status-card-value">
+                  {marketingLeadsLoaded ? statusBreakdown.total + emailSignups.length : '…'}
+                </div>
               </button>
             </div>
 
@@ -4415,14 +4429,6 @@ Bukr / prepcuisines`
                     {label}
                   </button>
                 ))}
-                <button
-                  onClick={() => setSegment('popup_signups')}
-                  className={`segment-pill ${segment === 'popup_signups' ? 'segment-pill-active' : ''}`}
-                  role="tab"
-                  aria-selected={segment === 'popup_signups'}
-                >
-                  Popup signups
-                </button>
                 <button
                   className={`segment-pill ${
                     customerDateField === 'delivery_day' &&
@@ -4464,7 +4470,7 @@ Bukr / prepcuisines`
                   style={{ width: 'auto' }}
                   aria-label="More segments"
                   value={
-                    ['all', 'subscribed', 'skipped_week'].includes(segment) ? '' : segment
+                    ['all', 'subscribed', 'skipped_week', 'email_signups'].includes(segment) ? '' : segment
                   }
                   onChange={(e) => e.target.value && setSegment(e.target.value)}
                 >
@@ -4576,57 +4582,62 @@ Bukr / prepcuisines`
               </div>
             )}
 
-            {segment === 'popup_signups' ? (
-              <>
-                <div className="result-count">
-                  {marketingLeads.filter((l) => l.source === 'welcome_popup').length} website popup signups
-                </div>
-                <div className="table-wrap">
-                  <div className="pc-order-list">
-                    {marketingLeads
-                      .filter((l) => l.source === 'welcome_popup')
-                      .map((l) => (
-                        <div key={l.id} className="pc-order-card">
-                          <div className="pc-order-card-top">
-                            <span className="avatar">{(l.email || '?').slice(0, 2).toUpperCase()}</span>
-                            <div style={{ flex: 1 }}>
-                              <div className="pc-order-card-name">{l.email}</div>
-                              <div className="pc-modal-summary-item-meta">
-                                {l.created_at
-                                  ? new Date(l.created_at).toLocaleString('en-GB', {
-                                      timeZone: 'Europe/London',
-                                      day: 'numeric',
-                                      month: 'short',
-                                      hour: '2-digit',
-                                      minute: '2-digit',
-                                    })
-                                  : ''}
-                              </div>
-                            </div>
-                          </div>
-                          <div className="pc-order-card-meta">
-                            <span className="pill pill-muted">Website popup</span>
-                          </div>
-                        </div>
-                      ))}
-                  </div>
-                </div>
-                {marketingLeadsLoaded && marketingLeads.filter((l) => l.source === 'welcome_popup').length === 0 && (
-                  <div className="empty-panel">No popup signups yet.</div>
-                )}
-              </>
-            ) : (
-            <>
-            <div className="result-count">{filteredCustomers.length} customers</div>
+            <div className="result-count">
+              {segment === 'email_signups'
+                ? (() => {
+                    const ukDay = (d: string | number) =>
+                      new Date(d).toLocaleDateString('en-GB', { timeZone: 'Europe/London' })
+                    const popup = filteredSignups.filter((l) => l.source === 'welcome_popup')
+                    const today = popup.filter((l) => l.created_at && ukDay(l.created_at) === ukDay(Date.now())).length
+                    return `${filteredSignups.length} email sign-ups · ${popup.length} from the website popup (${today} today)`
+                  })()
+                : `${filteredCustomers.length + filteredSignups.length} customers`}
+            </div>
 
             {loading ? (
               <div className="empty-panel">Loading…</div>
-            ) : filteredCustomers.length === 0 ? (
+            ) : filteredCustomers.length + filteredSignups.length === 0 ? (
               <div className="empty-panel">No customers match this filter.</div>
             ) : (
               <div className="table-wrap">
                 <div className="pc-order-list">
-                  {filteredCustomers.map((c) => (
+                  {customerRows.slice(0, customerRowsShown).map((row) => {
+                    if (row.signup) {
+                      const l = row.signup
+                      return (
+                        <div key={l.id} className="pc-order-card" style={{ cursor: 'default' }}>
+                          <div className="pc-order-card-top">
+                            <span className="avatar">
+                              {l.full_name ? initials(l.full_name) : (l.email || '?').slice(0, 2).toUpperCase()}
+                            </span>
+                            <div style={{ flex: 1 }}>
+                              <div className="pc-order-card-name">{l.full_name || l.email}</div>
+                              {l.full_name && <div className="pc-modal-summary-item-meta">{l.email}</div>}
+                            </div>
+                          </div>
+                          <div className="pc-order-card-meta">
+                            <span className="pill pill-muted">Email sign-up</span>
+                            <span>
+                              {l.source === 'welcome_popup'
+                                ? `Website popup${
+                                    l.created_at
+                                      ? ` · ${new Date(l.created_at).toLocaleString('en-GB', {
+                                          timeZone: 'Europe/London',
+                                          day: 'numeric',
+                                          month: 'short',
+                                          hour: '2-digit',
+                                          minute: '2-digit',
+                                        })}`
+                                      : ''
+                                  }`
+                                : 'Shopify list'}
+                            </span>
+                          </div>
+                        </div>
+                      )
+                    }
+                    const c = row.customer!
+                    return (
                     <div
                       key={c.id}
                       className="pc-order-card"
@@ -4667,11 +4678,19 @@ Bukr / prepcuisines`
                           )}
                       </div>
                     </div>
-                  ))}
+                    )
+                  })}
                 </div>
+                {customerRows.length > customerRowsShown && (
+                  <button
+                    className="segment-pill"
+                    style={{ display: 'block', margin: '16px auto' }}
+                    onClick={() => setCustomerRowsShown((n) => n + 200)}
+                  >
+                    Show more ({customerRows.length - customerRowsShown} left)
+                  </button>
+                )}
               </div>
-            )}
-            </>
             )}
           </section>
         )}

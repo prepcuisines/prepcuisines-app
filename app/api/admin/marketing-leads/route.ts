@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { fetchAllRows } from '@/lib/fetch-all'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -16,14 +17,17 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Not authorized' }, { status: 401 })
   }
 
-  const { data: leads, error } = await supabase
-    .from('marketing_leads')
-    .select('id, email, full_name, phone, source, created_at')
-    .order('created_at', { ascending: false })
-
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
+  try {
+    const leads = await fetchAllRows((from, to) =>
+      supabase
+        .from('marketing_leads')
+        .select('id, email, full_name, phone, source, created_at')
+        .order('created_at', { ascending: false })
+        .order('id')
+        .range(from, to)
+    )
+    return NextResponse.json({ leads })
+  } catch (err: any) {
+    return NextResponse.json({ error: err.message }, { status: 500 })
   }
-
-  return NextResponse.json({ leads: leads || [] })
 }
