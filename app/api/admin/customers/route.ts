@@ -1,6 +1,7 @@
 import { logWinback } from '@/lib/winbackLog'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { fetchAllRows } from '@/lib/fetch-all'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -42,24 +43,26 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: error.message }, { status: 500 })
   }
 
-  const ids = (customers || []).map((c) => c.id)
-
   // Last order date per customer, used for lapsed/win-back segments.
-  const { data: orders } = ids.length
-    ? await supabase
+  // Paged, because one request only returns the latest 1,000 orders.
+  const orders = await fetchAllRows<{ customer_id: string | null; created_at: string; total_amount: number | null }>(
+    (from, to) =>
+      supabase
         .from('customer_window_orders')
         .select('customer_id, created_at, total_amount')
-        .in('customer_id', ids)
+        .not('customer_id', 'is', null)
         .gte('created_at', LAUNCH_CUTOFF)
         .order('created_at', { ascending: false })
-    : { data: [] }
+        .order('id')
+        .range(from, to)
+  )
 
   const lastOrderByCustomer = new Map<string, string>()
   const orderCountByCustomer = new Map<string, number>()
   const totalSpendByCustomer = new Map<string, number>()
   const orderDatesByCustomer = new Map<string, string[]>()
 
-  for (const o of orders || []) {
+  for (const o of orders) {
     if (!o.customer_id) continue
     if (!lastOrderByCustomer.has(o.customer_id)) {
       lastOrderByCustomer.set(o.customer_id, o.created_at)

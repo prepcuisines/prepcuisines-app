@@ -57,15 +57,15 @@ export async function GET(req: NextRequest) {
     .eq('subscription_status', 'active')
     .gte('created_at', LAUNCH_CUTOFF)
 
-  const candidateIds = (activeCandidates || []).map((c) => c.id)
-  const { data: candidateOrders } = candidateIds.length
-    ? await supabase
-        .from('customer_window_orders')
-        .select('customer_id')
-        .in('customer_id', candidateIds)
-    : { data: [] }
-
-  const customerIdsWithOrders = new Set((candidateOrders || []).map((o) => o.customer_id))
+  const linkedOrders = await fetchAllRows<{ customer_id: string | null }>((from, to) =>
+    supabase
+      .from('customer_window_orders')
+      .select('id, customer_id')
+      .not('customer_id', 'is', null)
+      .order('id')
+      .range(from, to)
+  )
+  const customerIdsWithOrders = new Set(linkedOrders.map((o) => o.customer_id))
   const activeProfileSubscriptions = (activeCandidates || []).filter(
     (c) => !!c.standing_plan_size || customerIdsWithOrders.has(c.id)
   ).length
@@ -95,13 +95,17 @@ export async function GET(req: NextRequest) {
   const rangeStartIso =
     rangeStart.toISOString() > LAUNCH_CUTOFF ? rangeStart.toISOString() : LAUNCH_CUTOFF
 
-  const { data: rangeOrders } = await supabase
-    .from('customer_window_orders')
-    .select('total_amount, items, cancelled, status, created_at')
-    .gte('created_at', rangeStartIso)
-    .lte('created_at', rangeEnd.toISOString())
+  const rangeOrders = await fetchAllRows<any>((from, to) =>
+    supabase
+      .from('customer_window_orders')
+      .select('total_amount, items, cancelled, status, created_at')
+      .gte('created_at', rangeStartIso)
+      .lte('created_at', rangeEnd.toISOString())
+      .order('id')
+      .range(from, to)
+  )
 
-  const realRangeOrders = (rangeOrders || []).filter(
+  const realRangeOrders = rangeOrders.filter(
     (o) => !o.cancelled && o.status !== 'redo' && o.status !== 'skipped' && o.status !== 'imported'
   )
   const rangeSales = realRangeOrders.reduce((s, o) => s + (o.total_amount || 0), 0)
@@ -145,14 +149,18 @@ export async function GET(req: NextRequest) {
   // Average LTV — total revenue per identified customer who has actually
   // ordered. PAYG/guest orders (no customer_id) aren't attributable to a
   // specific customer, so they're excluded from this average.
-  const { data: allOrdersForLtv } = await supabase
-    .from('customer_window_orders')
-    .select('customer_id, total_amount')
-    .gte('created_at', LAUNCH_CUTOFF)
-    .not('customer_id', 'is', null)
+  const allOrdersForLtv = await fetchAllRows<{ customer_id: string | null; total_amount: number | null }>((from, to) =>
+    supabase
+      .from('customer_window_orders')
+      .select('customer_id, total_amount')
+      .gte('created_at', LAUNCH_CUTOFF)
+      .not('customer_id', 'is', null)
+      .order('id')
+      .range(from, to)
+  )
 
   const spendByCustomer = new Map<string, number>()
-  for (const o of allOrdersForLtv || []) {
+  for (const o of allOrdersForLtv) {
     if (!o.customer_id) continue
     spendByCustomer.set(
       o.customer_id,

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { fetchAllRows } from '@/lib/fetch-all'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -138,13 +139,16 @@ export async function GET(req: NextRequest) {
   }
 
   // ---- 2. Customer summary (respects date filter) ----
-  const { data: periodOrders } = await supabase
-    .from('customer_window_orders')
-    .select('customer_id, created_at, total_amount')
-    .gte('created_at', since)
-    .lte('created_at', until || new Date().toISOString())
-
-  const orders = periodOrders || []
+  const orders = await fetchAllRows<{ customer_id: string | null; created_at: string; total_amount: number | null }>(
+    (from, to) =>
+      supabase
+        .from('customer_window_orders')
+        .select('customer_id, created_at, total_amount')
+        .gte('created_at', since)
+        .lte('created_at', until || new Date().toISOString())
+        .order('id')
+        .range(from, to)
+  )
   const customerIdsThisPeriod = new Set(orders.map((o) => o.customer_id).filter(Boolean))
   const revenueThisPeriod = orders.reduce((sum, o) => sum + (o.total_amount || 0), 0)
   const ordersThisPeriodCount = orders.length
@@ -156,28 +160,34 @@ export async function GET(req: NextRequest) {
     .lte('created_at', until || new Date().toISOString())
 
   // Returning = ordered in this period AND had at least one order before this period started.
-  const { data: priorOrders } = customerIdsThisPeriod.size
-    ? await supabase
-        .from('customer_window_orders')
-        .select('customer_id')
-        .in('customer_id', Array.from(customerIdsThisPeriod) as string[])
-        .lt('created_at', since)
-    : { data: [] }
-  const customersWithPriorOrders = new Set((priorOrders || []).map((o) => o.customer_id))
+  const priorOrders = await fetchAllRows<{ customer_id: string | null }>((from, to) =>
+    supabase
+      .from('customer_window_orders')
+      .select('id, customer_id')
+      .not('customer_id', 'is', null)
+      .lt('created_at', since)
+      .order('id')
+      .range(from, to)
+  )
+  const customersWithPriorOrders = new Set(priorOrders.map((o) => o.customer_id))
   const returningCustomers = Array.from(customerIdsThisPeriod).filter((id) =>
     customersWithPriorOrders.has(id)
   ).length
 
   // Repeat purchase rate + avg reorder time — all-time, not period-scoped,
   // since these describe overall customer behaviour, not just this window.
-  const { data: allCustomerOrders } = await supabase
-    .from('customer_window_orders')
-    .select('customer_id, created_at')
-    .gte('created_at', LAUNCH_CUTOFF)
-    .not('customer_id', 'is', null)
+  const allCustomerOrders = await fetchAllRows<{ customer_id: string | null; created_at: string }>((from, to) =>
+    supabase
+      .from('customer_window_orders')
+      .select('customer_id, created_at')
+      .gte('created_at', LAUNCH_CUTOFF)
+      .not('customer_id', 'is', null)
+      .order('id')
+      .range(from, to)
+  )
 
   const ordersByCustomer = new Map<string, string[]>()
-  for (const o of allCustomerOrders || []) {
+  for (const o of allCustomerOrders) {
     if (!o.customer_id) continue
     if (!ordersByCustomer.has(o.customer_id)) ordersByCustomer.set(o.customer_id, [])
     ordersByCustomer.get(o.customer_id)!.push(o.created_at)
@@ -220,13 +230,17 @@ export async function GET(req: NextRequest) {
     .select('id', { count: 'exact', head: true })
     .eq('resolved', false)
 
-  const { data: allTimeOrders } = await supabase
-    .from('customer_window_orders')
-    .select('items')
-    .gte('created_at', LAUNCH_CUTOFF)
+  const allTimeOrders = await fetchAllRows<{ items: any[] | null }>((from, to) =>
+    supabase
+      .from('customer_window_orders')
+      .select('items')
+      .gte('created_at', LAUNCH_CUTOFF)
+      .order('id')
+      .range(from, to)
+  )
 
   const allDishTotals = new Map<string, number>()
-  for (const o of allTimeOrders || []) {
+  for (const o of allTimeOrders) {
     for (const item of o.items || []) {
       if (!item.name || item.name === 'Delivery') continue
       allDishTotals.set(item.name, (allDishTotals.get(item.name) || 0) + (item.qty || 0))

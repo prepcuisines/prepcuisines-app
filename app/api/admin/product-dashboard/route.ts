@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { fetchAllRows } from '@/lib/fetch-all'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -24,13 +25,19 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Not authorized' }, { status: 401 })
   }
 
-  const { data: orders, error } = await supabase
-    .from('customer_window_orders')
-    .select('id, customer_id, items, created_at')
-    .gte('created_at', LAUNCH_CUTOFF)
-
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
+  let orders: any[]
+  try {
+    // Paged, because one request only returns 1,000 orders.
+    orders = await fetchAllRows<any>((from, to) =>
+      supabase
+        .from('customer_window_orders')
+        .select('id, customer_id, items, created_at')
+        .gte('created_at', LAUNCH_CUTOFF)
+        .order('id')
+        .range(from, to)
+    )
+  } catch (err: any) {
+    return NextResponse.json({ error: err.message }, { status: 500 })
   }
 
   const allOrders = orders || []
