@@ -207,7 +207,7 @@ export const CAMPAIGN_TEMPLATES: CampaignTemplate[] = [
     </table>
     <p style="margin:20px 0 0;font-size:13px;line-height:1.7;color:#777777;">Sunday delivery: order by Thursday 8pm<br/>Wednesday delivery: order by Sunday 8pm</p>
     <p style="margin:18px 0 0;font-size:15px;color:#333333;">Hope to feed you soon,<br/><strong>Bukr</strong></p>
-    <p style="margin:22px 0 0;font-size:12px;line-height:1.6;color:#888888;">P.S. New customers can add protein pancakes for just £1.99 until 31 December.</p>
+    <p style="margin:22px 0 0;font-size:12px;line-height:1.6;color:#888888;">P.S. New customers can add protein pancakes for just £1.99 until 7 January.</p>
   </td></tr>
 
   <tr><td align="center" style="background:#1a2e1a;padding:24px 30px;font-family:Helvetica,Arial,sans-serif;font-size:11px;line-height:1.7;color:rgba(245,240,232,0.5);">
@@ -1225,7 +1225,7 @@ export const CAMPAIGN_TEMPLATES: CampaignTemplate[] = [
         </table>
       </td>
     </tr></table>
-    <p style="margin:6px 0 0;text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:12px;color:#888888;">Pancake price is for new customers until 31 December.</p>
+    <p style="margin:6px 0 0;text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:12px;color:#888888;">Pancake price is for new customers until 7 January.</p>
   </td></tr>
 
   <!-- Time back -->
