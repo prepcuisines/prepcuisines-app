@@ -502,7 +502,7 @@ const CSS = `
   .cal-nav button { padding: 0 11px; }
   .cal .cal-day { min-height: 84px; padding: 3px 2px; gap: 2px; }
   .cal-num { min-width: 23px; height: 23px; font-size: 13px; }
-  .cal-chip { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; padding: 2px 3px; font-size: 10.5px; line-height: 1.2; border-radius: 4px; white-space: normal; overflow-wrap: anywhere; }
+  .cal-chip { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; flex: none; padding: 2px 2px 0 3px; border-bottom: 2px solid transparent; font-size: 10px; letter-spacing: -0.02em; line-height: 1.25; border-radius: 4px; white-space: normal; overflow-wrap: break-word; }
   .cal-more { padding: 0 3px; font-size: 10.5px; white-space: nowrap; }
   .cal-back { place-items: end center; padding: 0; }
   .cal-sheet { max-width: none; border-radius: 18px 18px 0 0; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
