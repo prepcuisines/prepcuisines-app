@@ -39,6 +39,15 @@ const montserrat = localFont({
   display: "swap",
 });
 
+// Same font as the New Year Sale ads and flyers. Not preloaded, so it only
+// downloads when the sale banner is on the page.
+const outfit = localFont({
+  variable: "--font-outfit",
+  src: [{ path: "./fonts/outfit-latin-800-normal.woff2", weight: "800", style: "normal" }],
+  display: "swap",
+  preload: false,
+});
+
 export const metadata: Metadata = {
   title: "prepcuisines",
   description: "Your weekly meal plan, made by prepcuisines",
@@ -55,7 +64,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${playfair.variable} ${cormorant.variable} ${montserrat.variable} h-full antialiased`}
+      className={`${playfair.variable} ${cormorant.variable} ${montserrat.variable} ${outfit.variable} h-full antialiased`}
     >
 <body className="min-h-full flex flex-col">
       <MetaPixel />

@@ -1,3 +1,5 @@
+import { SaleBar } from '../SaleBanner'
+import { isNewYearSale } from '@/lib/first-order-offer'
 import { createClient } from '@/utils/supabase/server'
 import { cookies } from 'next/headers'
 import OrderingFlow from './OrderingFlow'
@@ -96,5 +98,13 @@ export default async function MenuContent({ hideHeader }: { hideHeader?: boolean
     })
   }
 
-  return <OrderingFlow windows={dedupedWindows} nextOpen={nextOpen} itemsByWindow={itemsByWindow} hideHeader={hideHeader} />
+  return (
+    <OrderingFlow
+      windows={dedupedWindows}
+      nextOpen={nextOpen}
+      itemsByWindow={itemsByWindow}
+      hideHeader={hideHeader}
+      banner={isNewCustomer && !hideHeader ? <SaleBar initialSale={isNewYearSale()} /> : null}
+    />
+  )
 }

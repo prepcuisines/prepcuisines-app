@@ -56,7 +56,7 @@ export default function Home() {
     <div className="pc-wrap">
       <Header />
 
-      <PromoStrip initialSale={isNewYearSale()} initialPercent={firstOrderPercent()} />
+      <PromoStrip initialSale={isNewYearSale()} />
 
       {/* Hero — matches the current live draft: centered, HEAT / EAT & / ENJOY, no eyebrow, no trust bar */}
       <section className="pc-hero" id="pc-hero">

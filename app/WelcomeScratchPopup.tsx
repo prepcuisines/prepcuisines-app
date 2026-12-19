@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createClient } from '@/utils/supabase/client'
 import { firstOrderPercent, isNewYearSale } from '@/lib/first-order-offer'
+import { Firework, SaleCountdown } from './SaleBanner'
 
 // Welcome scratch card. Shown once, only to brand-new visitors: not logged
 // in, never closed or claimed before in this browser. (Anyone who has
@@ -109,9 +110,10 @@ export default function WelcomeScratchPopup() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     ctx.globalCompositeOperation = 'source-over'
     const g = ctx.createLinearGradient(0, 0, W, H)
-    g.addColorStop(0, '#c9a672')
-    g.addColorStop(0.5, '#d8bb8f')
-    g.addColorStop(1, '#c4a06c')
+    const [c1, c2, c3] = isNewYearSale() ? ['#d9a93c', '#fbe49a', '#d09a2e'] : ['#c9a672', '#d8bb8f', '#c4a06c']
+    g.addColorStop(0, c1)
+    g.addColorStop(0.5, c2)
+    g.addColorStop(1, c3)
     ctx.fillStyle = g
     ctx.fillRect(0, 0, W, H)
     ctx.strokeStyle = 'rgba(90,60,20,.08)'
@@ -238,7 +240,9 @@ export default function WelcomeScratchPopup() {
 
   const headline =
     step === 'scratch'
-      ? 'Scratch to reveal your offer.'
+      ? sale
+        ? 'Our biggest sale ever.'
+        : 'Scratch to reveal your offer.'
       : step === 'email'
         ? 'Where should we send it?'
         : step === 'done'
@@ -247,7 +251,7 @@ export default function WelcomeScratchPopup() {
   const sub =
     step === 'scratch'
       ? sale
-        ? 'Your New Year Sale offer is under the foil.'
+        ? 'Scratch the gold to see what you get.'
         : 'Your welcome offer is under the foil.'
       : step === 'email'
         ? "Enter your email and we'll save your offer."
@@ -257,12 +261,19 @@ export default function WelcomeScratchPopup() {
 
   return (
     <div className="pc-ws-overlay" role="dialog" aria-modal="true" aria-label="Welcome offer">
-      <div className="pc-ws-modal">
+      <div className={sale ? 'pc-ws-modal sale' : 'pc-ws-modal'}>
+        {sale && (
+          <>
+            <Firework className="pc-sale-fw a" />
+            <Firework className="pc-sale-fw b" />
+          </>
+        )}
         <button className="pc-ws-close" type="button" aria-label="Close" onClick={close}>
           &times;
         </button>
         <img className="pc-ws-logo" src="/logo-email.png" alt="prepcuisines" />
         <div className="pc-ws-head">
+          {sale && step !== 'existing' && <p className="pc-ws-eyebrow">New Year Sale</p>}
           <h2>{headline}</h2>
           <p>{sub}</p>
         </div>
@@ -272,6 +283,7 @@ export default function WelcomeScratchPopup() {
             <div className="pc-ws-under">
               <b>{percent}%</b>
               <span>off your first box when you subscribe</span>
+              {sale && <em>Ends 7 January, 8pm</em>}
             </div>
             {step === 'scratch' && (
               <canvas
@@ -297,6 +309,7 @@ export default function WelcomeScratchPopup() {
         )}
 
         {step === 'scratch' && <p className="pc-ws-hint">Use your finger or mouse to scratch.</p>}
+        {sale && (step === 'scratch' || step === 'email') && <SaleCountdown />}
 
         {step === 'email' && (
           <form onSubmit={submit} noValidate className="pc-ws-form">

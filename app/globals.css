@@ -989,3 +989,89 @@ html, body { margin: 0; padding: 0; }
 .pc-ws-cf{position:absolute;top:30%;width:7px;height:11px;z-index:4;pointer-events:none;animation:pc-ws-fall 1.5s ease-out forwards}
 @keyframes pc-ws-fall{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
 @media (prefers-reduced-motion:reduce){.pc-ws-modal,.pc-ws-cf{animation:none}}
+
+
+/* New Year Sale (app/SaleBanner.tsx). Only rendered during the sale. */
+.pc-sale, .pc-sale-bar { position: relative; overflow: hidden; background: #12240f radial-gradient(ellipse at 50% 45%, #24451f 0%, #12240f 70%); color: #f5f0e8; font-family: var(--font-montserrat), sans-serif; }
+.pc-sale { border-bottom: 4px solid var(--pc-gold); padding: 34px 24px 32px; }
+.pc-sale-in { position: relative; max-width: 1080px; margin: 0 auto; display: flex; align-items: center; justify-content: center; gap: 76px; }
+.pc-sale p { margin: 0; }
+.pc-sale-offer { text-align: center; }
+.pc-sale-eyebrow { font-family: var(--font-outfit), var(--font-montserrat), sans-serif; font-size: 22px; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; color: #e6c35c; margin-right: -0.22em !important; }
+.pc-sale-big { font-family: var(--font-outfit), var(--font-montserrat), sans-serif; font-weight: 800; font-size: 184px; line-height: 0.95; letter-spacing: -0.035em; margin: 4px 0 10px; color: #f1cf6b; background: linear-gradient(175deg, #fff0bd 8%, #e9c257 48%, #c9993a 92%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; padding-right: 0.06em; white-space: nowrap; }
+.pc-sale-big span { font-size: 0.45em; letter-spacing: -0.03em; margin-left: 0.14em; text-transform: uppercase; }
+.pc-sale-line { font-size: 21px; font-weight: 700; line-height: 1.35; }
+.pc-sale-act { width: 330px; text-align: center; }
+.pc-sale-ends { font-size: 17px; font-weight: 700; }
+.pc-sale-count { display: flex; justify-content: center; gap: 8px; margin: 12px 0 0; font-variant-numeric: tabular-nums; }
+.pc-sale-count span { flex: 1 1 0; max-width: 76px; padding: 9px 0 8px; border: 1px solid rgba(230,195,92,0.5); border-radius: 8px; background: rgba(10,22,9,0.72); font-family: var(--font-montserrat), sans-serif; font-size: 12px; font-weight: 600; color: #e8dfc9; text-align: center; }
+.pc-sale-count b { display: block; font-family: var(--font-outfit), var(--font-montserrat), sans-serif; font-size: 27px; font-weight: 800; line-height: 1.1; color: #fff6dc; }
+.pc-sale-btn { font-family: var(--font-outfit), var(--font-montserrat), sans-serif; display: block; margin-top: 16px; padding: 17px 20px; border-radius: 999px; background: #e9c257; color: #16290f; font-size: 18px; font-weight: 800; text-align: center; text-decoration: none; box-shadow: 0 8px 26px rgba(233,194,87,0.28); transition: background 0.2s; }
+.pc-sale-btn:hover { background: #f6d989; }
+.pc-sale-btn:focus-visible { outline: 3px solid #fff6dc; outline-offset: 3px; }
+.pc-sale-small { font-size: 13px; line-height: 1.5; color: rgba(245,240,232,0.82); margin-top: 12px !important; }
+
+.pc-sale-fw { position: absolute; stroke: #e6c35c; fill: #e6c35c; stroke-width: 2.4; stroke-linecap: round; pointer-events: none; transform-origin: center; animation: pc-sale-burst 3.6s ease-out infinite; }
+.pc-sale .a { width: 250px; left: -46px; top: -62px; }
+.pc-sale .b { width: 200px; right: -30px; top: -44px; animation-delay: 1.1s; }
+.pc-sale .c { width: 150px; left: 1%; bottom: -44px; animation-delay: 2s; }
+.pc-sale .d { width: 190px; right: -20px; bottom: -84px; animation-delay: 0.5s; }
+@keyframes pc-sale-burst { 0% { transform: scale(0.25); opacity: 0; } 22% { opacity: 0.95; } 60% { transform: scale(1); opacity: 0.75; } 100% { transform: scale(1.07); opacity: 0.12; } }
+
+.pc-sale-bar { border-bottom: 3px solid var(--pc-gold); padding: 14px 24px; }
+.pc-sale-bar-in { position: relative; max-width: 900px; margin: 0 auto; display: flex; align-items: center; justify-content: center; gap: 36px; }
+.pc-sale-bar p { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.3; }
+.pc-sale-bar strong { font-family: var(--font-outfit), var(--font-montserrat), sans-serif; font-size: 31px; font-weight: 800; letter-spacing: -0.03em; color: #f1cf6b; margin-right: 4px; }
+.pc-sale-bar small { display: block; font-size: 13px; font-weight: 500; color: rgba(245,240,232,0.85); margin-top: 2px; }
+.pc-sale-bar .pc-sale-count { margin: 0; width: 252px; gap: 6px; flex: none; }
+.pc-sale-bar .pc-sale-count b { font-size: 21px; }
+.pc-sale-bar .pc-sale-count span { padding: 6px 0; }
+.pc-sale-bar .a { width: 130px; left: 3%; top: -36px; }
+.pc-sale-bar .b { width: 120px; right: 3%; top: -20px; animation-delay: 1.4s; }
+
+/* Scratch card during the sale */
+.pc-ws-modal.sale { background: #12240f radial-gradient(ellipse at 50% 42%, #27491f 0%, #12240f 72%); overflow: hidden; }
+.pc-ws-modal.sale::before { border-color: rgba(230,195,92,0.75); }
+.pc-ws-modal.sale > *:not(.pc-sale-fw):not(.pc-ws-close) { position: relative; }
+.pc-ws-modal.sale .a { width: 170px; left: -70px; top: -66px; }
+.pc-ws-modal.sale .b { width: 130px; right: -92px; top: 70px; animation-delay: 1.3s; }
+.pc-ws-modal.sale .pc-ws-close { opacity: 0.7; }
+.pc-ws-modal.sale .pc-ws-logo { margin-bottom: 16px; }
+.pc-ws-modal.sale .pc-ws-head { min-height: 0; }
+.pc-ws-modal.sale .pc-ws-eyebrow { font: 800 15px var(--font-outfit), var(--font-montserrat), sans-serif; letter-spacing: 0.2em; text-transform: uppercase; color: #e6c35c; margin: 0 0 8px; }
+.pc-ws-modal.sale .pc-ws-head h2 { font: 800 32px/1.1 var(--font-outfit), var(--font-montserrat), sans-serif; letter-spacing: -0.02em; }
+.pc-ws-modal.sale .pc-ws-card { height: 206px; background: #e9c257; box-shadow: 0 0 44px rgba(233,194,87,0.32); }
+.pc-ws-modal.sale .pc-ws-under { background: #16290f radial-gradient(circle at 50% 42%, #335a28, transparent 70%); font-family: var(--font-montserrat), sans-serif; }
+.pc-ws-modal.sale .pc-ws-under b { font-family: var(--font-outfit), var(--font-montserrat), sans-serif; font-weight: 800; font-size: 112px; line-height: 0.95; letter-spacing: -0.06em; color: #f1cf6b; }
+.pc-ws-modal.sale .pc-ws-under span { font-size: 15px; font-weight: 700; }
+.pc-ws-modal.sale .pc-ws-under em { font-style: normal; font-size: 13px; font-weight: 600; color: #e6c35c; margin-top: 4px; }
+.pc-ws-modal.sale .pc-ws-cta { background: #e9c257; border-radius: 999px; font: 800 17px var(--font-outfit), var(--font-montserrat), sans-serif; padding: 16px; }
+.pc-ws-modal.sale .pc-ws-cta:hover { background: #f6d989; }
+.pc-ws-modal.sale .pc-sale-count b { font-size: 22px; }
+.pc-ws-modal.sale .pc-sale-count span { padding: 6px 0; }
+
+@media (max-width: 860px) {
+  .pc-sale { padding: 26px 20px 24px; }
+  .pc-sale-in { flex-direction: column; gap: 16px; }
+  .pc-sale-eyebrow { font-family: var(--font-outfit), var(--font-montserrat), sans-serif; font-size: 19px; }
+  .pc-sale-big { font-size: min(33.5vw, 156px); margin: 2px 0 6px; }
+  .pc-sale-line { font-size: 18px; }
+  .pc-sale-act { width: min(350px, 100%); }
+  .pc-sale .a { width: 190px; left: -66px; top: -52px; }
+  .pc-sale .b { width: 160px; right: -54px; top: -10px; }
+  .pc-sale .c { width: 130px; left: -44px; bottom: 60px; }
+  .pc-sale .d { width: 150px; right: -56px; bottom: 100px; }
+  .pc-sale-bar { padding: 12px 16px 14px; }
+  .pc-sale-bar-in { flex-direction: column; gap: 10px; text-align: center; }
+  .pc-sale-bar p { font-size: 18px; }
+  .pc-sale-bar small span { display: inline-block; }
+  .pc-sale-bar .a { left: -58px; top: -50px; }
+  .pc-sale-bar .b { right: -54px; top: 34px; }
+}
+@media (max-width: 480px) {
+  .pc-ws-modal.sale { padding: 34px 22px 24px; }
+  .pc-ws-modal.sale .pc-ws-head h2 { font-size: 26px; }
+  .pc-ws-modal.sale .pc-ws-card { height: 184px; }
+  .pc-ws-modal.sale .pc-ws-under b { font-size: 90px; }
+}
+@media (prefers-reduced-motion: reduce) { .pc-sale-fw { animation: none; opacity: 0.6; } }

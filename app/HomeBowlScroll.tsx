@@ -224,12 +224,29 @@ export default function HomeBowlScroll() {
     document.fonts?.ready.then(layout)
     layout()
 
+    // The banner above the hero can change height after this first runs (its font
+    // arriving, or the New Year Sale starting or ending), which moves the photo.
+    // Line the bowl up again whenever that happens.
+    const heroTop = () => {
+      const hero = document.getElementById('pc-hero')
+      return hero ? Math.round(hero.getBoundingClientRect().top + window.scrollY) : 0
+    }
+    let lastTop = heroTop()
+    const moved = new ResizeObserver(() => {
+      const top = heroTop()
+      if (top === lastTop) return
+      lastTop = top
+      layout()
+    })
+    moved.observe(document.body)
+
     return () => {
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onResize)
       window.removeEventListener('load', layout)
       mq.removeEventListener('change', layout)
       photo?.removeEventListener('load', layout)
+      moved.disconnect()
       if (raf) cancelAnimationFrame(raf)
     }
   }, [])
