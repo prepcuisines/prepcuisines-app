@@ -8414,7 +8414,7 @@ Bukr / prepcuisines`
                         }
                         if (menuSum === 0) return null
                         let rate = paidSum / menuSum
-                        rate = rate < 0.7 ? 0.6 : rate < 0.9 ? 0.8 : 1
+                        rate = rate < 0.55 ? 0.5 : rate < 0.7 ? 0.6 : rate < 0.9 ? 0.8 : 1
                         if (rate === 1) return null
                         return (
                           <p className="map-intro">
@@ -8465,7 +8465,7 @@ Bukr / prepcuisines`
                                     }
                                   }
                                   let rate = menuSum > 0 ? paidSum / menuSum : 1
-                                  rate = rate < 0.7 ? 0.6 : rate < 0.9 ? 0.8 : 1
+                                  rate = rate < 0.55 ? 0.5 : rate < 0.7 ? 0.6 : rate < 0.9 ? 0.8 : 1
                                   const price = menuItem?.discount_exempt
                                     ? menuItem.price
                                     : menuItem

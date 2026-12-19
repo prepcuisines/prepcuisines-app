@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/utils/supabase/client'
 import Header from '../Header'
 import { offerAdjustedPrice } from '@/lib/new-customer-offer'
+import { firstOrderRate } from '@/lib/first-order-offer'
 import { discountRate, isPromoActive } from '@/lib/discount-rate'
 import { LOCAL_DELIVERY_FEE, NATIONWIDE_DELIVERY_FEE } from '@/lib/delivery-fee'
 
@@ -686,7 +687,7 @@ export default function CheckoutPage() {
         promoUntil: returningPromoUntil,
         permanentPercent,
       })
-    : (permanentRate ?? 0.6)
+    : (permanentRate ?? firstOrderRate(true))
 
   const fullFoodTotal = lineItems.reduce((sum, item) => sum + item.price * item.qty, 0)
   const subscribeFoodTotal = lineItems.reduce(

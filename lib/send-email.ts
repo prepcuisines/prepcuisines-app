@@ -2,6 +2,7 @@
 // Requires RESEND_API_KEY in .env.local — sign up at resend.com to get one.
 // Uses their test/shared sending domain until you verify your own.
 
+import { firstOrderPercent, isNewYearSale } from '@/lib/first-order-offer'
 import nodemailer from 'nodemailer'
 import { buildUnsubscribeUrl } from '@/lib/unsubscribe'
 
@@ -1403,6 +1404,10 @@ async function sendCampaignViaResend(to: string, subject: string, html: string, 
 // One short email after someone claims the welcome scratch-card offer.
 // Marketing, so it carries an unsubscribe link.
 export async function sendWelcomeOfferEmail(toEmail: string) {
+  const percent = firstOrderPercent()
+  const deadline = isNewYearSale()
+    ? ' This is our New Year Sale price, so order before <strong>8pm on Thursday 7 January</strong>.'
+    : ''
   const G = '#1a2e1a'
   const CREAM = '#f5f0e8'
   const SERIF = "Georgia,'Times New Roman',serif"
@@ -1416,9 +1421,9 @@ export async function sendWelcomeOfferEmail(toEmail: string) {
 <table border="0" cellpadding="0" cellspacing="0" width="560" style="max-width:560px;width:100%;background:#ffffff;">
   <tr><td align="center" style="background:${G};padding:20px 32px;"><img alt="prepcuisines" src="${siteUrl}/logo-email.png" width="160" style="display:block;height:auto;margin:0 auto;"/></td></tr>
   <tr><td style="padding:40px 36px 12px;text-align:center;">
-    <p style="margin:0 0 10px;font-family:${SERIF};font-size:56px;line-height:1;color:${G};">40%</p>
+    <p style="margin:0 0 10px;font-family:${SERIF};font-size:56px;line-height:1;color:${G};">${percent}%</p>
     <h1 style="margin:0 0 14px;font-family:${SERIF};font-weight:normal;font-size:28px;line-height:1.2;color:${G};">off your first box is saved.</h1>
-    <p style="margin:0;font-family:${SANS};font-size:14px;line-height:1.7;color:#444444;">Chef-made meals, cooked fresh and delivered chilled to your door. When you order, choose <strong>Subscribe and save</strong> at checkout and 40% comes off your first box automatically. There's no code to enter. Skip a week or cancel any time.</p>
+    <p style="margin:0;font-family:${SANS};font-size:14px;line-height:1.7;color:#444444;">Chef-made meals, cooked fresh and delivered chilled to your door. When you order, choose <strong>Subscribe and save</strong> at checkout and ${percent}% comes off your first box automatically. There's no code to enter.${deadline} Skip a week or cancel any time.</p>
   </td></tr>
   <tr><td align="center" style="padding:24px 36px 36px;">
     <a href="${siteUrl}/menu" style="display:inline-block;background:${G};color:${CREAM};font-family:${SANS};font-size:14px;font-weight:700;text-decoration:none;padding:15px 34px;">Browse the menu</a>
@@ -1427,5 +1432,5 @@ export async function sendWelcomeOfferEmail(toEmail: string) {
     <p style="margin:0;font-family:${SANS};font-size:11px;line-height:1.8;color:rgba(245,240,232,0.55);">prepcuisines · 102A Sun Street, Stoke-on-Trent, ST1 4JR<br/>You're getting this because you asked for the offer on our website. <a href="${unsubscribeUrl}" style="color:rgba(245,240,232,0.8);">Unsubscribe</a></p>
   </td></tr>
 </table></td></tr></table></body></html>`
-  await sendCampaignEmailStrict(toEmail, 'Your 40% off your first box is saved', html, unsubscribeUrl)
+  await sendCampaignEmailStrict(toEmail, `Your ${percent}% off your first box is saved`, html, unsubscribeUrl)
 }

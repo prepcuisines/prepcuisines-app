@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
 import { createClient } from '@supabase/supabase-js'
 import { offerAdjustedPrice } from '@/lib/new-customer-offer'
+import { firstOrderRate } from '@/lib/first-order-offer'
 import { LOCAL_DELIVERY_FEE, NATIONWIDE_DELIVERY_FEE } from '@/lib/delivery-fee'
 import { localOnlyBlock } from '@/lib/local-only'
 
@@ -137,9 +138,11 @@ export async function POST(req: NextRequest) {
     // rather than as a Stripe coupon — coupons apply to the whole session
     // total (delivery included), which isn't what we want. This way delivery
     // always stays at full price regardless of discount tier.
+    // First-order rate: 40% off, or 50% for new customers in the New Year Sale.
+    const introRate = firstOrderRate(isNewCustomer)
     const line_items: Stripe.Checkout.SessionCreateParams.LineItem[] = items.map((item) => {
       const qty = mealQty[item.id] || breakfastQty[item.id] || dessertQty[item.id] || 0
-      const discountMultiplier = permanentRate ?? (isReturningWelcome40Customer ? 0.8 : 0.6)
+      const discountMultiplier = permanentRate ?? (isReturningWelcome40Customer ? 0.8 : introRate)
       const discountApplies = (isSubscribe || permanentRate !== null) && !item.discount_exempt
       const basePrice = offerAdjustedPrice(item, isNewCustomer)
       const unitPrice = discountApplies ? basePrice * discountMultiplier : basePrice
@@ -224,7 +227,7 @@ export async function POST(req: NextRequest) {
 
     sessionParams.allow_promotion_codes = true
 
-    // 40% off is already baked into the food item prices above — no Stripe
+    // The first-order discount is already baked into the food item prices above — no Stripe
     // coupon needed, which is exactly what keeps delivery from being discounted.
     // The 20% off orders 2-4 is handled separately by the weekly billing
     // job, which checks orders_completed and applies the right rate itself.

@@ -1,5 +1,6 @@
 'use client'
 
+import { firstOrderPercent } from '@/lib/first-order-offer'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/utils/supabase/client'
 import Header from '../Header'
@@ -549,7 +550,7 @@ export default function DashboardPage() {
   const discountedOrdersRemaining = Math.max(0, 6 - profile.orders_completed)
   const discountLabel =
     profile.orders_completed === 0
-      ? 'First order — 40% off'
+      ? `First order — ${firstOrderPercent()}% off`
       : profile.orders_completed <= 5
       ? `Order ${profile.orders_completed + 1} — 20% off (${discountedOrdersRemaining} left at this rate)`
       : 'Full price'

@@ -1,5 +1,7 @@
 'use client'
 
+import { FirstOrderPercent } from '../FirstOrderOffer'
+import { STANDARD_FIRST_ORDER_PERCENT } from '@/lib/first-order-offer'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Header from '../Header'
@@ -53,7 +55,7 @@ export default function PaymentPage() {
           >
             {order?.payMode === 'subscribe'
               ? 'Just want a one-off order? Pay As You Go instead →'
-              : 'Want to save 40%? Subscribe & Save instead →'}
+              : <>Want to save <FirstOrderPercent initialPercent={STANDARD_FIRST_ORDER_PERCENT} />? Subscribe &amp; Save instead →</>}
           </button>
         </div>
       </div>

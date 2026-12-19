@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createClient } from '@/utils/supabase/client'
+import { firstOrderPercent, isNewYearSale } from '@/lib/first-order-offer'
 
 // Welcome scratch card. Shown once, only to brand-new visitors: not logged
 // in, never closed or claimed before in this browser. (Anyone who has
@@ -232,6 +233,9 @@ export default function WelcomeScratchPopup() {
 
   if (!open) return null
 
+  const percent = firstOrderPercent()
+  const sale = isNewYearSale()
+
   const headline =
     step === 'scratch'
       ? 'Scratch to reveal your offer.'
@@ -242,7 +246,9 @@ export default function WelcomeScratchPopup() {
           : 'Welcome back.'
   const sub =
     step === 'scratch'
-      ? 'Your welcome offer is under the foil.'
+      ? sale
+        ? 'Your New Year Sale offer is under the foil.'
+        : 'Your welcome offer is under the foil.'
       : step === 'email'
         ? "Enter your email and we'll save your offer."
         : step === 'done'
@@ -264,7 +270,7 @@ export default function WelcomeScratchPopup() {
         {step !== 'existing' && (
           <div className="pc-ws-card" ref={cardRef}>
             <div className="pc-ws-under">
-              <b>40%</b>
+              <b>{percent}%</b>
               <span>off your first box when you subscribe</span>
             </div>
             {step === 'scratch' && (
@@ -319,7 +325,7 @@ export default function WelcomeScratchPopup() {
               {error}
             </div>
             <button className="pc-ws-cta" type="submit" disabled={busy}>
-              {busy ? 'Saving…' : 'Save my 40% off'}
+              {busy ? 'Saving…' : `Save my ${percent}% off`}
             </button>
             <p className="pc-ws-fine">
               We&apos;ll email your offer and occasional news. Unsubscribe any time. See our{' '}
@@ -334,8 +340,8 @@ export default function WelcomeScratchPopup() {
               Browse the menu
             </Link>
             <p className="pc-ws-fine">
-              Your 40% off is applied automatically at checkout when you choose Subscribe and save. Skip a week or
-              cancel any time.
+              Your {percent}% off is applied automatically at checkout when you choose Subscribe and save.
+              {sale ? ' Order before 8pm on Thursday 7 January.' : ''} Skip a week or cancel any time.
             </p>
           </div>
         )}

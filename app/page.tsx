@@ -1,3 +1,5 @@
+import { FirstOrderPercent, PromoStrip } from './FirstOrderOffer'
+import { firstOrderPercent, isNewYearSale } from '@/lib/first-order-offer'
 import Link from 'next/link'
 import Header from './Header'
 import Footer from './Footer'
@@ -44,6 +46,9 @@ const testimonials = [
   { quote: "Tried other options before but switched to prepcuisines because the food tastes unbelievable, is well priced and delivered conveniently. Really good options each week too and the portions are generous.", name: 'Theo', role: '' },
 ]
 
+// Re-render the cached page every minute so the sale starts and ends on time.
+export const revalidate = 60
+
 export default function Home() {
   const doubleMarquee = [...marqueeItems, ...marqueeItems]
 
@@ -51,18 +56,7 @@ export default function Home() {
     <div className="pc-wrap">
       <Header />
 
-      <div className="pc-promo-strip">
-        <div className="pc-promo-inner">
-          <span className="pc-promo-tag">
-            <span className="pc-dot" /> New Customers <span className="pc-dot" />
-          </span>
-          <span className="pc-promo-text">
-            <span className="pc-promo-clause"><strong>40% off</strong> your first order</span>
-            <span className="pc-promo-sep">·</span>
-            <span className="pc-promo-clause">Then <strong>20% off</strong> your next 5 orders!</span>
-          </span>
-        </div>
-      </div>
+      <PromoStrip initialSale={isNewYearSale()} initialPercent={firstOrderPercent()} />
 
       {/* Hero — matches the current live draft: centered, HEAT / EAT & / ENJOY, no eyebrow, no trust bar */}
       <section className="pc-hero" id="pc-hero">
@@ -154,7 +148,7 @@ export default function Home() {
               <div className="pc-hs-tape"><span>prepcuisines · prepcuisines · prepcuisines · prepcuisines</span></div>
               <div className="pc-hs-label">
                 <div className="a">Start your first delivery</div>
-                <div className="b">40% OFF</div>
+                <div className="b"><FirstOrderPercent initialPercent={firstOrderPercent()} /> OFF</div>
                 <div className="d" />
                 <div className="e"><em>+</em> 20% OFF</div>
                 <div className="f">your next 5 orders</div>
