@@ -84,7 +84,7 @@ export function buildWelcomeOfferEmail(unsubscribeUrl: string, siteUrl: string, 
     ${button(`Get my ${percent}% off`)}
   </td></tr>
 
-  <tr><td style="line-height:0;"><a href="${menu}"><img alt="Garlic herb cajun chicken with mash and green beans" src="${siteUrl}/email-welcome-hero.jpg" width="600" style="display:block;width:100%;height:auto;border:0;"/></a></td></tr>
+  <tr><td style="line-height:0;"><a href="${menu}"><img alt="Turkish beef pasta with garlic yoghurt and tomatoes" src="${siteUrl}/email-welcome-hero.jpg" width="600" style="display:block;width:100%;height:auto;border:0;"/></a></td></tr>
 
   <tr><td class="pad" align="center" style="background:${GOLD};padding:28px 36px 30px;">
     <p style="margin:0 0 14px;font-family:${SERIF};font-weight:bold;font-size:26px;line-height:1.2;color:${G};">Here's what you'll save</p>
@@ -110,7 +110,7 @@ export function buildWelcomeOfferEmail(unsubscribeUrl: string, siteUrl: string, 
       ${dish('email-welcome-rigatoni.jpg', 'Peri Rosa Chicken Rigatoni', '50g protein, 528 calories', 8, firstPrice(8))}
       ${dish('email-welcome-butter.jpg', 'Butter Chicken With Rice', '77g protein, 832 calories', 8, firstPrice(8))}
     </tr><tr>
-      ${dish('email-dish-turkish.jpg', 'Turkish Beef Pasta', '51g protein, 503 calories', 9, firstPrice(9))}
+      ${dish('email-welcome-cajun.jpg', 'Cajun Chicken Pasta', '59g protein, 541 calories', 8, firstPrice(8))}
       ${
         pancakes
           ? dish('email-pancakes.jpg', 'Protein Pancakes', 'New customers, until 7 January', 4.49, PANCAKE_NEW_CUSTOMER_PRICE)
