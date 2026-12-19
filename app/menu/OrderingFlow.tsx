@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useMemo, useRef, type ReactNode } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import Header from '../Header'
 import IngredientsInfo from './IngredientsInfo'
@@ -251,7 +251,6 @@ export default function OrderingFlow({
   itemsByWindow,
   ignoreCutoff,
   hideHeader,
-  banner,
 }: {
   windows: MenuWindow[]
   // For a delivery that's closed: the next one on the same day that isn't.
@@ -259,8 +258,6 @@ export default function OrderingFlow({
   itemsByWindow: Record<string, WindowItem[]>
   ignoreCutoff?: boolean
   hideHeader?: boolean
-  // Shown right under the site header (the New Year Sale bar).
-  banner?: ReactNode
 }) {
   const router = useRouter()
   const [selectedDayId, setSelectedDayId] = useState<string | null>(null)
@@ -331,7 +328,6 @@ export default function OrderingFlow({
   return (
     <>
       {!hideHeader && <Header />}
-      {banner}
       <div className="pc-mp">
       <div className="pc-mp-wrapper">
         <div className="pc-mp-header">

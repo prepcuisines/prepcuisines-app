@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { firstOrderPercent, isNewYearSale } from '@/lib/first-order-offer'
-import { SaleHero } from './SaleBanner'
+import { SaleBar } from './SaleBanner'
 
 // Pages are cached, so one saved just before the sale starts or ends could show
 // the old offer. The initial values are what the server rendered; the browser
@@ -13,12 +13,12 @@ export function FirstOrderPercent({ initialPercent }: { initialPercent: number }
   return <>{percent}%</>
 }
 
-// Offer at the top of the home page: the usual gold strip, or the big New Year
-// Sale banner while the sale is on.
+// Offer at the top of the home page: the usual gold strip, or the New Year
+// Sale bar while the sale is on.
 export function PromoStrip({ initialSale }: { initialSale: boolean }) {
   const [sale, setSale] = useState(initialSale)
   useEffect(() => setSale(isNewYearSale()), [])
-  if (sale) return <SaleHero />
+  if (sale) return <SaleBar />
   return (
     <div className="pc-promo-strip">
       <div className="pc-promo-inner">
