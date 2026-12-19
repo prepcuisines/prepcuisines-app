@@ -52,7 +52,7 @@ export async function GET(req: NextRequest) {
   }
 
   const [{ data: items }, { data: avail }, { data: orders }] = await Promise.all([
-    supabase.from('extras_items').select('id, name, price, qty_total, sort').eq('drop_id', drop.id).order('sort'),
+    supabase.from('extras_items').select('id, name, price, qty_total, sort').eq('drop_id', drop.id).eq('hidden', false).order('sort'),
     supabase.rpc('extras_available', { p_drop: drop.id }),
     supabase
       .from('extras_orders')
