@@ -9,6 +9,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import Papa from 'papaparse'
 import CookSheetBreakdown from '../../components/admin/CookSheetBreakdown'
 import CostsPanel from '../../components/admin/CostsPanel'
+import CalendarPanel from '../../components/admin/CalendarPanel'
 import BillsPanel from '../../components/admin/BillsPanel'
 import EmailMarketingPanel from '../../components/admin/EmailMarketingPanel'
 import CashLinksPanel from '../../components/admin/CashLinksPanel'
@@ -265,6 +266,7 @@ export default function AdminDashboard() {
   const [tab, setTab] = useState<
     | 'overview'
     | 'customers'
+    | 'calendar'
     | 'orders'
     | 'cook-sheet'
     | 'delivery'
@@ -4146,6 +4148,7 @@ Bukr / prepcuisines`
           {(
             [
               { key: 'overview', label: 'Home' },
+              { key: 'calendar', label: 'Calendar' },
               { key: 'orders', label: 'Orders' },
               { key: 'delivery', label: 'Delivery' },
               { key: 'extras', label: 'Extras' },
@@ -5895,6 +5898,12 @@ Bukr / prepcuisines`
         {tab === 'creators' && (
           <section>
             <CreatorsPanel />
+          </section>
+        )}
+
+        {tab === 'calendar' && (
+          <section>
+            <CalendarPanel />
           </section>
         )}
 
