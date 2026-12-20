@@ -36,6 +36,7 @@ export default function StokeDeliveryUpdatePanel() {
   const [loading, setLoading] = useState(false)
   const [sending, setSending] = useState(false)
   const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null)
+  const [open, setOpen] = useState(false)
 
   const loadCount = useCallback(async (d: string) => {
     if (!d) return
@@ -100,7 +101,50 @@ export default function StokeDeliveryUpdatePanel() {
 
   return (
     <div className="pc-modal-section" style={{ marginTop: 12 }}>
-      <label className="field-label">📨 Stoke delivery update</label>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-controls="stoke-delivery-update-body"
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          width: '100%',
+          padding: 0,
+          background: 'none',
+          border: 'none',
+          cursor: 'pointer',
+          textAlign: 'left',
+          font: 'inherit',
+        }}
+      >
+        <span className="field-label" style={{ margin: 0 }}>📨 Stoke delivery update</span>
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="#666"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          style={{ transition: 'transform 0.3s ease', transform: open ? 'rotate(180deg)' : 'rotate(0deg)', flexShrink: 0 }}
+        >
+          <polyline points="6 9 12 15 18 9" />
+        </svg>
+      </button>
+      <div
+        id="stoke-delivery-update-body"
+        style={{
+          display: 'grid',
+          gridTemplateRows: open ? '1fr' : '0fr',
+          transition: 'grid-template-rows 0.3s ease',
+        }}
+      >
+        <div style={{ overflow: 'hidden', minHeight: 0 }}>
+          <div style={{ paddingTop: 10 }}>
       <p style={{ fontSize: 13, color: '#666', margin: '0 0 10px' }}>
         Tells Stoke customers their meals are out for delivery{isToday ? ' today' : dayLabel ? ` on ${dayLabel} ${ukDate(date)}` : ''}, with a time window.
       </p>
@@ -136,6 +180,9 @@ export default function StokeDeliveryUpdatePanel() {
       {message && (
         <p style={{ fontSize: 13, margin: '10px 0 0', color: message.ok ? GREEN : '#a33' }}>{message.text}</p>
       )}
+          </div>
+        </div>
+      </div>
     </div>
   )
 }
