@@ -4193,19 +4193,19 @@ Bukr / prepcuisines`
           {(
             [
               { key: 'overview', label: 'Home' },
-              { key: 'calendar', label: 'Calendar' },
               { key: 'orders', label: 'Orders' },
               { key: 'delivery', label: 'Delivery' },
-              { key: 'extras', label: 'Extras' },
-              { key: 'creators', label: 'Creators' },
               { key: 'cook-sheet', label: 'Kitchen' },
+              { key: 'customers', label: 'Customers' },
+              { key: 'extras', label: 'Extras' },
+              { key: 'payment-issues', label: 'Payment issues' },
+              { key: 'email-marketing', label: 'Email Marketing' },
+              { key: 'menu', label: 'Products' },
+              { key: 'insights', label: 'Analytics' },
+              { key: 'calendar', label: 'Calendar' },
+              { key: 'creators', label: 'Creators' },
               { key: 'costs', label: 'Costs' },
               { key: 'bills', label: 'Bills' },
-              { key: 'email-marketing', label: 'Email Marketing' },
-              { key: 'payment-issues', label: 'Payment issues' },
-              { key: 'menu', label: 'Products' },
-              { key: 'customers', label: 'Customers' },
-              { key: 'insights', label: 'Analytics' },
             ] as const
           ).map((t) => (
             <button
