@@ -258,7 +258,9 @@ function EditOrderInner() {
                 ? `— £${result.delta.toFixed(2)} charged to your card.`
                 : result.settlement === 'refunded'
                   ? `— £${Math.abs(result.delta).toFixed(2)} refunded to your card.`
-                  : '— no price change.'}{' '}
+                  : result.settlement === 'refund_pending'
+                    ? `— your £${Math.abs(result.delta).toFixed(2)} refund is being processed by our team and will reach your card shortly.`
+                    : '— no price change.'}{' '}
               New total £{result.newTotal.toFixed(2)}.
             </div>
           ) : (

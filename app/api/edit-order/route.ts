@@ -5,6 +5,7 @@ import { createClient as createServerClient } from '@/utils/supabase/server'
 import { createClient as createServiceClient } from '@supabase/supabase-js'
 import { PANCAKE_ITEM_ID, PANCAKE_NEW_CUSTOMER_PRICE } from '@/lib/new-customer-offer'
 import { LOCAL_DELIVERY_FEE, NATIONWIDE_DELIVERY_FEE } from '@/lib/delivery-fee'
+import { sendAdminAlertEmail } from '@/lib/send-email'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
 
@@ -46,7 +47,7 @@ export async function POST(req: Request) {
   const { data: order } = await supabase
     .from('customer_window_orders')
     .select(
-      'id, customer_id, status, created_at, items, total_amount, ship_postcode, stripe_session_id, stripe_payment_intent_id, fulfilled, cancelled, menu_window_id, menu_windows(cutoff_datetime)'
+      'id, customer_id, order_number, ship_full_name, ship_email, status, created_at, items, total_amount, ship_postcode, stripe_session_id, stripe_payment_intent_id, fulfilled, cancelled, menu_window_id, menu_windows(cutoff_datetime)'
     )
     .eq('id', orderId)
     .maybeSingle()
@@ -201,23 +202,25 @@ export async function POST(req: Request) {
       )
     }
   } else if (deltaPence < 0) {
-    // Refund the difference against the original checkout payment.
-    if ((order as any).stripe_payment_intent_id) {
-      // Auto-filled orders carry their payment intent directly.
+    // Refund the difference, exactly once, against the original payment:
+    // auto-filled orders carry their payment intent directly, other orders
+    // find it through their checkout session. (This used to fall through to
+    // the session lookup after an auto-fill refund had already succeeded, which
+    // failed and told the customer "refund couldn't be processed" even though
+    // the money had gone back - so each retry refunded again.)
+    let piId: string | null = (order as any).stripe_payment_intent_id || null
+    if (!piId && order.stripe_session_id) {
       try {
-        await stripe.refunds.create({
-          payment_intent: (order as any).stripe_payment_intent_id,
-          amount: -deltaPence,
-          metadata: { order_id: order.id, kind: 'order_edit_refund' },
-        })
-        settlement = 'refunded'
+        const session = await stripe.checkout.sessions.retrieve(order.stripe_session_id)
+        piId =
+          typeof session.payment_intent === 'string'
+            ? session.payment_intent
+            : session.payment_intent?.id || null
       } catch {
-        return NextResponse.json(
-          { error: 'The refund couldn’t be processed — your order is unchanged.' },
-          { status: 400 }
-        )
+        piId = null
       }
-    } else if (!order.stripe_session_id) {
+    }
+    if (!piId) {
       return NextResponse.json(
         {
           error:
@@ -227,23 +230,21 @@ export async function POST(req: Request) {
       )
     }
     try {
-      const session = await stripe.checkout.sessions.retrieve(order.stripe_session_id)
-      const pi =
-        typeof session.payment_intent === 'string'
-          ? session.payment_intent
-          : session.payment_intent?.id
-      if (!pi) throw new Error('no payment intent')
       await stripe.refunds.create({
-        payment_intent: pi,
+        payment_intent: piId,
         amount: -deltaPence,
         metadata: { order_id: order.id, kind: 'order_edit_refund' },
       })
       settlement = 'refunded'
     } catch {
-      return NextResponse.json(
-        { error: 'The refund couldn\u2019t be processed \u2014 your order is unchanged.' },
-        { status: 400 }
-      )
+      // Customers may always change their order inside the grace window. If
+      // the automatic refund can't go through, the change still stands and
+      // the shop is alerted to refund the difference by hand.
+      settlement = 'refund_pending'
+      await sendAdminAlertEmail(
+        `Order edit saved \u2014 REFUND NEEDED: \u00a3${(-deltaPence / 100).toFixed(2)}`,
+        `${order.ship_full_name || order.ship_email || 'Customer'} reduced order #PC-${order.order_number} but the automatic refund didn\u2019t go through.\n\nRefund \u00a3${(-deltaPence / 100).toFixed(2)} in Stripe \u2192 Payments (payment ${piId}). The order has been updated to the new meals and total.`
+      ).catch(() => {})
     }
   }
 
