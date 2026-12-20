@@ -105,6 +105,12 @@ export async function POST(req: Request) {
   for (const it of requested) {
     if (menuByName.get(it.name)?.category === 'meal') mainMeals += it.qty
   }
+  if (mainMeals < 4) {
+    return NextResponse.json(
+      { error: 'You can\u2019t order fewer than 4 meals \u2014 the minimum is 4. To cancel your order instead, use \u201cCancel this order\u201d.' },
+      { status: 400 }
+    )
+  }
   if (mainMeals % 2 !== 0) {
     return NextResponse.json(
       { error: `You have ${mainMeals} meals. We only offer meals in even numbers (for example 6 or 8), so please add or remove one.` },

@@ -188,7 +188,7 @@ export default function OrderHistoryPage() {
                           className="pc-order-cancel-btn"
                           onClick={() => cancelAutofill(order)}
                         >
-                          Cancel this order — free until 9pm
+                          Cancel this order — free until {new Date(cancelDeadline(order)).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: 'numeric', minute: '2-digit', hour12: true }).replace(' ', '')}
                         </button>
                       )}
                     </div>

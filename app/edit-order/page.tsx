@@ -130,6 +130,31 @@ function EditOrderInner() {
   // even numbers (4, 6, 8 ...), same as the plan sizes when ordering.
   const mainMeals = menu.reduce((s, m) => s + (m.category === 'meal' ? qty[m.name] || 0 : 0), 0)
   const oddMeals = mainMeals % 2 !== 0
+  const belowMinimum = mainMeals < 4
+
+  const cancelOrder = async () => {
+    if (!order) return
+    if (!window.confirm('Cancel this order? Your card will be refunded and nothing will be delivered this week.')) return
+    setSaving(true)
+    setError(null)
+    try {
+      const res = await fetch('/api/cancel-autofill', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ orderId: order.id }),
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        setError(data.error || 'Could not cancel \u2014 please try again.')
+        setSaving(false)
+        return
+      }
+      window.location.href = '/order-history'
+    } catch {
+      setError('Network error \u2014 please try again')
+      setSaving(false)
+    }
+  }
   const newTotal = useMemo(() => {
     const food = menu.reduce((s, m) => {
       const itemRate = m.discount_exempt ? 1 : rate
@@ -306,7 +331,13 @@ function EditOrderInner() {
                       ? `— £${Math.abs(delta).toFixed(2)} will be refunded to your card`
                       : '— no price change'}
                 </div>
-                {oddMeals && (
+                {belowMinimum && (
+                  <p className="error-text">
+                    You can&rsquo;t order fewer than 4 meals &mdash; the minimum is 4. Please add meals to save
+                    {order.status === 'auto_filled' && inGrace ? ', or cancel the order below.' : '.'}
+                  </p>
+                )}
+                {!belowMinimum && oddMeals && (
                   <p className="error-text">
                     You have {mainMeals} meals. We only offer meals in even numbers (for example 6 or
                     8), so please add or remove one to save.
@@ -317,10 +348,21 @@ function EditOrderInner() {
                   className="btn-primary"
                   style={{ marginTop: 14 }}
                   onClick={save}
-                  disabled={saving || totalMeals === 0 || oddMeals}
+                  disabled={saving || totalMeals === 0 || belowMinimum || oddMeals}
                 >
                   {saving ? 'Saving…' : 'Save changes'}
                 </button>
+                {order.status === 'auto_filled' && inGrace && (
+                  <button
+                    type="button"
+                    className="pc-order-cancel-btn"
+                    style={{ marginTop: 14, display: 'block' }}
+                    onClick={cancelOrder}
+                    disabled={saving}
+                  >
+                    Cancel this order &mdash; free until {new Date((cutoff?.getTime() || 0) + 30 * 60 * 1000).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: 'numeric', minute: '2-digit', hour12: true }).replace(' ', '')}
+                  </button>
+                )}
               </>
             )
           )}
