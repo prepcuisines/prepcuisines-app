@@ -157,7 +157,7 @@ export async function sendPaymentFailedEmailToCustomer(
   )
 }
 
-type OrderConfirmationItem = { name: string; price: number; qty: number }
+type OrderConfirmationItem = { name: string; price: number; qty: number; reward?: string; was?: number }
 
 function orderTypeLabel(orderType: string, isSubscribed: boolean) {
   if (orderType === 'payg_order') return 'Pay As You Go order'
@@ -275,11 +275,20 @@ export function buildOrderReceiptEmailHtml(o: {
           <span style="display:inline-block;min-width:26px;font-weight:700;color:${GOLD};">${i.qty}×</span>${i.name}
         </td>
         <td align="right" style="padding:10px 0;border-bottom:1px solid ${LINE};font-family:${SANS};font-size:14px;color:${G};white-space:nowrap;">
-          £${(i.price * i.qty).toFixed(2)}
+          ${i.reward ? `<strong style="color:#4b5a1f;">Free</strong>` : `£${(i.price * i.qty).toFixed(2)}`}
         </td>
       </tr>`
     )
     .join('')
+
+  // Loyalty milestone note (box 4 free dessert, box 8 free delivery).
+  const rewardKind = o.items.find((i) => i.reward)?.reward
+  const rewardNote =
+    rewardKind === 'dessert'
+      ? `<p style="margin:0 0 18px;font-family:${SANS};font-size:14px;line-height:1.7;color:${G};background:${CREAM};border-radius:10px;padding:14px 16px;"><strong>This is your 4th box, so there's a free dessert in it, on us.</strong> Thank you for staying with us.</p>`
+      : rewardKind === 'free_delivery'
+        ? `<p style="margin:0 0 18px;font-family:${SANS};font-size:14px;line-height:1.7;color:${G};background:${CREAM};border-radius:10px;padding:14px 16px;"><strong>This is your 8th box, so your delivery is free.</strong> Thank you for staying with us.</p>`
+        : ''
 
   // Auto-filled boxes were chosen for them, so they keep the free-cancel
   // window. Manual orders don't need it.
@@ -317,6 +326,7 @@ export function buildOrderReceiptEmailHtml(o: {
     <p style="margin:0;font-family:${SANS};font-size:14px;line-height:1.7;color:#444444;">${intro}${isDpd ? ' Your box goes out with DPD.' : ''}</p>
   </td></tr>
   <tr><td class="pc-pad" style="padding:20px 36px 32px;">
+    ${rewardNote}
     <table border="0" cellpadding="0" cellspacing="0" width="100%">
       ${itemRows}
       <tr>

@@ -10,6 +10,7 @@ import { hasAdConsent } from '@/lib/consentServer'
 import { sendMetaConversionEvent } from '@/lib/metaConversionsApi'
 import { offerAdjustedPrice } from '@/lib/new-customer-offer'
 import { LOCAL_DELIVERY_FEE, NATIONWIDE_DELIVERY_FEE } from '@/lib/delivery-fee'
+import { applyMilestoneReward, fetchWindowItems } from '@/lib/milestone-rewards'
 import { localOnlyBlock } from '@/lib/local-only'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
@@ -198,7 +199,16 @@ export async function POST(req: NextRequest) {
 
     const normalisedPostcode = (profile.postcode || '').trim().toUpperCase().replace(/\s/g, '')
     const isStokeOnTrent = normalisedPostcode.startsWith('ST')
-    const deliveryFee = isStokeOnTrent ? LOCAL_DELIVERY_FEE : NATIONWIDE_DELIVERY_FEE
+    const normalDeliveryFee = isStokeOnTrent ? LOCAL_DELIVERY_FEE : NATIONWIDE_DELIVERY_FEE
+    // Loyalty milestone: box 4 gets a free dessert (a £0 line), box 8 gets
+    // free delivery. The charge below is food + delivery only, so the free
+    // dessert can never add to it.
+    const milestone = applyMilestoneReward({
+      ordersCompleted,
+      normalDeliveryFee,
+      windowItems: await fetchWindowItems(supabase, matchedWindowId),
+    })
+    const deliveryFee = milestone.deliveryFee
 
     const totalAmount = Math.round((foodTotal + deliveryFee) * 100)
 
@@ -216,7 +226,8 @@ export async function POST(req: NextRequest) {
           qty: mealQty[item.id] || breakfastQty[item.id] || dessertQty[item.id] || 0,
         }
       }),
-      { name: 'Delivery', price: deliveryFee, qty: 1 },
+      ...milestone.extraLines,
+      milestone.deliveryLine,
     ]
     // Hard floor: an order must contain items and a real amount. Nothing
     // below Stripe's minimum ever reaches the charge, and a £0 order row

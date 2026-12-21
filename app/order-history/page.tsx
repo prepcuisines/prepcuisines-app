@@ -8,6 +8,8 @@ type OrderItem = {
   name: string
   price: number
   qty: number
+  reward?: string
+  was?: number
 }
 
 type Order = {
@@ -200,14 +202,51 @@ export default function OrderHistoryPage() {
                     </div>
                   </div>
 
+                  {order.items?.some((i) => i.reward) && (
+                    <div
+                      style={{
+                        background: '#2d3510',
+                        color: '#fff',
+                        borderRadius: 12,
+                        padding: '12px 14px',
+                        fontSize: 15,
+                        lineHeight: 1.45,
+                        margin: '12px 0 4px',
+                      }}
+                    >
+                      {order.items.some((i) => i.reward === 'dessert')
+                        ? 'This was your 4th box, with a free dessert on us. Thank you for staying with us.'
+                        : 'This was your 8th box, with free delivery. Thank you for staying with us.'}
+                    </div>
+                  )}
                   {order.items && order.items.length > 0 && (
                     <div className="pc-order-history-items">
                       {order.items.map((item, idx) => (
                         <div key={idx} className="pc-order-history-item">
                           <span>
                             {item.name} {item.qty > 1 ? `× ${item.qty}` : ''}
+                            {item.reward && (
+                              <span
+                                style={{
+                                  marginLeft: 8,
+                                  background: '#f1e6bd',
+                                  color: '#5e4a0a',
+                                  borderRadius: 100,
+                                  padding: '2px 10px',
+                                  fontSize: 13,
+                                  fontWeight: 700,
+                                }}
+                              >
+                                {item.reward === 'dessert' ? 'Free, 4th box' : 'Free, 8th box'}
+                              </span>
+                            )}
                           </span>
-                          <span>£{(item.price * item.qty).toFixed(2)}</span>
+                          <span>
+                            {item.reward === 'free_delivery' && item.was ? (
+                              <s style={{ marginRight: 8, opacity: 0.7 }}>£{Number(item.was).toFixed(2)}</s>
+                            ) : null}
+                            £{(item.price * item.qty).toFixed(2)}
+                          </span>
                         </div>
                       ))}
                     </div>

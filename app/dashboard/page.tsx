@@ -4,6 +4,7 @@ import { firstOrderPercent } from '@/lib/first-order-offer'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/utils/supabase/client'
 import Header from '../Header'
+import RewardsBar from './RewardsBar'
 
 function useCountdown(target: string) {
   const [now, setNow] = useState<number | null>(null)
@@ -586,6 +587,10 @@ export default function DashboardPage() {
               You have <strong>{profile.bonus_discount_orders_remaining} order{profile.bonus_discount_orders_remaining === 1 ? '' : 's'} at 20% off</strong> remaining
               — applied automatically to your next {profile.bonus_discount_orders_remaining === 1 ? 'order' : `${profile.bonus_discount_orders_remaining} orders`}.
             </div>
+          )}
+
+          {profile.subscription_status === 'active' && (
+            <RewardsBar ordersCompleted={profile.orders_completed || 0} />
           )}
 
           <div className="pc-dashboard-card">

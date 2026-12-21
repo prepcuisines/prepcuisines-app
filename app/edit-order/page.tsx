@@ -12,7 +12,7 @@ type OrderRow = {
   order_number?: number | null
   status?: string
   created_at?: string
-  items: { name: string; price: number; qty: number }[]
+  items: { name: string; price: number; qty: number; reward?: string }[]
   total_amount: number
   ship_postcode: string | null
   fulfilled: boolean
@@ -69,7 +69,7 @@ function EditOrderInner() {
       // (the server rejected it as "Delivery isn't on this week's menu",
       // which blocked every edit) or counted as a meal.
       for (const it of normalised.items || []) {
-        if (it.name !== 'Delivery') initial[it.name] = it.qty
+        if (it.name !== 'Delivery') initial[it.name] = (initial[it.name] || 0) + it.qty
       }
       setQty(initial)
 
@@ -109,6 +109,7 @@ function EditOrderInner() {
     let paid = 0
     let full = 0
     for (const line of order.items || []) {
+      if (line.reward) continue
       const m = byName.get(line.name)
       if (m && line.qty > 0 && !m.discount_exempt) {
         paid += line.price * line.qty
@@ -125,6 +126,11 @@ function EditOrderInner() {
   const deliveryFee = existingDelivery && Number.isFinite(Number(existingDelivery.price))
     ? Number(existingDelivery.price)
     : isStoke ? LOCAL_DELIVERY_FEE : NATIONWIDE_DELIVERY_FEE
+  // Free milestone dessert: one unit per order that can't be removed or paid for.
+  const freeUnits: Record<string, number> = {}
+  for (const l of order?.items || []) {
+    if (l.reward === 'dessert' && l.qty > 0) freeUnits[l.name] = (freeUnits[l.name] || 0) + l.qty
+  }
   const totalMeals = Object.values(qty).reduce((s, n) => s + n, 0)
   // Main meals only (not breakfast/dessert extras). We only sell meals in
   // even numbers (4, 6, 8 ...), same as the plan sizes when ordering.
@@ -158,10 +164,11 @@ function EditOrderInner() {
   const newTotal = useMemo(() => {
     const food = menu.reduce((s, m) => {
       const itemRate = m.discount_exempt ? 1 : rate
-      return s + (qty[m.name] || 0) * Math.round(m.price * itemRate * 100) / 100
+      const paidQty = Math.max(0, (qty[m.name] || 0) - (freeUnits[m.name] || 0))
+      return s + paidQty * Math.round(m.price * itemRate * 100) / 100
     }, 0)
     return Math.round((food + deliveryFee) * 100) / 100
-  }, [menu, qty, rate, deliveryFee])
+  }, [menu, qty, rate, deliveryFee, freeUnits])
   const delta = order ? Math.round((newTotal - order.total_amount) * 100) / 100 : 0
 
   const save = async () => {
@@ -295,6 +302,11 @@ function EditOrderInner() {
                         </div>
                         <div className="pc-meal-body">
                           <h3 className="pc-meal-name">{item.name}</h3>
+                          {freeUnits[item.name] ? (
+                            <div style={{ fontSize: 13, fontWeight: 700, color: '#4b5a1f' }}>
+                              1 free, thanks for staying with us
+                            </div>
+                          ) : null}
                           <div className="pc-meal-footer">
                             <span>£{unit.toFixed(2)}</span>
                             <span style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}>
@@ -302,7 +314,10 @@ function EditOrderInner() {
                                 type="button"
                                 className="segment-pill"
                                 onClick={() =>
-                                  setQty((p) => ({ ...p, [item.name]: Math.max(0, (p[item.name] || 0) - 1) }))
+                                  setQty((p) => ({
+                                    ...p,
+                                    [item.name]: Math.max(freeUnits[item.name] || 0, (p[item.name] || 0) - 1),
+                                  }))
                                 }
                               >
                                 −

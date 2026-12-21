@@ -126,9 +126,15 @@ export async function POST(req: Request) {
   const snapshot: { name: string; price: number; qty: number }[] = Array.isArray(order.items)
     ? (order.items as any[])
     : []
+  // The free milestone dessert (a £0 line) must stay out of the rate
+  // inference or it would drag the rate down and mis-price the whole order.
+  const freeLine = snapshot.find((l: any) => l?.reward === 'dessert' && l.qty > 0) as
+    | { name: string; price: number; qty: number }
+    | undefined
   let paidSum = 0
   let menuSum = 0
   for (const line of snapshot) {
+    if ((line as any)?.reward) continue
     const menu = menuByName.get(line.name)
     // Exempt items are always at their own fixed price, so including them
     // here would skew the inferred rate for everything else.
@@ -145,7 +151,16 @@ export async function POST(req: Request) {
   let rate = menuSum > 0 ? paidSum / menuSum : 1
   rate = rate < 0.55 ? 0.5 : rate < 0.7 ? 0.6 : rate < 0.9 ? 0.8 : 1
 
-  const newItems = requested.map((it) => {
+  // The customer's quantity for the free dessert includes the free unit.
+  // Only the units above that are paid for, and the free unit can't be
+  // removed by editing.
+  const paidRequested = requested
+    .map((it) => ({
+      ...it,
+      qty: freeLine && it.name === freeLine.name ? Math.max(0, it.qty - freeLine.qty) : it.qty,
+    }))
+    .filter((it) => it.qty > 0)
+  const newItems = paidRequested.map((it) => {
     const menu = menuByName.get(it.name)!
     const itemRate = menu.discountExempt ? 1 : rate
     // A new customer's £1.99 pancakes stay at the price they were placed at.
@@ -253,7 +268,18 @@ export async function POST(req: Request) {
     .update({
       // Keep the Delivery fee as its own line so items always add up to
       // total_amount after an edit.
-      items: [...newItems, { name: 'Delivery', price: deliveryFee, qty: 1 }],
+      items: [
+        ...newItems,
+        ...(freeLine ? [{ name: freeLine.name, price: 0, qty: freeLine.qty, reward: 'dessert' }] : []),
+        {
+          name: 'Delivery',
+          price: deliveryFee,
+          qty: 1,
+          ...((existingDelivery as any)?.reward
+            ? { reward: (existingDelivery as any).reward, was: (existingDelivery as any).was }
+            : {}),
+        },
+      ],
       total_amount: newTotal,
       edited_at: new Date().toISOString(),
     })

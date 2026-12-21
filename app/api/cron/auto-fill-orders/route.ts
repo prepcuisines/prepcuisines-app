@@ -6,6 +6,7 @@ import { createClient } from '@supabase/supabase-js'
 import { sendPaymentFailedEmailToCustomer, sendOrderConfirmationEmailToCustomer, sendAdminAlertEmail } from '@/lib/send-email'
 import { klaviyoTrackEvent } from '@/lib/klaviyo'
 import { LOCAL_DELIVERY_FEE, NATIONWIDE_DELIVERY_FEE, isStokePostcode } from '@/lib/delivery-fee'
+import { applyMilestoneReward } from '@/lib/milestone-rewards'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
 
@@ -324,7 +325,16 @@ export async function POST(req: NextRequest) {
 
         const normalisedPostcode = (sub.postcode || '').trim().toUpperCase().replace(/\s/g, '')
         const isStokeOnTrent = normalisedPostcode.startsWith('ST')
-        const deliveryFee = isStokeOnTrent ? LOCAL_DELIVERY_FEE : NATIONWIDE_DELIVERY_FEE
+        const normalDeliveryFee = isStokeOnTrent ? LOCAL_DELIVERY_FEE : NATIONWIDE_DELIVERY_FEE
+        // Loyalty milestone: box 4 gets a free dessert (a £0 line), box 8
+        // gets free delivery. The charge is food + delivery only, so the
+        // free dessert can never add to it.
+        const milestone = applyMilestoneReward({
+          ordersCompleted,
+          normalDeliveryFee,
+          windowItems: (windowItems || []).map((wi: any) => wi.menu_items).filter(Boolean),
+        })
+        const deliveryFee = milestone.deliveryFee
 
         const totalAmount = Math.round((foodTotal + deliveryFee) * 100)
 
@@ -336,7 +346,7 @@ export async function POST(req: NextRequest) {
           }
           itemCounts[item.id].qty += 1
         })
-        const orderItemsSnapshot = Object.values(itemCounts)
+        const orderItemsSnapshot = [...Object.values(itemCounts), ...milestone.extraLines]
 
         try {
           const paymentIntent = await stripe.paymentIntents.create({
@@ -384,7 +394,7 @@ export async function POST(req: NextRequest) {
                   // food-only snapshot.
                   items: [
                     ...orderItemsSnapshot,
-                    { name: 'Delivery', price: deliveryFee, qty: 1 },
+                    milestone.deliveryLine,
                   ],
                   total_amount: totalAmount / 100,
                   ship_full_name: sub.full_name || null,
