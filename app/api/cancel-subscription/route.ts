@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
   const update: Record<string, unknown> = {
     subscription_status: 'cancelled',
     subscription_cancelled_at: now,
-    ...(reason ? { cancellation_reason: reason } : {}),
+    ...(reason ? { cancellation_reason: String(reason).slice(0, 400) } : {}),
   }
   if (discountEligible) {
     update.retention_discount_last_claimed_at = now

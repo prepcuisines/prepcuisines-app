@@ -282,9 +282,51 @@ export default function DashboardPage() {
 
   const [cancelStep, setCancelStep] = useState<'closed' | 'reason' | 'pause' | 'discount'>('closed')
   const [cancelReason, setCancelReason] = useState('')
+  const [reasonGroup, setReasonGroup] = useState('')
+  const [cancelNote, setCancelNote] = useState('')
+  // Group first, then a specific reason. Saved as "Group: reason" so the
+  // admin can count by group or by exact reason.
+  const CANCEL_REASONS: Record<string, string[]> = {
+    Price: [
+      'The price went up when my discount ended',
+      'Delivery costs too much',
+      'Too expensive for what I get',
+      'I only wanted the first-box offer',
+      'I found something cheaper',
+    ],
+    Food: [
+      'I got bored and want more variety',
+      "The dishes I love weren't on the menu",
+      'Portions were too small',
+      "I didn't like how some dishes tasted",
+      "The macros don't fit my goals",
+    ],
+    Delivery: [
+      'My parcel arrived late',
+      'It arrived damaged or warm',
+      'Something was missing or wrong',
+      "The delivery days don't suit me",
+      'I keep missing the delivery',
+    ],
+    Life: [
+      "I'm away or on holiday",
+      "I'm taking a break from meal prep or my diet",
+      "I've moved or you don't deliver to me",
+      'I changed my goals',
+      "I'd rather cook for myself",
+    ],
+    'Using the site': [
+      "I got an auto-filled box I didn't want",
+      'Changing or cancelling is hard',
+      'The 4-meal minimum is too much',
+      'My card or payment keeps failing',
+    ],
+  }
 
   const openCancelFlow = () => {
     setCancelReason('')
+    setReasonGroup('')
+    setCancelNote('')
     setCancelStep('reason')
   }
 
@@ -381,7 +423,12 @@ export default function DashboardPage() {
     const res = await fetch('/api/cancel-subscription', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ userId: user.id, reason: cancelReason || undefined }),
+      body: JSON.stringify({
+        userId: user.id,
+        reason: cancelReason
+          ? `${cancelReason}${cancelNote.trim() ? ` \u2014 ${cancelNote.trim().slice(0, 300)}` : ''}`
+          : undefined,
+      }),
     })
 
     if (res.ok) {
@@ -763,25 +810,60 @@ export default function DashboardPage() {
             {cancelStep === 'reason' && (
               <>
                 <h3>Sorry to see you thinking of leaving</h3>
-                <p>Mind telling us why? It helps us do better.</p>
-                <div className="pc-cancel-reason-list">
-                  {[
-                    'Too expensive',
-                    'Just need a break',
-                    'Not enough variety',
-                    'Moving away',
-                    'DPD delivery problems',
-                    'Other',
-                  ].map((r) => (
+                <p>
+                  {reasonGroup
+                    ? 'Which one fits best? It helps us do better.'
+                    : 'Mind telling us why? It helps us do better.'}
+                </p>
+                {!reasonGroup ? (
+                  <div className="pc-cancel-reason-list">
+                    {Object.keys(CANCEL_REASONS).map((g) => (
+                      <button key={g} className="pc-cancel-reason-btn" onClick={() => setReasonGroup(g)}>
+                        {g}
+                      </button>
+                    ))}
                     <button
-                      key={r}
-                      className={`pc-cancel-reason-btn ${cancelReason === r ? 'pc-cancel-reason-btn-active' : ''}`}
-                      onClick={() => setCancelReason(r)}
+                      className={`pc-cancel-reason-btn ${cancelReason === 'Other' ? 'pc-cancel-reason-btn-active' : ''}`}
+                      onClick={() => setCancelReason('Other')}
                     >
-                      {r}
+                      Something else
                     </button>
-                  ))}
-                </div>
+                  </div>
+                ) : (
+                  <div className="pc-cancel-reason-list">
+                    {CANCEL_REASONS[reasonGroup].map((r) => {
+                      const value = `${reasonGroup}: ${r}`
+                      return (
+                        <button
+                          key={r}
+                          className={`pc-cancel-reason-btn ${cancelReason === value ? 'pc-cancel-reason-btn-active' : ''}`}
+                          onClick={() => setCancelReason(value)}
+                        >
+                          {r}
+                        </button>
+                      )
+                    })}
+                    <button
+                      className="pc-switch-mode-link"
+                      onClick={() => {
+                        setReasonGroup('')
+                        setCancelReason('')
+                      }}
+                      type="button"
+                    >
+                      ← Back
+                    </button>
+                  </div>
+                )}
+                <textarea
+                  className="pc-account-input"
+                  rows={2}
+                  maxLength={300}
+                  placeholder="Anything else we should know? (optional)"
+                  value={cancelNote}
+                  onChange={(e) => setCancelNote(e.target.value)}
+                  style={{ width: '100%', marginBottom: 16, resize: 'vertical' }}
+                />
                 <button
                   className="pc-checkout-btn primary"
                   disabled={!cancelReason}
