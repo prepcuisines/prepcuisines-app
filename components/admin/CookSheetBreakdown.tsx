@@ -86,6 +86,39 @@ export default function CookSheetBreakdown({ tally, dateLabel, dateKey }: Props)
     [tally, dateLabel, buffer, includeBreakfast, includeDesserts, ingredientCosts]
   )
 
+  // Every meat line across meals, breakfasts and desserts, biggest first.
+  // Shown at the top so it can be copied without opening the shopping lists.
+  const meatLines = useMemo(() => {
+    const byName = new Map<string, { name: string; grams: number; cost: number | null }>()
+    for (const section of sheet.shopping) {
+      for (const l of section.lines) {
+        if (!l.isMeat) continue
+        const prev = byName.get(l.name)
+        if (!prev) {
+          byName.set(l.name, { name: l.name, grams: l.totalGrams, cost: l.cost })
+        } else {
+          prev.grams += l.totalGrams
+          prev.cost = prev.cost === null && l.cost === null ? null : (prev.cost ?? 0) + (l.cost ?? 0)
+        }
+      }
+    }
+    return [...byName.values()].sort((a, b) => b.grams - a.grams)
+  }, [sheet])
+
+  const copyMeatSummary = (withCosts: boolean) => {
+    const text = meatLines
+      .map((l) =>
+        withCosts
+          ? `🥩 ${l.name}\t${formatWeight(l.grams)}\t${l.cost !== null ? `£${l.cost.toFixed(2)}` : '—'}`
+          : `${l.name}: ${formatWeight(l.grams)}`
+      )
+      .join('\n')
+    navigator.clipboard
+      .writeText(text)
+      .then(() => flash(withCosts ? 'Meat list copied with costs.' : 'Meat order copied.'))
+      .catch(() => flash('Could not copy.'))
+  }
+
   const flash = (message: string) => {
     setNotice(message)
     window.setTimeout(() => setNotice(null), 2500)
@@ -206,6 +239,35 @@ export default function CookSheetBreakdown({ tally, dateLabel, dateKey }: Props)
             — these aren&apos;t scaled or included in the shopping list below:{' '}
             {sheet.unmatched.map((u) => `${u.name} (${u.quantity})`).join(', ')}. Add them to{' '}
             <code>lib/cook-sheet/recipes.ts</code> and redeploy.
+          </div>
+        )}
+
+        {meatLines.length > 0 && (
+          <div className="insights-block" style={{ marginTop: 12 }}>
+            <div className="insights-block-header">
+              <h3 className="ops-subtitle" style={{ margin: 0 }}>🥩 Meat order</h3>
+              <span style={{ display: 'flex', gap: 8 }}>
+                <button className="segment-pill" onClick={() => copyMeatSummary(false)}>
+                  Copy
+                </button>
+                <button className="segment-pill" onClick={() => copyMeatSummary(true)}>
+                  Copy with costs
+                </button>
+              </span>
+            </div>
+            <div className="table-wrap">
+              <table className="data-table">
+                <tbody>
+                  {meatLines.map((l) => (
+                    <tr key={l.name}>
+                      <td>🥩 {l.name}</td>
+                      <td className="num nowrap">{formatWeight(l.grams)}</td>
+                      <td className="num nowrap">{l.cost !== null ? `£${l.cost.toFixed(2)}` : '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
 
