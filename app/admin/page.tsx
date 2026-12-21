@@ -2,6 +2,7 @@
 
 import HomeChart from './HomeChart'
 import ReminderPopup from './ReminderPopup'
+import TodayTasksPopup from './TodayTasksPopup'
 
 import { PROTEIN_GROUPS, proteinGroupFor } from '@/lib/protein-groups'
 import { checkMenu, targetFor, ruleApplies, PROTEIN_LABEL, type Protein } from '@/lib/menu-planner'
@@ -4230,6 +4231,7 @@ Bukr / prepcuisines`
 
       <main className="main-content">
         <ReminderPopup />
+        <TodayTasksPopup onOpenCalendar={() => setTab('calendar')} />
         {tab === 'overview' && overview && (
           <div className="pc-home-compact">
             <HomeChart

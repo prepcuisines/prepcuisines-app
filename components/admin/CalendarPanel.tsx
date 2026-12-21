@@ -361,8 +361,13 @@ export default function CalendarPanel() {
                       />
                     </label>
                     <label>
-                      Notes
-                      <textarea rows={2} value={editing.notes || ''} onChange={(e) => setEditing({ ...editing, notes: e.target.value })} />
+                      Notes and questions
+                      <textarea
+                        rows={12}
+                        value={editing.notes || ''}
+                        onChange={(e) => setEditing({ ...editing, notes: e.target.value })}
+                        placeholder="Add details, questions or anything you need for this"
+                      />
                     </label>
                     <div className="cal-edit-actions">
                       <button
@@ -481,7 +486,7 @@ const CSS = `
 .cal-task { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; padding: 4px 6px 4px 12px; border-radius: 10px; background: #f4f5f6; }
 .cal-task.must { background: #fbe3e3; } .cal-task.important { background: #fdf0cd; } .cal-task.done { background: #f7f7f8; }
 .cal .cal-task-body { flex: 1; min-width: 0; min-height: 44px; padding: 6px 0; border: 0; background: none; text-align: left; font-size: 16px; line-height: 1.35; }
-.cal-task-body small { display: block; margin-top: 2px; font-size: 13px; color: #55595d; white-space: pre-line; }
+.cal-task-body small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin-top: 2px; font-size: 13px; color: #55595d; white-space: pre-line; }
 .cal-task.done .cal-task-body span { text-decoration: line-through; color: #777d83; }
 .cal .cal-edit-link { min-height: 44px; padding: 0 10px; border: 0; background: none; font-size: 14px; color: #55595d; text-decoration: underline; }
 .cal-edit { margin-bottom: 10px; padding: 14px; border: 1px solid #d2d5d8; border-radius: 12px; display: grid; gap: 12px; }

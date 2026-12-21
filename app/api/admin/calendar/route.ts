@@ -48,7 +48,7 @@ function readFields(body: any): { fields: Record<string, string | null>; error?:
     if (!title) return { fields, error: 'Type a task first' }
     fields.title = title
   }
-  if (body.notes !== undefined) fields.notes = String(body.notes || '').trim().slice(0, 2000) || null
+  if (body.notes !== undefined) fields.notes = String(body.notes || '').trim().slice(0, 6000) || null
   if (body.task_date !== undefined) {
     if (!isDate(body.task_date)) return { fields, error: 'Pick a date' }
     fields.task_date = body.task_date
