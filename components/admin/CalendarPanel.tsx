@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import GymTracker from './GymTracker'
 
 type Priority = 'must' | 'important' | 'normal'
 type Task = {
@@ -74,6 +75,7 @@ export default function CalendarPanel() {
   const [newPriority, setNewPriority] = useState<Priority>('normal')
   const [saving, setSaving] = useState(false)
   const [editing, setEditing] = useState<Task | null>(null)
+  const [view, setView] = useState<'calendar' | 'gyms'>('calendar')
 
   const load = useCallback(async () => {
     setToday(ukDate(new Date()))
@@ -231,9 +233,31 @@ export default function CalendarPanel() {
   const dayTasks = openDay ? tasksByDay.get(openDay) || [] : []
   const dayEvents = openDay ? eventsByDay.get(openDay) || [] : []
 
+  const views = (
+    <div className="cal-views" role="group" aria-label="Show">
+      <button type="button" className={view === 'calendar' ? 'on' : ''} aria-pressed={view === 'calendar'} onClick={() => setView('calendar')}>
+        Calendar
+      </button>
+      <button type="button" className={view === 'gyms' ? 'on' : ''} aria-pressed={view === 'gyms'} onClick={() => setView('gyms')}>
+        Gyms
+      </button>
+    </div>
+  )
+
+  if (view === 'gyms') {
+    return (
+      <div className="cal">
+        <style>{CSS}</style>
+        {views}
+        <GymTracker />
+      </div>
+    )
+  }
+
   return (
     <div className="cal">
       <style>{CSS}</style>
+      {views}
       <div className="cal-head">
         <h1>{format(`${month}-01`, { month: 'long', year: 'numeric' })}</h1>
         <div className="cal-nav">
@@ -441,6 +465,9 @@ const CSS = `
 .cal { max-width: 1120px; color: #202223; }
 .cal *, .cal *::before { box-sizing: border-box; }
 .cal button { font: inherit; color: inherit; cursor: pointer; }
+.cal-views { display: inline-flex; gap: 4px; margin-bottom: 14px; padding: 4px; border-radius: 12px; background: #eceef0; }
+.cal .cal-views button { min-height: 40px; padding: 0 20px; border: 0; border-radius: 9px; background: none; font-size: 15px; font-weight: 600; color: #55595d; }
+.cal .cal-views button.on { background: #fff; color: #202223; box-shadow: 0 1px 2px rgba(0,0,0,0.12); }
 .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .cal-head h1 { font-size: 24px; margin: 0; }
 .cal-nav { display: flex; gap: 6px; }
