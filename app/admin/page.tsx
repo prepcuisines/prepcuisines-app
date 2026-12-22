@@ -11,6 +11,7 @@ import Papa from 'papaparse'
 import CookSheetBreakdown from '../../components/admin/CookSheetBreakdown'
 import CostsPanel from '../../components/admin/CostsPanel'
 import CalendarPanel from '../../components/admin/CalendarPanel'
+import RequestsPanel from '../../components/admin/RequestsPanel'
 import BillsPanel from '../../components/admin/BillsPanel'
 import EmailMarketingPanel from '../../components/admin/EmailMarketingPanel'
 import CashLinksPanel from '../../components/admin/CashLinksPanel'
@@ -268,6 +269,7 @@ export default function AdminDashboard() {
     | 'overview'
     | 'customers'
     | 'calendar'
+    | 'requests'
     | 'orders'
     | 'cook-sheet'
     | 'delivery'
@@ -583,6 +585,13 @@ export default function AdminDashboard() {
   const leafletInstanceRef = useRef<any>(null)
 
   const [topAlertsCount, setTopAlertsCount] = useState(0)
+  const [requestsWaiting, setRequestsWaiting] = useState(0)
+  useEffect(() => {
+    fetch('/api/admin/requests', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => j && typeof j.waiting === 'number' && setRequestsWaiting(j.waiting))
+      .catch(() => {})
+  }, [])
   const [paymentFailures, setPaymentFailures] = useState<any[]>([])
   const [paymentFailuresLoaded, setPaymentFailuresLoaded] = useState(false)
   const [paymentFailureUpdating, setPaymentFailureUpdating] = useState<string | null>(null)
@@ -4195,6 +4204,7 @@ Bukr / prepcuisines`
             [
               { key: 'overview', label: 'Home' },
               { key: 'orders', label: 'Orders' },
+              { key: 'requests', label: 'Requests' },
               { key: 'delivery', label: 'Delivery' },
               { key: 'cook-sheet', label: 'Kitchen' },
               { key: 'customers', label: 'Customers' },
@@ -4219,6 +4229,11 @@ Bukr / prepcuisines`
               aria-current={tab === t.key ? 'page' : undefined}
             >
               {t.label}
+              {t.key === 'requests' && requestsWaiting > 0 && (
+                <span className="pc-topbar-badge" style={{ marginLeft: 6 }}>
+                  {requestsWaiting}
+                </span>
+              )}
               {t.key === 'payment-issues' && topAlertsCount > 0 && (
                 <span className="pc-topbar-badge" style={{ marginLeft: 6 }}>
                   {topAlertsCount}
@@ -5966,6 +5981,12 @@ Bukr / prepcuisines`
         {tab === 'creators' && (
           <section>
             <CreatorsPanel />
+          </section>
+        )}
+
+        {tab === 'requests' && (
+          <section>
+            <RequestsPanel onCount={setRequestsWaiting} />
           </section>
         )}
 

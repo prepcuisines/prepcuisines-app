@@ -26,6 +26,32 @@ type Order = {
   delivery_instructions: string | null
 }
 
+type RequestRow = {
+  id: string
+  request_number: number
+  order_id: string
+  order_number: number | null
+  reason: string
+  status: 'open' | 'approved' | 'declined' | 'disputed' | 'closed'
+  created_at: string
+}
+
+const requestStatusLabels: Record<string, string> = {
+  open: 'Received',
+  disputed: 'Dispute under review',
+  declined: 'Declined',
+  approved: 'Refund approved',
+  closed: 'Closed',
+}
+
+const requestReasonLabels: Record<string, string> = {
+  cancel: 'Cancel this order',
+  missing: 'Missing or wrong item',
+  damaged: 'Damaged or warm',
+  late: 'Late or not delivered',
+  other: 'Something else',
+}
+
 const statusLabels: Record<string, string> = {
   manually_ordered: 'Placed by you',
   auto_filled: 'Auto-filled',
@@ -37,6 +63,7 @@ export default function OrderHistoryPage() {
   const [loading, setLoading] = useState(true)
   const [loggedIn, setLoggedIn] = useState(false)
   const [orders, setOrders] = useState<Order[]>([])
+  const [requests, setRequests] = useState<RequestRow[]>([])
 
   useEffect(() => {
     const supabase = createClient()
@@ -64,6 +91,13 @@ export default function OrderHistoryPage() {
 
    setOrders(normalized)
    setLoading(false)
+
+   try {
+     const res = await fetch('/api/requests', { cache: 'no-store' })
+     if (res.ok) setRequests((await res.json()).requests || [])
+   } catch {
+     // requests are optional; the order list still works without them
+   }
     }
 
     load()
@@ -142,6 +176,24 @@ export default function OrderHistoryPage() {
             <p className="pc-mp-subtitle">Every order placed on your account, most recent first.</p>
           </div>
 
+          {requests.length > 0 && (
+            <div className="pc-requests">
+              <h2 className="pc-requests-title">Your requests ({requests.length})</h2>
+              {requests.map((r) => (
+                <a key={r.id} className="pc-request-row" href={`/order-history/request?id=${r.id}`}>
+                  <span>
+                    <strong>
+                      Request #{r.request_number}
+                      {r.order_number != null ? ` · #PC-${r.order_number}` : ''}
+                    </strong>
+                    <small>{requestReasonLabels[r.reason] || r.reason}</small>
+                  </span>
+                  <span className={`pc-request-chip ${r.status}`}>{requestStatusLabels[r.status] || r.status}</span>
+                </a>
+              ))}
+            </div>
+          )}
+
           {orders.length === 0 ? (
             <p className="pc-mp-subtitle" style={{ textAlign: 'center', marginTop: 40 }}>
               No orders yet — nothing here until your first delivery is placed.
@@ -193,6 +245,22 @@ export default function OrderHistoryPage() {
                           Cancel this order — free until {new Date(cancelDeadline(order)).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: 'numeric', minute: '2-digit', hour12: true }).replace(' ', '')}
                         </button>
                       )}
+                      {(() => {
+                        const existing = requests.find((r) => r.order_id === order.id)
+                        if (existing) {
+                          return (
+                            <a className="pc-order-problem-link" href={`/order-history/request?id=${existing.id}`}>
+                              View request #{existing.request_number} →
+                            </a>
+                          )
+                        }
+                        if (order.cancelled || order.status === 'skipped' || Date.now() <= cancelDeadline(order)) return null
+                        return (
+                          <a className="pc-order-problem-link" href={`/order-history/report?order=${order.id}`}>
+                            Problem with this order? →
+                          </a>
+                        )
+                      })()}
                     </div>
                     <div className="pc-order-history-total-wrap">
                       <div className="pc-order-history-total-label">Total Charged</div>

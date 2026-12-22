@@ -227,6 +227,25 @@ function normaliseDeliveryDay(raw: string) {
 
 // Short receipt for repeat orders, auto-fills and PAYG: same look as the
 // welcome email, but just the essentials.
+// "Cancelling or a problem?" block for order emails. Cancellations are free
+// until the cutoff; after it, everything goes through a request in Order
+// History so it is tracked in one place and reviewed by the team.
+function buildProblemHelpHtml(o: {
+  siteUrl: string
+  graceCancelUntil: string | null
+  colours: { G: string; GOLD: string; CREAM: string; SANS: string }
+}) {
+  const { G, GOLD, CREAM, SANS } = o.colours
+  const free = o.graceCancelUntil
+    ? `You can edit or cancel this order free of charge until <strong>${o.graceCancelUntil} tonight</strong>.`
+    : `You can edit or cancel this order free of charge until the cutoff for your delivery.`
+  return `<p style="margin:20px 0 0;font-family:${SANS};font-size:13px;line-height:1.7;color:${G};background:${CREAM};border-left:3px solid ${GOLD};padding:12px 16px;">
+      <strong>Need to cancel, or something not right?</strong><br>
+      ${free} After the cutoff your meals are already being prepared, so cancellations can't be refunded automatically.<br>
+      If there is a problem with your order, open <a href="${o.siteUrl}/order-history" style="color:${G};font-weight:700;">Order History</a>, tap <strong>Problem with this order?</strong> and follow the steps. Every request is reviewed by our team and we reply within 48 hours. Raising it there keeps everything in one place and is the quickest way to get it sorted.
+    </p>`
+}
+
 export function buildOrderReceiptEmailHtml(o: {
   firstName: string
   amount: number
@@ -338,6 +357,7 @@ export function buildOrderReceiptEmailHtml(o: {
     <p style="margin:20px 0 0;font-family:${SANS};font-size:13px;line-height:1.7;color:${G};background:${CREAM};border-left:3px solid ${GOLD};padding:12px 16px;">
       <strong>Safe place:</strong> if you're not in, please choose a safe place that is out of sight and can't be reached by passers-by. If your order is left in the place you chose and goes missing, we may not be able to replace or refund it.
     </p>
+    ${buildProblemHelpHtml({ siteUrl, graceCancelUntil: o.graceCancelUntil, colours: { G, GOLD, CREAM, SANS } })}
   </td></tr>
   <tr><td class="pc-pad" style="padding:0 36px 32px;">
     <div style="border-top:1px solid ${LINE};padding-top:20px;">${footerAction}</div>
@@ -507,11 +527,11 @@ export function buildOrderConfirmationEmailHtml(o: {
     ],
     [
       'What if an item arrives damaged or wrong?',
-      'Contact us with the details and we\'ll sort it out for you.',
+      'Open Order History, tap "Problem with this order?" and tell us what happened, with photos if you can. Our team reviews every request and replies within 48 hours.',
     ],
     [
       'Can I change or cancel an order after placing it?',
-      'Yes, as long as it\'s before the cutoff for that delivery.',
+      'Yes, free of charge, as long as it\'s before the cutoff for that delivery. After the cutoff your meals are already being prepared, so cancellations can\'t be refunded automatically.',
     ],
     [
       'Are meals suitable for reheating in the oven, not just microwave?',
@@ -627,6 +647,8 @@ export function buildOrderConfirmationEmailHtml(o: {
     <p style="margin:0 0 16px;font-family:${SERIF};font-size:22px;color:${G};">A couple of things people ask</p>
     <table border="0" cellpadding="0" cellspacing="0" width="100%">${faqRows}</table>
   </td></tr>
+
+  <tr><td class="pc-pad" style="padding:0 36px 12px;">${buildProblemHelpHtml({ siteUrl, graceCancelUntil: o.graceCancelUntil, colours: { G, GOLD, CREAM, SANS } })}</td></tr>
 
   <!-- Help -->
   <tr><td class="pc-pad" style="padding:32px 36px 40px;">
