@@ -5,8 +5,9 @@ export const dynamic = 'force-dynamic'
 
 const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
 
-const COLUMNS = 'id, name, contact_name, phone, email, status, notes, created_at'
+const COLUMNS = 'id, name, contact_name, phone, email, status, notes, email_sent_on, follow_up_on, created_at'
 const STATUSES = ['emailed', 'talking', 'customer', 'no']
+const isDate = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)
 
 function isAuthorized(req: NextRequest) {
   const session = req.cookies.get('pc_admin_session')?.value
@@ -26,6 +27,12 @@ function readFields(body: any): { fields: Record<string, string | null>; error?:
     if (body[key] !== undefined) fields[key] = String(body[key] || '').trim().slice(0, 200) || null
   }
   if (body.notes !== undefined) fields.notes = String(body.notes || '').trim().slice(0, 4000) || null
+  for (const key of ['email_sent_on', 'follow_up_on'] as const) {
+    if (body[key] === undefined) continue
+    if (body[key] === null || body[key] === '') fields[key] = null
+    else if (isDate(body[key])) fields[key] = body[key]
+    else return { fields, error: 'Pick a valid date' }
+  }
   if (body.status !== undefined) {
     if (!STATUSES.includes(body.status)) return { fields, error: 'Unknown status' }
     fields.status = body.status

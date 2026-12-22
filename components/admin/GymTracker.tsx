@@ -11,6 +11,8 @@ type Gym = {
   email: string | null
   status: Status
   notes: string | null
+  email_sent_on: string | null
+  follow_up_on: string | null
 }
 
 const STATUSES: { key: Status; label: string; mark: string }[] = [
@@ -21,6 +23,16 @@ const STATUSES: { key: Status; label: string; mark: string }[] = [
 ]
 const ORDER: Record<Status, number> = { customer: 0, talking: 1, emailed: 2, no: 3 }
 
+// Dates are plain YYYY-MM-DD strings so the browser's time zone can't shift a day.
+const ukDate = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(d)
+const addDays = (day: string, n: number) => {
+  const d = new Date(`${day}T12:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + n)
+  return d.toISOString().slice(0, 10)
+}
+const show = (day: string) =>
+  new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' })
+
 export default function GymTracker() {
   const [gyms, setGyms] = useState<Gym[]>([])
   const [loaded, setLoaded] = useState(false)
@@ -28,6 +40,7 @@ export default function GymTracker() {
   const [newName, setNewName] = useState('')
   const [adding, setAdding] = useState(false)
   const [editing, setEditing] = useState<Gym | null>(null)
+  const today = ukDate(new Date())
 
   const load = useCallback(async () => {
     try {
@@ -60,7 +73,7 @@ export default function GymTracker() {
     if (!newName.trim() || adding) return
     setAdding(true)
     try {
-      const { gym } = await send('POST', { name: newName, status: 'emailed' })
+      const { gym } = await send('POST', { name: newName, status: 'emailed', follow_up_on: '2027-01-05' })
       setGyms((prev) => [...prev, gym])
       setNewName('')
       setEditing(gym)
@@ -94,7 +107,13 @@ export default function GymTracker() {
     }
   }
 
-  const sorted = [...gyms].sort((a, b) => ORDER[a.status] - ORDER[b.status] || a.name.localeCompare(b.name))
+  const sorted = [...gyms].sort(
+    (a, b) =>
+      ORDER[a.status] - ORDER[b.status] ||
+      (a.follow_up_on || '9999').localeCompare(b.follow_up_on || '9999') ||
+      a.name.localeCompare(b.name)
+  )
+  const waiting = (g: Gym) => g.status === 'emailed' || g.status === 'talking'
   const count = (s: Status) => gyms.filter((g) => g.status === s).length
 
   return (
@@ -163,6 +182,32 @@ export default function GymTracker() {
                   onChange={(e) => setEditing({ ...editing, email: e.target.value })}
                 />
               </label>
+              <label className="gym-check">
+                <input
+                  type="checkbox"
+                  checked={!!editing.email_sent_on}
+                  onChange={(e) => setEditing({ ...editing, email_sent_on: e.target.checked ? editing.email_sent_on || today : null })}
+                />
+                Email sent
+              </label>
+              {editing.email_sent_on && (
+                <label>
+                  Sent on
+                  <input
+                    type="date"
+                    value={editing.email_sent_on}
+                    onChange={(e) => setEditing({ ...editing, email_sent_on: e.target.value || null })}
+                  />
+                </label>
+              )}
+              <label>
+                Ring or follow up on
+                <input
+                  type="date"
+                  value={editing.follow_up_on || ''}
+                  onChange={(e) => setEditing({ ...editing, follow_up_on: e.target.value || null })}
+                />
+              </label>
               <div className="gym-status" role="group" aria-label="Status">
                 {STATUSES.map((s) => (
                   <button
@@ -191,9 +236,9 @@ export default function GymTracker() {
                   className="gym-save"
                   disabled={!editing.name.trim()}
                   onClick={() => {
-                    const { name, contact_name, phone, email, status, notes } = editing
+                    const { name, contact_name, phone, email, status, notes, email_sent_on, follow_up_on } = editing
                     setEditing(null)
-                    change(g, { name: name.trim(), contact_name, phone, email, status, notes })
+                    change(g, { name: name.trim(), contact_name, phone, email, status, notes, email_sent_on, follow_up_on })
                   }}
                 >
                   Save
@@ -222,8 +267,23 @@ export default function GymTracker() {
               <button type="button" className="gym-body" onClick={() => setEditing(g)}>
                 <span className="gym-name">{g.name}</span>
                 <small>{[g.contact_name, g.phone, g.email].filter(Boolean).join(' · ') || 'No contact details yet'}</small>
+                {(g.email_sent_on || g.follow_up_on) && (
+                  <small className={`gym-dates ${waiting(g) && g.follow_up_on && g.follow_up_on <= today ? 'due' : ''}`}>
+                    {g.email_sent_on ? `✓ Emailed ${show(g.email_sent_on)}` : 'Not emailed yet'}
+                    {g.follow_up_on && waiting(g) ? ` · Ring ${g.follow_up_on <= today ? 'now' : show(g.follow_up_on)}` : ''}
+                  </small>
+                )}
                 {g.notes && <small className="gym-note">{g.notes}</small>}
               </button>
+              {waiting(g) && g.follow_up_on && g.follow_up_on <= today && (
+                <button
+                  type="button"
+                  className="gym-again"
+                  onClick={() => change(g, { follow_up_on: addDays(today, 7) })}
+                >
+                  Rang, again in 7 days
+                </button>
+              )}
               {g.phone && (
                 <a className="gym-call" href={`tel:${g.phone.replace(/\s+/g, '')}`}>
                   Call
@@ -263,6 +323,11 @@ const CSS = `
 .gym-name { font-size: 16px; font-weight: 600; }
 .gym-body small { font-size: 13px; color: #55595d; overflow-wrap: anywhere; }
 .gym-note { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: pre-line; }
+.gym-dates { font-weight: 600; }
+.gym-dates.due { color: #a61e1e; }
+.gym-check { display: flex !important; align-items: center; gap: 10px; font-size: 15px !important; color: #202223 !important; }
+.gym-check input { width: 22px !important; height: 22px; padding: 0 !important; accent-color: #1a2e1a; }
+.gym-again { flex: none; min-height: 44px; max-width: 110px; padding: 4px 10px; border: 1px solid #d2d5d8; border-radius: 10px; background: #fff; font-size: 12px; font-weight: 600; line-height: 1.2; cursor: pointer; }
 .gym-call { flex: none; display: grid; place-items: center; min-height: 44px; padding: 0 16px; border-radius: 10px; background: #1a2e1a; color: #fff; font-size: 14px; font-weight: 600; text-decoration: none; }
 .gym-edit-link { flex: none; min-height: 44px; padding: 0 8px; border: 0; background: none; font-size: 14px; color: #55595d; text-decoration: underline; cursor: pointer; }
 .gym-edit { display: grid; gap: 12px; margin-bottom: 10px; padding: 14px; border: 1px solid #d2d5d8; border-radius: 12px; background: #fff; }
