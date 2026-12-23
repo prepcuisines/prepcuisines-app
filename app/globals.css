@@ -951,6 +951,8 @@ html, body { margin: 0; padding: 0; }
    local_only). See app/menu/OrderingFlow.tsx. */
 .pc-closed-note { max-width: 640px; margin: 0 auto 22px; padding: 16px 18px; box-sizing: border-box; border: 1px solid rgba(201,169,110,0.45); border-radius: 12px; background: rgba(201,169,110,0.12); text-align: center; }
 .pc-closed-note p { margin: 0; font-size: 16px; line-height: 1.5; color: var(--pc-green); }
+.pc-closed-prompt { display: block; margin-top: 12px; font-size: 13px; color: #6b6f5a; }
+.pc-closed-note button.pc-closed-stoke { display: inline-flex; align-items: center; gap: 10px; margin-top: 8px; min-height: 48px; padding: 0 22px; border: 1.5px solid var(--pc-green); border-radius: 999px; background: var(--pc-green); color: var(--pc-cream); font-size: 15px; font-weight: 700; text-decoration: none; }
 .pc-closed-note button { margin-top: 6px; min-height: 44px; border: none; background: none; font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.4; color: var(--pc-green); text-decoration: underline; cursor: pointer; }
 
 /* Welcome scratch card popup (see WelcomeScratchPopup.tsx). */

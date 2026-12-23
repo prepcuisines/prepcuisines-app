@@ -367,17 +367,27 @@ export default function OrderingFlow({
                         )}
                       </p>
                     )}
+                    {stokeDelivery && !showStokeDelivery && (
+                      <span className="pc-closed-prompt">
+                        Live in Stoke-on-Trent? Tap here <span aria-hidden="true">↓</span>
+                      </span>
+                    )}
                     {stokeDelivery && (
                       <button
                         type="button"
+                        className={showStokeDelivery ? undefined : 'pc-closed-stoke'}
                         onClick={() => {
                           setShowStokeDelivery(!showStokeDelivery)
                           handleDaySelect(null)
                         }}
                       >
-                        {showStokeDelivery
-                          ? 'Not in Stoke-on-Trent? Go back'
-                          : `In Stoke-on-Trent? We're still delivering on ${dayMonth(w.week_start_date)}`}
+                        {showStokeDelivery ? (
+                          'Not in Stoke-on-Trent? Go back'
+                        ) : (
+                          <>
+                            We&apos;re still delivering on {dayMonth(w.week_start_date)} <span aria-hidden="true">→</span>
+                          </>
+                        )}
                       </button>
                     )}
                   </div>
