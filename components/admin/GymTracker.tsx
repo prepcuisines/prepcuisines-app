@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useState } from 'react'
 
-type Status = 'emailed' | 'talking' | 'customer' | 'no'
+type Status = 'new' | 'emailed' | 'talking' | 'customer' | 'no'
 type Gym = {
   id: string
   name: string
+  area: string
   contact_name: string | null
   phone: string | null
   email: string | null
@@ -20,8 +21,15 @@ const STATUSES: { key: Status; label: string; mark: string }[] = [
   { key: 'talking', label: 'In conversation', mark: '…' },
   { key: 'emailed', label: 'Emailed, no reply', mark: '·' },
   { key: 'no', label: 'Not interested', mark: '✗' },
+  { key: 'new', label: 'Not contacted yet', mark: '○' },
 ]
-const ORDER: Record<Status, number> = { customer: 0, talking: 1, emailed: 2, no: 3 }
+const ORDER: Record<Status, number> = { customer: 0, talking: 1, new: 2, emailed: 3, no: 4 }
+const AREAS = ['Stoke-on-Trent', 'Derby', 'Nottingham']
+// After Christmas, and a week on if they're emailed later than that.
+const followUpFor = (today: string) => {
+  const week = addDays(today, 7)
+  return week < '2027-01-05' ? '2027-01-05' : week
+}
 
 // Dates are plain YYYY-MM-DD strings so the browser's time zone can't shift a day.
 const ukDate = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(d)
@@ -38,6 +46,7 @@ export default function GymTracker() {
   const [loaded, setLoaded] = useState(false)
   const [error, setError] = useState('')
   const [newName, setNewName] = useState('')
+  const [newArea, setNewArea] = useState(AREAS[0])
   const [adding, setAdding] = useState(false)
   const [editing, setEditing] = useState<Gym | null>(null)
   const today = ukDate(new Date())
@@ -73,7 +82,7 @@ export default function GymTracker() {
     if (!newName.trim() || adding) return
     setAdding(true)
     try {
-      const { gym } = await send('POST', { name: newName, status: 'emailed', follow_up_on: '2027-01-05' })
+      const { gym } = await send('POST', { name: newName, area: newArea, status: 'new' })
       setGyms((prev) => [...prev, gym])
       setNewName('')
       setEditing(gym)
@@ -113,6 +122,7 @@ export default function GymTracker() {
       (a.follow_up_on || '9999').localeCompare(b.follow_up_on || '9999') ||
       a.name.localeCompare(b.name)
   )
+  const areas = [...AREAS, ...Array.from(new Set(gyms.map((g) => g.area))).filter((a) => !AREAS.includes(a))]
   const waiting = (g: Gym) => g.status === 'emailed' || g.status === 'talking'
   const count = (s: Status) => gyms.filter((g) => g.status === s).length
 
@@ -144,6 +154,13 @@ export default function GymTracker() {
           aria-label="Add a gym"
           maxLength={200}
         />
+        <select value={newArea} onChange={(e) => setNewArea(e.target.value)} aria-label="Area">
+          {areas.map((a) => (
+            <option key={a} value={a}>
+              {a}
+            </option>
+          ))}
+        </select>
         <button type="submit" disabled={!newName.trim() || adding}>
           {adding ? 'Adding…' : 'Add gym'}
         </button>
@@ -151,13 +168,31 @@ export default function GymTracker() {
 
       {loaded && sorted.length === 0 && <p className="gym-empty">No gyms yet. Add the first one above.</p>}
 
+      {areas.map((area) => {
+        const rows = sorted.filter((g) => g.area === area)
+        if (rows.length === 0) return null
+        return (
+          <section key={area} className="gym-area">
+            <h3>
+              {area} <span>{rows.length}</span>
+            </h3>
       <ul className="gym-list">
-        {sorted.map((g) =>
+          {rows.map((g) =>
           editing?.id === g.id ? (
             <li key={g.id} className="gym-edit">
               <label>
                 Gym
                 <input value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} />
+              </label>
+              <label>
+                Area
+                <select value={editing.area} onChange={(e) => setEditing({ ...editing, area: e.target.value })}>
+                  {areas.map((a) => (
+                    <option key={a} value={a}>
+                      {a}
+                    </option>
+                  ))}
+                </select>
               </label>
               <label>
                 Who to ask for
@@ -186,7 +221,14 @@ export default function GymTracker() {
                 <input
                   type="checkbox"
                   checked={!!editing.email_sent_on}
-                  onChange={(e) => setEditing({ ...editing, email_sent_on: e.target.checked ? editing.email_sent_on || today : null })}
+                  onChange={(e) =>
+                    setEditing({
+                      ...editing,
+                      email_sent_on: e.target.checked ? editing.email_sent_on || today : null,
+                      status: e.target.checked && editing.status === 'new' ? 'emailed' : editing.status,
+                      follow_up_on: e.target.checked && !editing.follow_up_on ? followUpFor(today) : editing.follow_up_on,
+                    })
+                  }
                 />
                 Email sent
               </label>
@@ -236,9 +278,9 @@ export default function GymTracker() {
                   className="gym-save"
                   disabled={!editing.name.trim()}
                   onClick={() => {
-                    const { name, contact_name, phone, email, status, notes, email_sent_on, follow_up_on } = editing
+                    const { name, area, contact_name, phone, email, status, notes, email_sent_on, follow_up_on } = editing
                     setEditing(null)
-                    change(g, { name: name.trim(), contact_name, phone, email, status, notes, email_sent_on, follow_up_on })
+                    change(g, { name: name.trim(), area, contact_name, phone, email, status, notes, email_sent_on, follow_up_on })
                   }}
                 >
                   Save
@@ -296,6 +338,9 @@ export default function GymTracker() {
           )
         )}
       </ul>
+          </section>
+        )
+      })}
     </div>
   )
 }
@@ -308,10 +353,16 @@ const CSS = `
 .gym-badge { padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; }
 .gym-badge.customer, .gym-mark.customer, .gym-pick.customer.on { background: #d8f0e3; color: #14553c; }
 .gym-badge.talking, .gym-mark.talking, .gym-pick.talking.on { background: #fdf0cd; color: #5e4400; }
+.gym-badge.new, .gym-mark.new, .gym-pick.new.on { background: #e3eefb; color: #174a85; }
+.gym-area { margin-top: 22px; }
+.gym-area h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 18px; font-weight: 700; }
+.gym-area h3 span { padding: 2px 10px; border-radius: 999px; background: #eceef0; font-size: 13px; font-weight: 600; color: #55595d; }
+.gym-add select, .gym-edit select { min-height: 44px; padding: 0 10px; border: 1px solid #c4c8cc; border-radius: 9px; background: #fff; font-size: 16px; }
 .gym-badge.emailed, .gym-mark.emailed, .gym-pick.emailed.on { background: #e8ebee; color: #2b3036; }
 .gym-badge.no, .gym-mark.no, .gym-pick.no.on { background: #fbe3e3; color: #a61e1e; }
 .gym-error { margin: 0 0 12px; padding: 10px 12px; border-radius: 8px; background: #fdecea; color: #8f1d1d; font-size: 14px; }
 .gym-add { display: flex; gap: 8px; margin-bottom: 14px; }
+.gym-add { flex-wrap: wrap; }
 .gym-add input { flex: 1; min-width: 0; padding: 11px 12px; border: 1px solid #c4c8cc; border-radius: 9px; font-size: 16px; }
 .gym-add button, .gym-save { min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #1a2e1a; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; }
 .gym-add button:disabled, .gym-save:disabled { opacity: 0.4; cursor: default; }
