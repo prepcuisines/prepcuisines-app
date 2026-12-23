@@ -24,7 +24,7 @@ const STATUSES: { key: Status; label: string; mark: string }[] = [
   { key: 'new', label: 'Not contacted yet', mark: '○' },
 ]
 const ORDER: Record<Status, number> = { customer: 0, talking: 1, new: 2, emailed: 3, no: 4 }
-const AREAS = ['Stoke-on-Trent', 'Derby', 'Nottingham', 'Manchester']
+const AREAS = ['Stoke-on-Trent', 'Derby', 'Nottingham', 'Manchester', 'Birmingham & West Midlands']
 // After Christmas, and a week on if they're emailed later than that.
 const followUpFor = (today: string) => {
   const week = addDays(today, 7)
