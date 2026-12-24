@@ -29,6 +29,9 @@ export function buildWelcomeOfferEmail(unsubscribeUrl: string, siteUrl: string, 
   const G = '#1a2e1a'
   const GOLD = '#c9a84c'
   const CREAM = '#f5f0e8'
+  const RED = '#c4161c'
+  // During the sale the top of the email is red so it stands out in the inbox.
+  const TOP = sale ? RED : G
   const SERIF = "Georgia,'Times New Roman',serif"
   const SANS = 'Helvetica,Arial,sans-serif'
   const menu = `${siteUrl}/menu`
@@ -56,7 +59,7 @@ export function buildWelcomeOfferEmail(unsubscribeUrl: string, siteUrl: string, 
   const step = (n: number, text: string) => `<tr><td width="46" valign="top" style="padding:0 0 16px;"><table border="0" cellpadding="0" cellspacing="0"><tr><td align="center" width="32" height="32" style="width:32px;height:32px;background:${GOLD};border-radius:16px;font-family:${SANS};font-size:15px;font-weight:800;color:${G};">${n}</td></tr></table></td><td valign="top" style="padding:5px 0 16px;font-family:${SANS};font-size:15px;line-height:1.5;color:${CREAM};">${text}</td></tr>`
 
   const subject = sale
-    ? `Your ${percent}% off is saved. It ends 7 January`
+    ? `🔥 Our biggest sale ever: ${percent}% off your first order`
     : `Your ${percent}% off is saved. Here's what you'll save`
 
   const html = `<!DOCTYPE html>
@@ -70,19 +73,26 @@ export function buildWelcomeOfferEmail(unsubscribeUrl: string, siteUrl: string, 
 }
 </style></head>
 <body style="margin:0;padding:0;background:${CREAM};">
-<div style="display:none;max-height:0;overflow:hidden;">6 meals for ${whole(box - firstSaving)} instead of ${whole(box)}. No food shop, no cooking, no washing up.</div>
+<div style="display:none;max-height:0;overflow:hidden;">${sale ? 'Your 50% off is saved, but only until 8pm on Thursday 7 January. ' : ''}6 meals for ${whole(box - firstSaving)} instead of ${whole(box)}. No food shop, no cooking, no washing up.</div>
 <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:${CREAM};"><tr><td align="center" style="padding:16px 10px;">
 <table border="0" cellpadding="0" cellspacing="0" width="600" style="max-width:600px;width:100%;">
 
-  <tr><td align="center" style="background:${G};border-radius:14px 14px 0 0;padding:26px 30px 8px;"><img alt="prepcuisines" src="${siteUrl}/logo-email.png" width="150" style="display:block;height:auto;margin:0 auto;border:0;"/></td></tr>
+  <tr><td align="center" style="background:${TOP};border-radius:14px 14px 0 0;padding:26px 30px 8px;"><img alt="prepcuisines" src="${siteUrl}/logo-email.png" width="150" style="display:block;height:auto;margin:0 auto;border:0;"/></td></tr>
 
-  <tr><td class="pad" align="center" style="background:${G};padding:18px 36px 32px;">
-    ${sale ? `<p style="margin:0 0 4px;font-family:${SANS};font-size:15px;font-weight:700;color:${GOLD};">New Year Sale. Our biggest ever.</p>` : ''}
+  ${sale ? `<tr><td class="pad" align="center" style="background:${TOP};padding:18px 36px 34px;">
+    <table border="0" cellpadding="0" cellspacing="0" align="center"><tr><td style="background:#ffffff;border-radius:30px;padding:8px 18px;font-family:${SANS};font-size:13px;font-weight:800;letter-spacing:.1em;color:${RED};">OUR BIGGEST SALE EVER</td></tr></table>
+    <p class="big" style="margin:14px 0 0;font-family:${SERIF};font-weight:bold;font-size:110px;line-height:1;color:#ffffff;">${percent}%</p>
+    <h1 style="margin:2px 0 12px;font-family:${SERIF};font-weight:normal;font-size:32px;line-height:1.2;color:#ffffff;">off your first order</h1>
+    <p style="margin:0 0 24px;font-family:${SANS};font-size:16px;line-height:1.6;color:#ffe3e3;">Your discount is saved. Chef-made meals delivered to your door, from ${money(firstPrice(MEAL_PRICE))} each. Ends <strong style="color:#ffffff;">8pm on Thursday 7 January</strong>.</p>
+    <table border="0" cellpadding="0" cellspacing="0" align="center"><tr><td align="center" style="background:#ffffff;border-radius:40px;">
+      <a href="${menu}" style="display:inline-block;padding:17px 38px;font-family:${SANS};font-size:16px;font-weight:800;color:${RED};text-decoration:none;">Get my ${percent}% off</a>
+    </td></tr></table>
+  </td></tr>` : `<tr><td class="pad" align="center" style="background:${G};padding:18px 36px 32px;">
     <p class="big" style="margin:0;font-family:${SERIF};font-weight:bold;font-size:96px;line-height:1;color:${GOLD};">${percent}%</p>
     <h1 style="margin:4px 0 12px;font-family:${SERIF};font-weight:normal;font-size:30px;line-height:1.2;color:${CREAM};">off your first box is saved.</h1>
-    <p style="margin:0 0 22px;font-family:${SANS};font-size:16px;line-height:1.6;color:#e8dfc9;">A week of proper dinners, cooked by chefs and delivered to your door. ${sale ? 'Order before <strong style="color:#ffffff;">8pm on Thursday 7 January</strong>.' : 'All you do is heat them up.'}</p>
+    <p style="margin:0 0 22px;font-family:${SANS};font-size:16px;line-height:1.6;color:#e8dfc9;">A week of proper dinners, cooked by chefs and delivered to your door. All you do is heat them up.</p>
     ${button(`Get my ${percent}% off`)}
-  </td></tr>
+  </td></tr>`}
 
   <tr><td style="line-height:0;"><a href="${menu}"><img alt="Turkish beef pasta with garlic yoghurt and tomatoes" src="${siteUrl}/email-welcome-hero.jpg" width="600" style="display:block;width:100%;height:auto;border:0;"/></a></td></tr>
 

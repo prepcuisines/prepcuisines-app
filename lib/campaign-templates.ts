@@ -30,7 +30,114 @@ ${paragraphs.map((p) => `  <p style="margin:0 0 16px;">${p}</p>`).join('\n')}
 const CUTOFFS = 'Sunday delivery: order by Thursday 8pm<br/>Wednesday delivery: order by Sunday 8pm'
 const ORDER_LINK = 'Order here: <a href="https://prepcuisines.co.uk/menu" style="color:#1a2e1a;font-weight:600;">prepcuisines.co.uk/menu</a>'
 
+
+// New Year Sale emails for leads (people who gave their email but never
+// subscribed). Red top so they stand out in the inbox; 50% off the first order.
+const saleLeads = (o: { preheader: string; kicker: string; headline: string; intro: string; hero: string; heroAlt: string; urgency: string; button: string }) => {
+  const R = '#c4161c', G = '#1a2e1a', C = '#f5f0e8', GOLD = '#c9a84c'
+  const SERIF = "Georgia,'Times New Roman',serif", SANS = 'Helvetica,Arial,sans-serif'
+  const SITE = 'https://www.prepcuisines.co.uk', MENU = 'https://prepcuisines.co.uk/menu'
+  const btn = (label: string, bg: string, fg: string) => `<table border="0" cellpadding="0" cellspacing="0" align="center"><tr><td align="center" style="background:${bg};border-radius:40px;"><a href="${MENU}" style="display:inline-block;padding:18px 40px;font-family:${SANS};font-size:17px;font-weight:800;color:${fg};text-decoration:none;">${label}</a></td></tr></table>`
+  const dish = (img: string, name: string, line: string, was: string, now: string) => `<td class="dish" valign="top" width="50%" style="padding:0 7px 14px;"><a href="${MENU}" style="text-decoration:none;"><table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#ffffff;border-radius:12px;overflow:hidden;"><tr><td style="line-height:0;"><img alt="${name}" src="${SITE}/${img}" width="255" style="display:block;width:100%;height:auto;border:0;"/></td></tr><tr><td style="padding:13px 14px 15px;font-family:${SANS};"><p style="margin:0 0 4px;font-size:15px;font-weight:700;line-height:1.3;color:${G};">${name}</p><p style="margin:0 0 8px;font-size:13px;color:#666666;">${line}</p><p style="margin:0;font-size:15px;color:${G};"><span style="text-decoration:line-through;color:#8a8a8a;">${was}</span>&nbsp; <strong style="color:${R};">${now}</strong></p></td></tr></table></a></td>`
+  const step = (n: number, t: string) => `<tr><td width="46" valign="top" style="padding:0 0 16px;"><table border="0" cellpadding="0" cellspacing="0"><tr><td align="center" width="32" height="32" style="width:32px;height:32px;background:${GOLD};border-radius:16px;font-family:${SANS};font-size:15px;font-weight:800;color:${G};">${n}</td></tr></table></td><td valign="top" style="padding:5px 0 16px;font-family:${SANS};font-size:15px;line-height:1.5;color:${C};">${t}</td></tr>`
+  return `<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
+<title>50% off your first order</title>
+<style>@media only screen and (max-width:560px){.pad{padding-left:22px !important;padding-right:22px !important;}.big{font-size:86px !important;}.dish{padding:0 5px 12px !important;}}</style></head>
+<body style="margin:0;padding:0;background:${C};">
+<div style="display:none;max-height:0;overflow:hidden;">${o.preheader}</div>
+<table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:${C};"><tr><td align="center" style="padding:16px 10px;">
+<table border="0" cellpadding="0" cellspacing="0" width="600" style="max-width:600px;width:100%;">
+  <tr><td align="center" style="background:${R};border-radius:14px 14px 0 0;padding:26px 30px 6px;"><img alt="prepcuisines" src="${SITE}/logo-email.png" width="150" style="display:block;height:auto;margin:0 auto;border:0;"/></td></tr>
+  <tr><td class="pad" align="center" style="background:${R};padding:18px 36px 36px;">
+    <table border="0" cellpadding="0" cellspacing="0" align="center"><tr><td style="background:#ffffff;border-radius:30px;padding:8px 18px;font-family:${SANS};font-size:13px;font-weight:800;letter-spacing:.1em;color:${R};">${o.kicker}</td></tr></table>
+    <p class="big" style="margin:14px 0 0;font-family:${SERIF};font-weight:bold;font-size:110px;line-height:1;color:#ffffff;">50%</p>
+    <h1 style="margin:2px 0 12px;font-family:${SERIF};font-weight:normal;font-size:32px;line-height:1.2;color:#ffffff;">${o.headline}</h1>
+    <p style="margin:0 0 24px;font-family:${SANS};font-size:16px;line-height:1.6;color:#ffe3e3;">${o.intro}</p>
+    ${btn(o.button, '#ffffff', R)}
+    <p style="margin:14px 0 0;font-family:${SANS};font-size:14px;font-weight:700;color:#ffffff;">${o.urgency}</p>
+  </td></tr>
+  <tr><td style="line-height:0;"><a href="${MENU}"><img alt="${o.heroAlt}" src="${SITE}/${o.hero}" width="600" style="display:block;width:100%;height:auto;border:0;"/></a></td></tr>
+  <tr><td class="pad" align="center" style="background:${GOLD};padding:28px 36px 30px;">
+    <p style="margin:0 0 14px;font-family:${SERIF};font-weight:bold;font-size:26px;line-height:1.2;color:${G};">What 50% off looks like</p>
+    <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width:440px;font-family:${SANS};font-size:16px;line-height:1.4;color:${G};">
+      <tr><td style="padding:10px 0;border-bottom:1px solid rgba(26,46,26,0.25);">6 meals<br/><span style="font-size:14px;">usually &pound;48.00</span></td><td align="right" valign="top" style="padding:10px 0;border-bottom:1px solid rgba(26,46,26,0.25);font-weight:800;">&pound;24.00</td></tr>
+      <tr><td style="padding:10px 0;border-bottom:1px solid rgba(26,46,26,0.25);">10 meals<br/><span style="font-size:14px;">usually &pound;80.00</span></td><td align="right" valign="top" style="padding:10px 0;border-bottom:1px solid rgba(26,46,26,0.25);font-weight:800;">&pound;40.00</td></tr>
+      <tr><td style="padding:14px 0 0;font-weight:800;font-size:18px;">Then 20% off</td><td align="right" style="padding:14px 0 0;font-weight:800;font-size:16px;">your next 5 orders</td></tr>
+    </table>
+  </td></tr>
+  <tr><td style="background:${C};padding:32px 14px 14px;">
+    <p style="margin:0 0 18px;text-align:center;font-family:${SERIF};font-weight:bold;font-size:26px;line-height:1.2;color:${G};">Meals from &pound;4</p>
+    <table border="0" cellpadding="0" cellspacing="0" width="100%"><tr>
+      ${dish('email-dish-rigatoni.jpg', 'Peri Rosa Chicken Rigatoni', '50g protein, 528 calories', '&pound;8.00', '&pound;4.00')}
+      ${dish('email-dish-butterchicken.jpg', 'Butter Chicken With Rice', '77g protein, 832 calories', '&pound;8.00', '&pound;4.00')}
+    </tr><tr>
+      ${dish('email-dish-turkish.jpg', 'Turkish Beef Pasta', 'With garlic yoghurt', '&pound;9.00', '&pound;4.50')}
+      ${dish('email-pancakes.jpg', 'Protein Pancakes', 'New customers, until 7 January', '&pound;4.49', '&pound;1.99')}
+    </tr></table>
+    <p style="margin:2px 0 14px;text-align:center;font-family:${SANS};font-size:13px;color:#666666;">25+ dishes to choose from. The menu changes every week.</p>
+  </td></tr>
+  <tr><td class="pad" align="center" style="background:#ffffff;padding:30px 36px;">
+    <p style="margin:0 0 10px;font-family:${SERIF};font-style:italic;font-size:20px;line-height:1.45;color:${G};">&ldquo;It has been an absolute game changer for me and my family. Food and service is brilliant.&rdquo;</p>
+    <p style="margin:0;font-family:${SANS};font-size:14px;color:#666666;">Jack Tomlinson, Google review &middot; Over 60,000 meals sold</p>
+  </td></tr>
+  <tr><td class="pad" style="background:${G};padding:34px 36px 12px;">
+    <p style="margin:0 0 20px;text-align:center;font-family:${SERIF};font-weight:bold;font-size:26px;line-height:1.2;color:${C};">How to get your 50% off</p>
+    <table border="0" cellpadding="0" cellspacing="0" width="100%">
+      ${step(1, '<strong>Pick your meals.</strong> Order by Thursday 8pm for Sunday, or Sunday 8pm for Wednesday.')}
+      ${step(2, "<strong>Choose Subscribe and save at checkout.</strong> The 50% comes off by itself, so there's no code to enter.")}
+      ${step(3, '<strong>Heat, eat, done.</strong> Delivered chilled across the UK. Skip or cancel any week.')}
+    </table>
+  </td></tr>
+  <tr><td class="pad" align="center" style="background:${G};padding:14px 36px 38px;">
+    ${btn(o.button, R, '#ffffff')}
+    <p style="margin:16px 0 0;font-family:${SANS};font-size:15px;font-weight:700;color:${GOLD};">${o.urgency}</p>
+  </td></tr>
+  <tr><td class="pad" style="background:#ffffff;padding:26px 36px;font-family:${SANS};font-size:15px;line-height:1.7;color:#333333;">
+    <p style="margin:0;">Hope to feed you soon,<br/><strong>Bukr</strong>, prepcuisines</p>
+    <p style="margin:16px 0 0;font-size:12px;line-height:1.6;color:#777777;">50% off is for new customers, off your first Subscribe and save order placed before 8pm on Thursday 7 January 2027. Your plan then renews weekly with 20% off your next 5 orders, until you skip or cancel. Delivery is charged separately and isn't discounted.</p>
+  </td></tr>
+  <tr><td align="center" style="background:${R};border-radius:0 0 14px 14px;padding:22px 30px;font-family:${SANS};font-size:11px;line-height:1.8;color:rgba(255,255,255,0.75);">
+    prepcuisines &middot; 102A Sun Street, Stoke-on-Trent, ST1 4JR<br/><a href="{{unsubscribe_url}}" style="color:#ffffff;">Unsubscribe</a>
+  </td></tr>
+</table></td></tr></table></body></html>`
+}
+
 export const CAMPAIGN_TEMPLATES: CampaignTemplate[] = [
+  {
+    key: 'new-year-sale-launch-leads',
+    name: 'New Year Sale starts: 50% off first order (leads)',
+    defaultSubject: '{{first_name}}, our biggest sale ever: 50% off your first order',
+    intendedFor: 'not_subscribed',
+    nameFallback: 'there',
+    html: saleLeads({
+      preheader: 'Meals from £4. Only until 8pm on Thursday 7 January.',
+      kicker: 'OUR BIGGEST SALE EVER',
+      headline: 'off your first order',
+      intro: 'Hey {{first_name}}, the New Year Sale is on. Chef-made meals delivered to your door, from &pound;4 each. No shopping, no cooking, no washing up.',
+      hero: 'email-wed-bowls.jpg',
+      heroAlt: 'prepcuisines meal prep pots',
+      urgency: 'Ends Thursday 7 January, 8pm',
+      button: 'Get 50% off now',
+    }),
+  },
+  {
+    key: 'new-year-sale-last-day-leads',
+    name: 'New Year Sale last day: 50% ends 8pm tonight (leads)',
+    defaultSubject: '{{first_name}}, last chance: 50% off ends at 8pm tonight',
+    intendedFor: 'not_subscribed',
+    nameFallback: 'there',
+    html: saleLeads({
+      preheader: "After 8pm it goes back to 40%. This is the lowest price we've ever done.",
+      kicker: 'LAST DAY · ENDS 8PM TONIGHT',
+      headline: 'off your first order ends tonight',
+      intro: "Hey {{first_name}}, this is your last chance. At 8pm tonight our biggest sale ever ends and the price goes back up. Meals from &pound;4 until then.",
+      hero: 'meals-flatlay.jpg',
+      heroAlt: 'A spread of prepcuisines meals',
+      urgency: 'Ends tonight at 8pm',
+      button: 'Get 50% off before 8pm',
+    }),
+  },
   {
     key: 'first-box-40',
     name: 'First box - 40% off, then 20% for 5 orders',
