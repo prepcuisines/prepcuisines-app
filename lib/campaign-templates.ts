@@ -2054,6 +2054,56 @@ export const CAMPAIGN_TEMPLATES: CampaignTemplate[] = [
 </table></td></tr></table></body></html>
 `,
   },
+  {
+    key: 'happy-holidays-boxing-day-teaser',
+    name: 'Happy holidays + Boxing Day teaser (everyone)',
+    defaultSubject: 'Happy holidays from prepcuisines, {{first_name}}',
+    intendedFor: 'any',
+    nameFallback: 'there',
+    html: `<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
+<title>Happy holidays from prepcuisines</title>
+<style>
+@media only screen and (max-width:560px){
+  .pad{padding-left:18px !important;padding-right:18px !important;}
+  .h1{font-size:42px !important;line-height:1.05 !important;}
+}
+</style></head>
+<body style="margin:0;padding:0;background:#f5f0e8;">
+<div style="display:none;max-height:0;overflow:hidden;">Thank you for a brilliant year. Something exciting is coming tomorrow for Boxing Day.</div>
+<table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#f5f0e8;"><tr><td align="center" style="padding:16px 10px;">
+<table border="0" cellpadding="0" cellspacing="0" width="600" style="max-width:600px;width:100%;">
+  <tr><td class="pad" align="center" style="background:#1a2e1a;border-radius:14px 14px 0 0;padding:28px 30px 4px;">
+    <img alt="prepcuisines" src="https://www.prepcuisines.co.uk/logo-email.png" width="210" style="display:block;width:210px;max-width:100%;height:auto;margin:0 auto 26px;border:0;"/>
+    <h1 class="h1" style="margin:0;font-family:Georgia,'Times New Roman',serif;font-weight:bold;font-size:54px;line-height:1.04;color:#f5f0e8;">Happy holidays<br/><span style="color:#e8d5b0;font-style:italic;">from our family<br/>to yours.</span></h1>
+    <p style="margin:18px auto 26px;max-width:470px;font-family:Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#e8d5b0;">Hey {{first_name}}, thank you for being part of our story this year. We hope you enjoy every minute of the holidays.</p>
+  </td></tr>
+  <tr><td style="background:#1a2e1a;padding:0 24px;line-height:0;"><img alt="Freshly packed prepcuisines bowls" src="https://www.prepcuisines.co.uk/promise-bowls.jpg" width="552" height="340" style="display:block;width:100%;max-width:552px;height:340px;object-fit:cover;object-position:center 42%;border-radius:14px;border:0;"/></td></tr>
+  <tr><td class="pad" align="center" style="background:#1a2e1a;border-radius:0 0 14px 14px;padding:28px 34px 36px;">
+    <p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:21px;line-height:1.5;color:#f5f0e8;font-style:italic;">We&#8217;re a family-run business, and every order means the world to us. Put your feet up, enjoy good food, and have a lovely time with the people you love.</p>
+  </td></tr>
+
+  <tr><td class="pad" style="background:#f5f0e8;padding:30px 24px 10px;">
+    <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#e8d5b0;border-radius:16px;"><tr><td class="pad" align="center" style="padding:34px 28px 36px;">
+      <span style="display:inline-block;background:#1a2e1a;color:#e8d5b0;border-radius:20px;padding:7px 16px;font-family:Helvetica,Arial,sans-serif;font-size:12px;font-weight:800;letter-spacing:.08em;">BOXING DAY, 26 DECEMBER</span>
+      <h2 style="margin:18px 0 0;font-family:Georgia,'Times New Roman',serif;font-weight:bold;font-size:34px;line-height:1.12;color:#1a2e1a;">Something exciting<br/>lands tomorrow.</h2>
+      <p style="margin:14px auto 0;max-width:400px;font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#1a2e1a;">We can&#8217;t say more just yet. Keep an eye on your inbox, you won&#8217;t want to miss it.</p>
+    </td></tr></table>
+  </td></tr>
+  <tr><td class="pad" align="center" style="background:#f5f0e8;padding:26px 30px 40px;">
+    <p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:24px;line-height:1.3;color:#1a2e1a;">With love,</p>
+    <p style="margin:6px 0 0;font-family:Georgia,'Times New Roman',serif;font-size:20px;font-style:italic;line-height:1.4;color:#1a2e1a;">Bukr and the prepcuisines team</p>
+  </td></tr>
+  <tr><td class="pad" style="background:#e8d5b0;padding:22px 24px;"><table border="0" cellpadding="0" cellspacing="0" width="100%"><tr>
+    <td align="center" width="33%" style="font-family:Helvetica,Arial,sans-serif;font-size:13px;font-weight:800;letter-spacing:.06em;color:#1a2e1a;">CHEF-MADE</td><td align="center" width="34%" style="font-family:Helvetica,Arial,sans-serif;font-size:13px;font-weight:800;letter-spacing:.06em;color:#1a2e1a;">HIGH PROTEIN</td><td align="center" width="33%" style="font-family:Helvetica,Arial,sans-serif;font-size:13px;font-weight:800;letter-spacing:.06em;color:#1a2e1a;">FAMILY-RUN</td>
+  </tr></table></td></tr>
+  <tr><td align="center" style="background:#1a2e1a;border-radius:0 0 14px 14px;padding:24px 30px;font-family:Helvetica,Arial,sans-serif;font-size:11px;line-height:1.7;color:rgba(245,240,232,0.5);">
+    prepcuisines &middot; 102A Sun Street, Stoke-on-Trent, ST1 4JR<br/>
+    <a href="{{unsubscribe_url}}" style="color:rgba(245,240,232,0.5);">Unsubscribe</a>
+  </td></tr>
+</table></td></tr></table></body></html>
+`,
+  },
 ]
 
 // Simple image + subject email for the batched Image Campaign flow - an
