@@ -2055,8 +2055,8 @@ export const CAMPAIGN_TEMPLATES: CampaignTemplate[] = [
 `,
   },
   {
-    key: 'happy-holidays-boxing-day-teaser',
-    name: 'Happy holidays + Boxing Day teaser (current customers)',
+    key: 'happy-holidays-customers',
+    name: 'Happy holidays (current customers)',
     defaultSubject: 'Happy holidays from prepcuisines, {{first_name}}',
     intendedFor: 'any',
     nameFallback: 'there',
@@ -2070,7 +2070,7 @@ export const CAMPAIGN_TEMPLATES: CampaignTemplate[] = [
 }
 </style></head>
 <body style="margin:0;padding:0;background:#f5f0e8;">
-<div style="display:none;max-height:0;overflow:hidden;">Thank you for a brilliant year. Something exciting is coming tomorrow for Boxing Day.</div>
+<div style="display:none;max-height:0;overflow:hidden;">Thank you for a brilliant year. We hope you enjoy every minute of the holidays.</div>
 <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#f5f0e8;"><tr><td align="center" style="padding:16px 10px;">
 <table border="0" cellpadding="0" cellspacing="0" width="600" style="max-width:600px;width:100%;">
   <tr><td class="pad" align="center" style="background:#1a2e1a;border-radius:14px 14px 0 0;padding:28px 30px 4px;">
@@ -2083,13 +2083,6 @@ export const CAMPAIGN_TEMPLATES: CampaignTemplate[] = [
     <p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:21px;line-height:1.5;color:#f5f0e8;font-style:italic;">We&#8217;re a family-run business, and every order means the world to us. Put your feet up, enjoy good food, and have a lovely time with the people you love.</p>
   </td></tr>
 
-  <tr><td class="pad" style="background:#f5f0e8;padding:30px 24px 10px;">
-    <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#e8d5b0;border-radius:16px;"><tr><td class="pad" align="center" style="padding:34px 28px 36px;">
-      <span style="display:inline-block;background:#1a2e1a;color:#e8d5b0;border-radius:20px;padding:7px 16px;font-family:Helvetica,Arial,sans-serif;font-size:12px;font-weight:800;letter-spacing:.08em;">BOXING DAY, 26 DECEMBER</span>
-      <h2 style="margin:18px 0 0;font-family:Georgia,'Times New Roman',serif;font-weight:bold;font-size:34px;line-height:1.12;color:#1a2e1a;">Something exciting<br/>lands tomorrow.</h2>
-      <p style="margin:14px auto 0;max-width:400px;font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#1a2e1a;">We can&#8217;t say more just yet. Keep an eye on your inbox, you won&#8217;t want to miss it.</p>
-    </td></tr></table>
-  </td></tr>
   <tr><td class="pad" align="center" style="background:#f5f0e8;padding:26px 30px 40px;">
     <p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:24px;line-height:1.3;color:#1a2e1a;">With love,</p>
     <p style="margin:6px 0 0;font-family:Georgia,'Times New Roman',serif;font-size:20px;font-style:italic;line-height:1.4;color:#1a2e1a;">Bukr and the prepcuisines team</p>
