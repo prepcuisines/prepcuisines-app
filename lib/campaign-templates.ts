@@ -2078,7 +2078,7 @@ export const CAMPAIGN_TEMPLATES: CampaignTemplate[] = [
     <h1 class="h1" style="margin:0;font-family:Georgia,'Times New Roman',serif;font-weight:bold;font-size:54px;line-height:1.04;color:#f5f0e8;">Happy holidays<br/><span style="color:#e8d5b0;font-style:italic;">from our family<br/>to yours.</span></h1>
     <p style="margin:18px auto 26px;max-width:470px;font-family:Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#e8d5b0;">Hey {{first_name}}, thank you for being part of our story this year. We hope you enjoy every minute of the holidays.</p>
   </td></tr>
-  <tr><td style="background:#1a2e1a;padding:0 24px;line-height:0;"><img alt="Freshly packed prepcuisines bowls" src="https://www.prepcuisines.co.uk/promise-bowls.jpg" width="552" height="340" style="display:block;width:100%;max-width:552px;height:340px;object-fit:cover;object-position:center 42%;border-radius:14px;border:0;"/></td></tr>
+  <tr><td style="background:#1a2e1a;padding:0 24px;line-height:0;"><img alt="Cooking in the prepcuisines kitchen" src="https://www.prepcuisines.co.uk/cheffing-cooking.jpg" width="552" height="340" style="display:block;width:100%;max-width:552px;height:340px;object-fit:cover;object-position:center 68%;border-radius:14px;border:0;"/></td></tr>
   <tr><td class="pad" align="center" style="background:#1a2e1a;border-radius:0 0 14px 14px;padding:28px 34px 36px;">
     <p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:21px;line-height:1.5;color:#f5f0e8;font-style:italic;">We&#8217;re a family-run business, and every order means the world to us. Put your feet up, enjoy good food, and have a lovely time with the people you love.</p>
   </td></tr>
