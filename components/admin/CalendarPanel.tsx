@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import GymTracker from './GymTracker'
+import GoalsPanel from './GoalsPanel'
 
 type Priority = 'must' | 'important' | 'normal'
 type Task = {
@@ -75,7 +76,7 @@ export default function CalendarPanel() {
   const [newPriority, setNewPriority] = useState<Priority>('normal')
   const [saving, setSaving] = useState(false)
   const [editing, setEditing] = useState<Task | null>(null)
-  const [view, setView] = useState<'calendar' | 'gyms'>('calendar')
+  const [view, setView] = useState<'calendar' | 'gyms' | 'goals'>('calendar')
 
   const load = useCallback(async () => {
     setToday(ukDate(new Date()))
@@ -241,8 +242,21 @@ export default function CalendarPanel() {
       <button type="button" className={view === 'gyms' ? 'on' : ''} aria-pressed={view === 'gyms'} onClick={() => setView('gyms')}>
         Gyms
       </button>
+      <button type="button" className={view === 'goals' ? 'on' : ''} aria-pressed={view === 'goals'} onClick={() => setView('goals')}>
+        2027 Goals
+      </button>
     </div>
   )
+
+  if (view === 'goals') {
+    return (
+      <div className="cal">
+        <style>{CSS}</style>
+        {views}
+        <GoalsPanel />
+      </div>
+    )
+  }
 
   if (view === 'gyms') {
     return (
