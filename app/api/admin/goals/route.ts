@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic'
 
 const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
 
-const COLUMNS = 'id, title, notes, kind, due_on, done_at, sort'
+const COLUMNS = 'id, title, notes, kind, due_on, done_at, sort, target'
 const isDate = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)
 
 function isAuthorized(req: NextRequest) {
@@ -74,9 +74,10 @@ export async function POST(req: NextRequest) {
   if (!title) return failed('Type the task first', 400)
   const kind = body?.kind === 'weekly' ? 'weekly' : 'once'
   const due_on = isDate(body?.due_on) ? body.due_on : null
+  const target = kind === 'weekly' ? Math.max(1, Math.min(9999, Math.round(Number(body?.target) || 1))) : null
   const { data, error } = await supabase
     .from('goal_tasks')
-    .insert({ title, kind, due_on, sort: 1000 })
+    .insert({ title, kind, due_on, target, sort: 1000 })
     .select(COLUMNS)
     .single()
   if (error) return failed(error.message)
