@@ -1026,6 +1026,7 @@ html, body { margin: 0; padding: 0; }
 .pc-sale-bar .pc-sale-pct small { display: block; margin-top: 2px; font-size: 10px; font-weight: 600; letter-spacing: 0.08em; color: #e8dfc9; white-space: nowrap; }
 .pc-sale-bar .pc-sale-count { justify-self: end; }
 .pc-sale-sub { display: none; }
+.pc-sale-plus { color: #f1cf6b; font-weight: 800; }
 
 /* Scratch card during the sale */
 .pc-ws-modal.sale { background: #12240f radial-gradient(ellipse at 50% 42%, #27491f 0%, #12240f 72%); overflow: hidden; }

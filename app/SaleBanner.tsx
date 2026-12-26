@@ -64,6 +64,8 @@ export function SaleCountdown() {
 }
 
 // Slim bar at the top of the home page: the offer and the countdown, nothing else.
+const SALE_ENDS_SHORT = SALE_ENDS_LABEL.replace(/^(\d+) (\w{3})\w*$/, '$1 $2').toUpperCase()
+
 export function SaleBar() {
   return (
     <div className="pc-sale-bar">
@@ -79,7 +81,9 @@ export function SaleBar() {
         </p>
         <SaleCountdown />
       </div>
-      <div className="pc-sale-sub">YOUR FIRST ORDER &middot; ENDS {SALE_ENDS_LABEL.toUpperCase()}</div>
+      <div className="pc-sale-sub">
+        <span className="pc-sale-plus">+ 20% OFF NEXT 5</span> &middot; ENDS {SALE_ENDS_SHORT}
+      </div>
     </div>
   )
 }
