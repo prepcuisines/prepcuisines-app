@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import Stripe from 'stripe'
+import { addressIssue, healOrderAddresses } from '@/lib/order-address'
+
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -31,7 +35,7 @@ export async function GET(req: NextRequest) {
   const { data: orders, error } = await supabase
     .from('customer_window_orders')
     .select(
-      'id, order_number, customer_id, status, items, total_amount, delivery_day, created_at, delivery_instructions, fulfilled, cancelled, ship_full_name, ship_phone, ship_house_number, ship_street, ship_postcode, ship_email, dpd_shipment_id, dpd_consignment_number, label_printed_at, cash_order, cash_collected, force_local_delivery, menu_windows(week_start_date)'
+      'id, order_number, customer_id, status, items, total_amount, delivery_day, created_at, delivery_instructions, fulfilled, cancelled, ship_full_name, ship_phone, ship_house_number, ship_street, ship_postcode, ship_email, dpd_shipment_id, dpd_consignment_number, label_printed_at, cash_order, cash_collected, force_local_delivery, stripe_session_id, menu_windows(week_start_date)'
     )
     .gte('created_at', LAUNCH_CUTOFF)
     .order('created_at', { ascending: false })
@@ -41,6 +45,10 @@ export async function GET(req: NextRequest) {
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 })
   }
+
+  // Orders that lost their postcode at checkout are repaired from the customer's
+  // profile or Stripe where the address agrees; the rest get flagged below.
+  await healOrderAddresses(supabase, (orders || []) as any, stripe)
 
   const customerIds = [
     ...new Set((orders || []).map((o) => o.customer_id).filter(Boolean)),
@@ -83,6 +91,7 @@ export async function GET(req: NextRequest) {
     return {
       ...o,
       is_winback: isWinback,
+      address_issue: addressIssue(o),
       menu_windows: menuWindow,
       // PAYG orders have customer_id null — shipping fields carry the name/contact instead.
       customer_name: profile?.full_name || o.ship_full_name || 'Guest (PAYG)',

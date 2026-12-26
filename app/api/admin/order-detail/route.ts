@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
 import { createClient } from '@supabase/supabase-js'
 import { sendOrderFulfilledEmailToCustomer } from '@/lib/send-email'
+import { addressIssue, healOrderAddresses } from '@/lib/order-address'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
 
@@ -38,7 +39,7 @@ export async function GET(req: NextRequest) {
   const { data: order, error } = await supabase
     .from('customer_window_orders')
     .select(
-      'id, order_number, customer_id, status, items, total_amount, delivery_day, created_at, delivery_instructions, fulfilled, cancelled, ship_full_name, ship_phone, ship_house_number, ship_street, ship_postcode, ship_email, dpd_shipment_id, dpd_consignment_number, menu_window_id, menu_windows(week_start_date)'
+      'id, order_number, customer_id, status, items, total_amount, delivery_day, created_at, delivery_instructions, fulfilled, cancelled, ship_full_name, ship_phone, ship_house_number, ship_street, ship_postcode, ship_email, dpd_shipment_id, dpd_consignment_number, menu_window_id, stripe_session_id, menu_windows(week_start_date)'
     )
     .eq('id', id)
     .maybeSingle()
@@ -46,6 +47,8 @@ export async function GET(req: NextRequest) {
   if (error || !order) {
     return NextResponse.json({ error: error?.message || 'Order not found' }, { status: 404 })
   }
+
+  await healOrderAddresses(supabase, [order as any], stripe)
 
   // Whether we can actually charge this order further — only identified
   // customers with a saved card on file can be charged off-session; PAYG
@@ -83,7 +86,7 @@ export async function GET(req: NextRequest) {
       .sort((a: any, b: any) => (a.category || '').localeCompare(b.category || '') || a.name.localeCompare(b.name))
   }
 
-  return NextResponse.json({ order, customerName, customerEmail, canCharge, windowMenuItems })
+  return NextResponse.json({ order, customerName, customerEmail, canCharge, windowMenuItems, addressIssue: addressIssue(order as any) })
 }
 
 export async function DELETE(req: NextRequest) {

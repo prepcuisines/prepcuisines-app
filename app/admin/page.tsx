@@ -97,6 +97,9 @@ type Order = {
   ship_house_number: string | null
   ship_street: string | null
   ship_postcode: string | null
+  // Set by the server when the order can't be delivered as it stands (e.g. no
+  // postcode). Shown as a red "!" so it's chased before dispatch.
+  address_issue?: string | null
   customer_name: string
   customer_email: string | null
   menu_windows: { week_start_date: string } | null
@@ -5422,6 +5425,15 @@ Bukr / prepcuisines`
                           onClick={(e) => e.stopPropagation()}
                         />
                         <div className="pc-order-card-name">{o.customer_name || 'Guest'}</div>
+                        {o.address_issue && (
+                          <span
+                            title={`${o.address_issue}: contact the customer`}
+                            aria-label={o.address_issue}
+                            style={{ background: '#d92d20', color: '#fff', borderRadius: '50%', width: 22, height: 22, minWidth: 22, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 14, lineHeight: 1 }}
+                          >
+                            !
+                          </span>
+                        )}
                         <button
                           className="segment-pill"
                           onClick={(e) => {
@@ -8479,6 +8491,16 @@ Bukr / prepcuisines`
                     <div className="pc-modal-customer-email">{orderDetail.order.ship_phone}</div>
                   )}
                 </div>
+
+                {orderDetail.addressIssue && (
+                  <div
+                    className="pc-modal-card"
+                    style={{ background: '#fef3f2', border: '1px solid #d92d20', color: '#b42318' }}
+                  >
+                    <strong>{orderDetail.addressIssue}.</strong> We couldn&apos;t find it on the customer&apos;s account or in
+                    Stripe, so contact the customer to get the full address before this goes out.
+                  </div>
+                )}
 
                 {(orderDetail.order.ship_house_number || orderDetail.order.ship_street || orderDetail.order.ship_postcode) && (
                   <div className="pc-modal-card">

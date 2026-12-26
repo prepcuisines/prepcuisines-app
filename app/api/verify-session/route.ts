@@ -6,6 +6,7 @@ import { sendOrderConfirmationEmailToCustomer, sendAdminAlertEmail } from '@/lib
 import { klaviyoTrackEvent } from '@/lib/klaviyo'
 import { hasAdConsent } from '@/lib/consentServer'
 import { sendMetaConversionEvent } from '@/lib/metaConversionsApi'
+import { postcodeFromStripeSession } from '@/lib/order-address'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
 
@@ -227,7 +228,10 @@ export async function GET(req: NextRequest) {
               ship_phone: shipProfile?.phone || null,
               ship_house_number: shipProfile?.house_number || null,
               ship_street: shipProfile?.street || null,
-              ship_postcode: shipProfile?.postcode || null,
+              ship_postcode:
+                shipProfile?.postcode ||
+                postcodeFromStripeSession(session, shipProfile?.house_number) ||
+                null,
               delivery_instructions: shipProfile?.standing_delivery_instructions || null,
             })
             .select('order_number')
