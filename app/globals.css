@@ -141,8 +141,7 @@ html, body { margin: 0; padding: 0; }
   .pc-promo-inner { flex-direction: column; gap: 6px; }
   .pc-promo-text { width: 100%; column-gap: 0.4em; }
   .pc-promo-sep { display: none; }
-  /* Heading sits on the middle of the plate: content starts 86px lower, and the photo is nudged up half of that so the plate stays put. */
-  .pc-hero-content { padding: 176px 24px 60px; }
+  .pc-hero-content { padding: 90px 24px 60px; }
   .pc-hero-title, .pc-hero-title-line3 { font-size: clamp(38px, 11vw, 56px); }
   .pc-hero-title-italic { font-size: clamp(36px, 10.5vw, 54px); }
   .pc-hero-sub { font-size: 22px; margin: 20px auto 28px; }
@@ -850,7 +849,7 @@ html, body { margin: 0; padding: 0; }
     width: 165%;
     max-width: none;
     height: auto;
-    transform: translate(-50%, calc(-50% - 43px));
+    transform: translate(-50%, -50%);
     -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
     mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
   }
