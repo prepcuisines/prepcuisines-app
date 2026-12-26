@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { SALE_ENDS_AT, SALE_FIRST_ORDER_PERCENT } from '@/lib/first-order-offer'
+import { SALE_ENDS_AT, SALE_ENDS_LABEL, SALE_FIRST_ORDER_PERCENT } from '@/lib/first-order-offer'
 
 // New Year Sale look, matching the flyers and ads: deep green, gold fireworks
 // and a live countdown. Nothing here shows outside the sale dates
@@ -79,6 +79,7 @@ export function SaleBar() {
         </p>
         <SaleCountdown />
       </div>
+      <div className="pc-sale-sub">YOUR FIRST ORDER &middot; ENDS {SALE_ENDS_LABEL.toUpperCase()}</div>
     </div>
   )
 }

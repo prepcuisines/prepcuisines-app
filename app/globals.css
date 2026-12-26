@@ -1025,6 +1025,7 @@ html, body { margin: 0; padding: 0; }
 .pc-sale-bar .pc-sale-pct strong { display: block; margin: 0; font-size: 32px; }
 .pc-sale-bar .pc-sale-pct small { display: block; margin-top: 2px; font-size: 10px; font-weight: 600; letter-spacing: 0.08em; color: #e8dfc9; white-space: nowrap; }
 .pc-sale-bar .pc-sale-count { justify-self: end; }
+.pc-sale-sub { display: none; }
 
 /* Scratch card during the sale */
 .pc-ws-modal.sale { background: #12240f radial-gradient(ellipse at 50% 42%, #27491f 0%, #12240f 72%); overflow: hidden; }
@@ -1056,14 +1057,17 @@ html, body { margin: 0; padding: 0; }
   .pc-sale-bar .pc-sale-count { width: 190px; }
   .pc-sale-bar .a { left: -58px; top: -50px; }
   .pc-sale-bar .b { right: -62px; top: -40px; }
-  .pc-sale-bar { padding: 9px 14px; }
-  .pc-sale-bar-in { gap: 8px; grid-template-columns: auto auto 1fr; }
-  .pc-sale-bar .pc-sale-title { font-size: 12.5px; }
-  .pc-sale-bar .pc-sale-pct strong { font-size: 27px; margin: 0; }
-  .pc-sale-bar .pc-sale-pct small { font-size: 8px; letter-spacing: 0.04em; }
-  .pc-sale-bar .pc-sale-count { width: 150px; gap: 4px; }
-  .pc-sale-bar .pc-sale-count b { font-size: 16px; }
-  .pc-sale-bar .pc-sale-count span { font-size: 9.5px; }
+  .pc-sale-bar { padding: 12px 14px 10px; }
+  .pc-sale-bar-in { grid-template-columns: auto 1fr auto; gap: 8px; }
+  .pc-sale-bar .pc-sale-title { font-size: 14px; }
+  .pc-sale-bar .pc-sale-pct { justify-self: center; }
+  .pc-sale-bar .pc-sale-pct small { display: none; }
+  .pc-sale-bar .pc-sale-pct strong { font-size: 40px; line-height: 1; margin: 0; }
+  .pc-sale-bar .pc-sale-pct strong::after { content: "OFF"; display: block; font-size: 11px; font-weight: 800; letter-spacing: 0.14em; color: #e8dfc9; margin-top: 2px; text-align: center; }
+  .pc-sale-bar .pc-sale-count { width: 140px; gap: 4px; justify-self: end; }
+  .pc-sale-bar .pc-sale-count b { font-size: 18px; }
+  .pc-sale-bar .pc-sale-count span { font-size: 10px; padding: 5px 0; }
+  .pc-sale-bar .pc-sale-sub { display: block; position: relative; text-align: center; font-size: 10.5px; font-weight: 700; letter-spacing: 0.12em; color: #e8dfc9; margin-top: 6px; }
 }
 @media (max-width: 480px) {
   .pc-ws-modal.sale { padding: 34px 22px 24px; }
