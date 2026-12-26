@@ -64,7 +64,13 @@ export default function HomeBowlScroll() {
     const txts = () => Array.from(document.querySelectorAll<HTMLElement>('.pc-hs-txt'))
     const chips = () => Array.from(bowl.querySelectorAll<HTMLElement>('.pc-hs-chip'))
 
+    let opTop: number | null = null
+    let txtEls: HTMLElement[] | null = null
+    let chipEls: HTMLElement[] | null = null
     const layout = () => {
+      opTop = null
+      txtEls = null
+      chipEls = null
       if (!mq.matches) { active = false; return }
       const secs = ids.map((id) => document.getElementById(id))
       const photo = document.getElementById('pc-hero-clean')
@@ -133,8 +139,12 @@ export default function HomeBowlScroll() {
       // exact moment the two positions coincide, so there is no jump.
       const pinToPage = (pageY: number) => {
         bowl.style.position = 'absolute'
-        const op = bowl.offsetParent as HTMLElement | null
-        const opTop = op ? op.getBoundingClientRect().top + window.scrollY : 0
+        // Measured once per layout, not on every scroll event: reading it every time forced the
+        // browser to re-lay-out the page mid-scroll, which made the bowl lag on phones.
+        if (opTop === null) {
+          const op = bowl.offsetParent as HTMLElement | null
+          opTop = op ? op.getBoundingClientRect().top + window.scrollY : 0
+        }
         tgt.y = pageY - opTop
       }
       const pinToScreen = (screenY: number) => {
@@ -172,7 +182,7 @@ export default function HomeBowlScroll() {
       let d = 0
       cur.y = tgt.y
       ;(['x', 's', 'r', 'i', 'b', 'p', 'u'] as const).forEach((p) => {
-        let n = cur![p] + (tgt[p] - cur![p]) * 0.18
+        let n = cur![p] + (tgt[p] - cur![p]) * 0.32
         if (Math.abs(tgt[p] - n) < 0.002) n = tgt[p]
         d += Math.abs(tgt[p] - n)
         cur![p] = n
@@ -199,8 +209,10 @@ export default function HomeBowlScroll() {
         fin.style.setProperty('--btn', String(ease(seg(p, 0.68, 0.78))))
       }
       const near = Math.round(cur.i)
-      txts().forEach((el) => el.classList.toggle('on', Number(el.dataset.s) === near))
-      chips().forEach((c) => c.classList.toggle('on', Number(c.dataset.c) === near))
+      if (!txtEls) txtEls = txts()
+      if (!chipEls) chipEls = chips()
+      txtEls.forEach((el) => el.classList.toggle('on', Number(el.dataset.s) === near))
+      chipEls.forEach((c) => c.classList.toggle('on', Number(c.dataset.c) === near))
       if (d > 0) raf = requestAnimationFrame(tick)
     }
 

@@ -1059,7 +1059,7 @@ html, body { margin: 0; padding: 0; }
   .pc-sale-bar .b { right: -62px; top: -40px; }
   .pc-sale-bar { padding: 12px 14px 10px; }
   .pc-sale-bar-in { grid-template-columns: auto 1fr auto; gap: 8px; }
-  .pc-sale-bar .pc-sale-title { font-size: 14px; }
+  .pc-sale-bar .pc-sale-title { font-size: 17px; }
   .pc-sale-bar .pc-sale-pct { justify-self: center; }
   .pc-sale-bar .pc-sale-pct small { display: none; }
   .pc-sale-bar .pc-sale-pct strong { font-size: 40px; line-height: 1; margin: 0; }
