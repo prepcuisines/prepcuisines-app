@@ -70,8 +70,12 @@ export function SaleBar() {
       <Firework className="pc-sale-fw a" />
       <Firework className="pc-sale-fw b" />
       <div className="pc-sale-bar-in">
-        <p>
-          <strong>{SALE_FIRST_ORDER_PERCENT}% off</strong> <span>your first order</span>
+        <p className="pc-sale-title">
+          New Year&#8217;s <span>Sale</span>
+        </p>
+        <p className="pc-sale-pct">
+          <strong>{SALE_FIRST_ORDER_PERCENT}%</strong>
+          <small>OFF YOUR FIRST ORDER</small>
         </p>
         <SaleCountdown />
       </div>

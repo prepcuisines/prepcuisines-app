@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/utils/supabase/client'
 import Header from '../Header'
 import { offerAdjustedPrice } from '@/lib/new-customer-offer'
-import { firstOrderRate } from '@/lib/first-order-offer'
+import { firstOrderRate, isNewYearSale, SALE_FIRST_ORDER_PERCENT, SALE_ENDS_LABEL } from '@/lib/first-order-offer'
 import { discountRate, isPromoActive } from '@/lib/discount-rate'
 import { LOCAL_DELIVERY_FEE, NATIONWIDE_DELIVERY_FEE } from '@/lib/delivery-fee'
 
@@ -689,6 +689,9 @@ export default function CheckoutPage() {
       })
     : (permanentRate ?? firstOrderRate(true))
 
+  // New Year Sale wording: new customers only, and only while the sale runs.
+  const showSale = !isReturningCustomer && permanentRate == null && isNewYearSale()
+
   const fullFoodTotal = lineItems.reduce((sum, item) => sum + item.price * item.qty, 0)
   const subscribeFoodTotal = lineItems.reduce(
     (sum, item) => sum + item.price * item.qty * (item.discountExempt ? 1 : subscribeRate),
@@ -753,41 +756,18 @@ export default function CheckoutPage() {
           )}
 
           <div className="pc-checkout-grid">
-            {/* Full price option */}
-            <div className="pc-checkout-card">
-              <div className="pc-checkout-card-label">Pay As You Go</div>
-              <div className="pc-checkout-price">
-                £{paygTotal.toFixed(2)}
-              </div>
-              <p className="pc-checkout-note">One-off order, full price</p>
-              <ul className="pc-checkout-features">
-                <li>No commitment</li>
-                <li>Pay only for this order</li>
-                <li>From £8.00 per meal</li>
-              </ul>
-              <button
-                className="pc-checkout-btn secondary"
-                disabled={!postcode.trim() || checkoutLoading}
-                onClick={() => {
-                  const raw = sessionStorage.getItem('pc-order')
-                  const savedOrder = raw ? JSON.parse(raw) : {}
-                  savedOrder.postcode = postcode.trim()
-                  savedOrder.deliveryFee = deliveryFee
-                  savedOrder.payMode = 'full'
-                  sessionStorage.setItem('pc-order', JSON.stringify(savedOrder))
-                  router.push('/payg')
-                }}
-              >
-                Pay Full Price
-              </button>
-            </div>
-
             {/* Subscribe & save option */}
             <div className="pc-checkout-card featured">
               <div className="pc-checkout-tag">Best Value</div>
               <div className="pc-checkout-card-label">
                 {isReturningCustomer ? 'Continue Your Subscription' : 'Subscribe & Save'}
               </div>
+              {showSale && (
+                <div className="pc-sale-pill">
+                  {SALE_FIRST_ORDER_PERCENT}% OFF YOUR FIRST ORDER
+                  <small>until {SALE_ENDS_LABEL}</small>
+                </div>
+              )}
               <div className="pc-checkout-price">
                 <span className="pc-checkout-price-from">From </span>£{subscribeTotal.toFixed(2)}
                 <span className="pc-checkout-price-was">£{fullTotal.toFixed(2)}</span>
@@ -797,9 +777,12 @@ export default function CheckoutPage() {
                   ? subscribeRate < 1
                     ? `Your ${Math.round((1 - subscribeRate) * 100)}% off is applied`
                     : 'Full price — loyalty discount period ended'
+                  : showSale
+                  ? 'New Year Sale discount applied at checkout'
                   : 'New customer discount applied at checkout'}
               </p>
               <ul className="pc-checkout-features">
+                {showSale && <li>{SALE_FIRST_ORDER_PERCENT}% off your first order, until {SALE_ENDS_LABEL}</li>}
                 {!isReturningCustomer && <li>Discount confirmed on the next step</li>}
                 {!isReturningCustomer && <li>20% off your next 5 orders</li>}
                 <li>Skip or cancel any week</li>
@@ -873,6 +856,35 @@ export default function CheckoutPage() {
                   : isReturningCustomer
                   ? 'Continue Subscription'
                   : 'Subscribe & Save'}
+              </button>
+            </div>
+
+            {/* Full price option */}
+            <div className="pc-checkout-card">
+              <div className="pc-checkout-card-label">Pay As You Go</div>
+              <div className="pc-checkout-price">
+                £{paygTotal.toFixed(2)}
+              </div>
+              <p className="pc-checkout-note">One-off order, full price</p>
+              <ul className="pc-checkout-features">
+                <li>No commitment</li>
+                <li>Pay only for this order</li>
+                <li>From £8.00 per meal</li>
+              </ul>
+              <button
+                className="pc-checkout-btn secondary"
+                disabled={!postcode.trim() || checkoutLoading}
+                onClick={() => {
+                  const raw = sessionStorage.getItem('pc-order')
+                  const savedOrder = raw ? JSON.parse(raw) : {}
+                  savedOrder.postcode = postcode.trim()
+                  savedOrder.deliveryFee = deliveryFee
+                  savedOrder.payMode = 'full'
+                  sessionStorage.setItem('pc-order', JSON.stringify(savedOrder))
+                  router.push('/payg')
+                }}
+              >
+                Pay Full Price
               </button>
             </div>
           </div>
@@ -952,6 +964,13 @@ export default function CheckoutPage() {
                 </>
               )}
 
+              {showSale && (
+                <div className="pc-breakdown-sale">
+                  <b>{SALE_FIRST_ORDER_PERCENT}% off</b>
+                  <span>New Year Sale · until {SALE_ENDS_LABEL}</span>
+                </div>
+              )}
+
               <div className="pc-breakdown-row pc-breakdown-total">
                 <span>Full price total</span>
                 <span>£{fullTotal.toFixed(2)}</span>
@@ -962,6 +981,8 @@ export default function CheckoutPage() {
                     ? subscribeRate < 1
                       ? 'Loyalty discount'
                       : 'No discount — loyalty period ended'
+                    : showSale
+                    ? `New Year Sale: ${SALE_FIRST_ORDER_PERCENT}% off (estimated)`
                     : 'New customer discount (estimated)'}
                 </span>
                 <span>−£{(fullFoodTotal - subscribeFoodTotal).toFixed(2)}</span>

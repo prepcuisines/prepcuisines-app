@@ -347,6 +347,11 @@ html, body { margin: 0; padding: 0; }
   .pc-checkout-breakdown { padding: 28px 24px; }
 }
 /* Postcode field */
+.pc-sale-pill { display: inline-block; margin: 0 0 14px; padding: 7px 16px; border-radius: 100px; background: var(--pc-gold); color: var(--pc-green); font-size: 13px; font-weight: 800; letter-spacing: 0.06em; }
+.pc-sale-pill small { display: block; margin-top: 2px; font-weight: 600; letter-spacing: 0.04em; }
+.pc-breakdown-sale { margin: 22px 0 4px; padding: 16px 18px; border-radius: 14px; background: var(--pc-green); border: 1.5px solid var(--pc-gold); text-align: center; color: var(--pc-cream); }
+.pc-breakdown-sale b { display: block; font-family: var(--font-playfair), Georgia, serif; font-size: 40px; font-weight: 900; line-height: 1; color: var(--pc-gold); }
+.pc-breakdown-sale span { display: block; margin-top: 6px; font-size: 14px; font-weight: 600; letter-spacing: 0.04em; }
 .pc-postcode-block { max-width: 400px; margin: 0 auto 40px; text-align: center; }
 .pc-postcode-label { display: block; font-size: 13px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(45,53,16,0.7); margin-bottom: 8px; }
 .pc-postcode-input { width: 100%; padding: 12px 18px; border: 1.5px solid rgba(45,53,16,0.15); border-radius: 100px; font-size: 17px; text-align: center; color: var(--pc-green); background: var(--pc-white); }
@@ -1012,6 +1017,13 @@ html, body { margin: 0; padding: 0; }
 .pc-sale-bar .pc-sale-count span { padding: 4px 0; font-size: 11px; line-height: 1.25; border-radius: 6px; }
 .pc-sale-bar .a { width: 130px; left: 3%; top: -36px; }
 .pc-sale-bar .b { width: 120px; right: 3%; top: -20px; animation-delay: 1.4s; }
+.pc-sale-bar-in { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: center; }
+.pc-sale-bar .pc-sale-title { margin: 0; text-align: left; font-size: 16px; font-weight: 800; line-height: 1.15; color: #f5f0e8; }
+.pc-sale-bar .pc-sale-title span { display: block; color: #f1cf6b; }
+.pc-sale-bar .pc-sale-pct { margin: 0; text-align: center; }
+.pc-sale-bar .pc-sale-pct strong { display: block; margin: 0; font-size: 32px; }
+.pc-sale-bar .pc-sale-pct small { display: block; margin-top: 2px; font-size: 10px; font-weight: 600; letter-spacing: 0.08em; color: #e8dfc9; white-space: nowrap; }
+.pc-sale-bar .pc-sale-count { justify-self: end; }
 
 /* Scratch card during the sale */
 .pc-ws-modal.sale { background: #12240f radial-gradient(ellipse at 50% 42%, #27491f 0%, #12240f 72%); overflow: hidden; }
@@ -1043,6 +1055,14 @@ html, body { margin: 0; padding: 0; }
   .pc-sale-bar .pc-sale-count { width: 190px; }
   .pc-sale-bar .a { left: -58px; top: -50px; }
   .pc-sale-bar .b { right: -62px; top: -40px; }
+  .pc-sale-bar { padding: 9px 14px; }
+  .pc-sale-bar-in { gap: 8px; grid-template-columns: auto auto 1fr; }
+  .pc-sale-bar .pc-sale-title { font-size: 12.5px; }
+  .pc-sale-bar .pc-sale-pct strong { font-size: 27px; margin: 0; }
+  .pc-sale-bar .pc-sale-pct small { font-size: 8px; letter-spacing: 0.04em; }
+  .pc-sale-bar .pc-sale-count { width: 150px; gap: 4px; }
+  .pc-sale-bar .pc-sale-count b { font-size: 16px; }
+  .pc-sale-bar .pc-sale-count span { font-size: 9.5px; }
 }
 @media (max-width: 480px) {
   .pc-ws-modal.sale { padding: 34px 22px 24px; }

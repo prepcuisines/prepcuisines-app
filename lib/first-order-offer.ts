@@ -14,6 +14,7 @@ export const SALE_FIRST_ORDER_PERCENT = 50
 // UK time (GMT in winter, so the same as UTC).
 export const SALE_STARTS_AT = '2026-12-26T00:00:00Z' // Sat 26 Dec 2026, midnight
 export const SALE_ENDS_AT = '2027-01-07T20:00:00Z' // Thu 7 Jan 2027, 8pm
+export const SALE_ENDS_LABEL = '7 January' // shown to customers; keep in step with SALE_ENDS_AT
 
 export function isNewYearSale(now: Date = new Date()): boolean {
   const t = now.getTime()
