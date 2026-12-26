@@ -52,21 +52,35 @@ export default function WelcomeScratchPopup() {
     }
   }, [])
 
-  // Lock page scrolling while the popup is open
+  // Lock page scrolling while the popup is open.
+  // iPhone Safari ignores overflow:hidden, so the page is pinned in place
+  // (position: fixed) and put back at the same spot when the popup closes.
   useEffect(() => {
     if (!open) return
-    const html = document.documentElement
+    const scrollY = window.scrollY
     const body = document.body
-    const prevHtml = html.style.overflow
-    const prevBody = body.style.overflow
-    const prevTouch = body.style.touchAction
-    html.style.overflow = 'hidden'
+    const prev = {
+      position: body.style.position,
+      top: body.style.top,
+      left: body.style.left,
+      right: body.style.right,
+      width: body.style.width,
+      overflow: body.style.overflow,
+    }
+    body.style.position = 'fixed'
+    body.style.top = `-${scrollY}px`
+    body.style.left = '0'
+    body.style.right = '0'
+    body.style.width = '100%'
     body.style.overflow = 'hidden'
-    body.style.touchAction = 'none'
     return () => {
-      html.style.overflow = prevHtml
-      body.style.overflow = prevBody
-      body.style.touchAction = prevTouch
+      body.style.position = prev.position
+      body.style.top = prev.top
+      body.style.left = prev.left
+      body.style.right = prev.right
+      body.style.width = prev.width
+      body.style.overflow = prev.overflow
+      window.scrollTo(0, scrollY)
     }
   }, [open])
 
