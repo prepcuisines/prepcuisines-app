@@ -139,6 +139,55 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ success: true })
   }
 
+  // Fix an order's delivery address by hand (e.g. after the red "!" flag).
+  // Optionally carries the fix over to the customer's account and their
+  // weekly repeat order so next week's order isn't flagged all over again.
+  if (action === 'set_address') {
+    const house = String(payload?.house_number || '').trim()
+    const street = String(payload?.street || '').trim()
+    const postcode = String(payload?.postcode || '').trim().toUpperCase().replace(/\s+/g, ' ')
+    if (!/^[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2}$/.test(postcode)) {
+      return NextResponse.json({ error: "That postcode doesn't look right" }, { status: 400 })
+    }
+    if (!house && !street) {
+      return NextResponse.json({ error: 'Add a house number or a street' }, { status: 400 })
+    }
+    const { data: before } = await supabase
+      .from('customer_window_orders')
+      .select('customer_id, ship_full_name, ship_postcode')
+      .eq('id', id)
+      .maybeSingle()
+    const { error } = await supabase
+      .from('customer_window_orders')
+      .update({
+        ship_house_number: house || null,
+        ship_street: street || null,
+        ship_postcode: postcode,
+        // A changed address makes any DPD booking for the old one stale.
+        ...CLEAR_DPD,
+      })
+      .eq('id', id)
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+
+    if (payload?.future && before) {
+      if (before.customer_id) {
+        await supabase
+          .from('customer_profiles')
+          .update({ house_number: house || null, street: street || null, postcode })
+          .eq('id', before.customer_id)
+      }
+      let q = supabase
+        .from('recurring_manual_orders')
+        .update({ ship_house_number: house || null, ship_street: street || null, postcode })
+        .eq('active', true)
+      q = before.customer_id
+        ? q.eq('matched_customer_id', before.customer_id)
+        : q.ilike('customer_name', before.ship_full_name || '').ilike('postcode', before.ship_postcode || postcode)
+      if (before.customer_id || before.ship_full_name) await q
+    }
+    return NextResponse.json({ success: true })
+  }
+
   if (action === 'set_fulfilled') {
     const { error } = await supabase
       .from('customer_window_orders')

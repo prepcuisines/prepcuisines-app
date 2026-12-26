@@ -446,6 +446,7 @@ export default function AdminDashboard() {
   const [cancelSubscriptionResult, setCancelSubscriptionResult] = useState<string | null>(null)
   const [orderDetail, setOrderDetail] = useState<any>(null)
   const [orderDetailLoading, setOrderDetailLoading] = useState(false)
+  const [addrEdit, setAddrEdit] = useState<{ house: string; street: string; postcode: string; future: boolean } | null>(null)
   const [editingItems, setEditingItems] = useState<{ name: string; price: number; qty: number }[]>(
     []
   )
@@ -1769,6 +1770,7 @@ export default function AdminDashboard() {
   }
 
   const closeOrderDetail = () => {
+    setAddrEdit(null)
     setSelectedOrderId(null)
     setOrderDetail(null)
   }
@@ -1893,7 +1895,7 @@ export default function AdminDashboard() {
   }
 
   const orderDetailAction = async (action: string, payload?: any) => {
-    if (!selectedOrderId) return
+    if (!selectedOrderId) return false
     setOrderActionStatus('saving')
     setOrderActionError(null)
     try {
@@ -1906,16 +1908,18 @@ export default function AdminDashboard() {
       if (!res.ok) {
         setOrderActionError(data.error || 'Something went wrong')
         setOrderActionStatus('error')
-        return
+        return false
       }
       setOrderActionStatus('idle')
       // Refresh both the detail view and the underlying orders list so
       // everything stays consistent after any change.
       await openOrderDetail(selectedOrderId)
       loadOrders()
+      return true
     } catch {
       setOrderActionError('Network error — please try again')
       setOrderActionStatus('error')
+      return false
     }
   }
 
@@ -8497,14 +8501,62 @@ Bukr / prepcuisines`
                     className="pc-modal-card"
                     style={{ background: '#fef3f2', border: '1px solid #d92d20', color: '#b42318' }}
                   >
-                    <strong>{orderDetail.addressIssue}.</strong> We couldn&apos;t find it on the customer&apos;s account or in
-                    Stripe, so contact the customer to get the full address before this goes out.
+                    <strong>{orderDetail.addressIssue}.</strong>{' '}
+                    We couldn&apos;t find it on the customer&apos;s account or in Stripe. Add it below if you know it, or
+                    contact the customer before this goes out.
                   </div>
                 )}
 
-                {(orderDetail.order.ship_house_number || orderDetail.order.ship_street || orderDetail.order.ship_postcode) && (
+                {(orderDetail.order.ship_house_number || orderDetail.order.ship_street || orderDetail.order.ship_postcode || orderDetail.addressIssue) && (
                   <div className="pc-modal-card">
-                    <div className="pc-modal-card-label">Shipping address</div>
+                    <div className="pc-modal-card-label" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <span>Shipping address</span>
+                      {!addrEdit && (
+                        <button
+                          className="segment-pill"
+                          onClick={() =>
+                            setAddrEdit({
+                              house: orderDetail.order.ship_house_number || '',
+                              street: orderDetail.order.ship_street || '',
+                              postcode: orderDetail.order.ship_postcode || '',
+                              future: true,
+                            })
+                          }
+                        >
+                          Edit
+                        </button>
+                      )}
+                    </div>
+                    {addrEdit && (
+                      <div style={{ display: 'grid', gap: 8, marginTop: 8 }}>
+                        <input placeholder="House number / name" value={addrEdit.house} onChange={(e) => setAddrEdit({ ...addrEdit, house: e.target.value })} style={{ padding: 10, borderRadius: 8, border: '1px solid #ccc', fontSize: 16 }} />
+                        <input placeholder="Street" value={addrEdit.street} onChange={(e) => setAddrEdit({ ...addrEdit, street: e.target.value })} style={{ padding: 10, borderRadius: 8, border: '1px solid #ccc', fontSize: 16 }} />
+                        <input placeholder="Postcode" value={addrEdit.postcode} onChange={(e) => setAddrEdit({ ...addrEdit, postcode: e.target.value.toUpperCase() })} style={{ padding: 10, borderRadius: 8, border: '1px solid #ccc', fontSize: 16 }} />
+                        <label style={{ fontSize: 14, display: 'flex', gap: 8, alignItems: 'center' }}>
+                          <input type="checkbox" checked={addrEdit.future} onChange={(e) => setAddrEdit({ ...addrEdit, future: e.target.checked })} />
+                          Use this for their future orders too
+                        </label>
+                        {orderActionError && <div style={{ color: '#b42318', fontSize: 14 }}>{orderActionError}</div>}
+                        <div style={{ display: 'flex', gap: 8 }}>
+                          <button
+                            className="segment-pill"
+                            disabled={orderActionStatus === 'saving'}
+                            onClick={async () => {
+                              const ok = await orderDetailAction('set_address', {
+                                house_number: addrEdit.house,
+                                street: addrEdit.street,
+                                postcode: addrEdit.postcode,
+                                future: addrEdit.future,
+                              })
+                              if (ok) setAddrEdit(null)
+                            }}
+                          >
+                            {orderActionStatus === 'saving' ? 'Saving…' : 'Save address'}
+                          </button>
+                          <button className="segment-pill" onClick={() => setAddrEdit(null)}>Cancel</button>
+                        </div>
+                      </div>
+                    )}
                     <div className="pc-modal-address">
                       {[orderDetail.order.ship_house_number, orderDetail.order.ship_street]
                         .filter(Boolean)
