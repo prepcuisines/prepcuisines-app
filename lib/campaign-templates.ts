@@ -122,11 +122,11 @@ const cutoffSale = (o: { audience: 'leads' | 'subscribers'; preheader: string; t
 
   const offerBig = leads ? '50% off' : 'Last call'
   const offerLine = leads ? 'your first order' : 'for Wednesday delivery'
-  const plusLine = leads ? 'Plus 20% off your next 5 orders' : 'Pick your meals before the cut-off'
+  const plusLine = leads ? 'Plus 20% off your next 5 orders' : ''
   const intro = leads
     ? 'Hey {{first_name}}, our biggest sale ever is still on, but this week&rsquo;s Wednesday delivery closes tonight. Miss the cut-off and your first box won&rsquo;t arrive until the following Sunday.'
-    : 'Hey {{first_name}}, this is your reminder that Wednesday&rsquo;s delivery closes tonight. Miss the cut-off and your next box won&rsquo;t arrive until the following Sunday.'
-  const button = leads ? 'Get 50% off now' : 'Choose my meals'
+    : 'Hey {{first_name}}, tonight is the cut-off for Wednesday delivery. Select your meals before 8pm.'
+  const button = leads ? 'Get 50% off now' : 'Select your meals'
   const W = (t: string) => `<strong style="color:#ffffff;">${t}</strong>`
   const perks = leads
     ? [
@@ -138,12 +138,10 @@ const cutoffSale = (o: { audience: 'leads' | 'subscribers'; preheader: string; t
     : [
         `${W('New dishes every week.')} 25+ to choose from.`,
         `${W('Chef-made, delivered chilled')} anywhere in the UK.`,
-        `${W('Skip or change any week')} up to the cut-off.`,
-        `${W('Next after tonight?')} Sunday delivery: order by Thursday 8pm.`,
       ]
   const fine = leads
     ? '50% off is for new customers, off your first Subscribe and save order placed before 8pm on Thursday 7 January 2027. Your plan then renews weekly with 20% off your next 5 orders, until you skip or cancel. Wednesday delivery: order by Sunday 8pm.'
-    : 'Wednesday delivery: order by Sunday 8pm. Sunday delivery: order by Thursday 8pm. Your plan renews weekly until you skip or cancel.'
+    : 'Wednesday delivery: order by Sunday 8pm.'
 
   return `<!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
@@ -158,8 +156,8 @@ const cutoffSale = (o: { audience: 'leads' | 'subscribers'; preheader: string; t
     <table border="0" cellpadding="0" cellspacing="0" align="center"><tr><td class="clock" style="background:${R};border-radius:30px;padding:9px 20px;font-family:${SANS};font-size:15px;font-weight:800;letter-spacing:.03em;color:#ffffff;">{{time_left_headline}} to order for Wednesday</td></tr></table>
     <p class="big" style="margin:22px 0 0;font-family:${SERIF};font-weight:bold;font-size:78px;line-height:1;color:${C};">${offerBig}</p>
     <h1 class="h1" style="margin:4px 0 8px;font-family:${SERIF};font-weight:normal;font-size:32px;line-height:1.2;color:${C};">${offerLine}</h1>
-    <p style="margin:0 0 20px;font-family:${SANS};font-size:16px;font-weight:700;line-height:1.5;color:${GOLD};">${plusLine}</p>
-    <p style="margin:0 0 26px;font-family:${SANS};font-size:16px;line-height:1.6;color:#dfe6d8;">${intro}</p>
+    ${plusLine ? `<p style="margin:0 0 20px;font-family:${SANS};font-size:16px;font-weight:700;line-height:1.5;color:${GOLD};">${plusLine}</p>` : ''}
+    <p style="margin:${leads ? 0 : 14}px 0 26px;font-family:${SANS};font-size:16px;line-height:1.6;color:#dfe6d8;">${intro}</p>
     ${btn(button)}
     <p style="margin:14px 0 0;font-family:${SANS};font-size:14px;font-weight:700;color:${C};">Orders close tonight at 8pm</p>
   </td></tr>
@@ -190,7 +188,7 @@ const cutoffSale = (o: { audience: 'leads' | 'subscribers'; preheader: string; t
   <tr><td class="pad" align="center" style="background:${G};padding:34px 36px 38px;border-radius:34px;">
     <p style="margin:0 0 16px;font-family:${SERIF};font-weight:bold;font-size:24px;line-height:1.25;color:${C};">{{time_left_headline}}</p>
     ${btn(button)}
-    <p style="margin:14px 0 0;font-family:${SANS};font-size:14px;line-height:1.6;color:#dfe6d8;">After 8pm tonight, the next delivery is Sunday&rsquo;s (order by Thursday 8pm).</p>
+    ${leads ? `<p style="margin:14px 0 0;font-family:${SANS};font-size:14px;line-height:1.6;color:#dfe6d8;">After 8pm tonight, the next delivery is Sunday&rsquo;s (order by Thursday 8pm).</p>` : ''}
   </td></tr>
   <tr><td style="height:12px;line-height:12px;font-size:0;">&nbsp;</td></tr>
   <tr><td class="pad" style="background:#ffffff;border-radius:34px 34px 0 0;padding:26px 36px;font-family:${SANS};font-size:15px;line-height:1.7;color:#333333;">
