@@ -116,9 +116,9 @@ const cutoffSale = (o: { audience: 'leads' | 'subscribers'; preheader: string; t
   const SERIF = "Georgia,'Times New Roman',serif", SANS = 'Helvetica,Arial,sans-serif'
   const SITE = 'https://www.prepcuisines.co.uk', MENU = 'https://prepcuisines.co.uk/menu'
   const btn = (label: string) => `<table border="0" cellpadding="0" cellspacing="0" align="center"><tr><td align="center" style="background:${R};border-radius:40px;"><a href="${MENU}" style="display:inline-block;padding:18px 42px;font-family:${SANS};font-size:17px;font-weight:800;color:#ffffff;text-decoration:none;">${label}</a></td></tr></table>`
-  const dish = (img: string, name: string, line: string) => `<td class="dish" valign="top" width="50%" style="padding:0 7px 14px;"><a href="${MENU}" style="text-decoration:none;"><table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#ffffff;border-radius:12px;overflow:hidden;"><tr><td style="line-height:0;"><img alt="${name}" src="${SITE}/${img}" width="255" style="display:block;width:100%;height:auto;border:0;"/></td></tr><tr><td align="center" style="padding:12px 10px 16px;"><p style="margin:0 0 3px;font-family:${SANS};font-size:15px;font-weight:800;line-height:1.3;color:${G};">${name}</p><p style="margin:0;font-family:${SANS};font-size:13px;color:#666666;">${line}</p></td></tr></table></a></td>`
-  const perk = (t: string) => `<tr><td width="30" valign="top" style="padding:0 0 14px;font-family:${SANS};font-size:20px;line-height:1.3;color:${GOLD};">&#10003;</td><td valign="top" style="padding:2px 0 14px;font-family:${SANS};font-size:16px;line-height:1.5;color:${C};">${t}</td></tr>`
-  const stat = (n: string, l: string) => `<td align="center" valign="top" width="33%" style="padding:0 4px;"><p style="margin:0;font-family:${SERIF};font-weight:bold;font-size:28px;line-height:1.1;color:${G};">${n}</p><p style="margin:4px 0 0;font-family:${SANS};font-size:12px;line-height:1.35;color:#666666;">${l}</p></td>`
+  const dish = (img: string, name: string, line: string) => `<td class="dish" valign="top" width="50%" style="padding:0 6px 12px;"><a href="${MENU}" style="text-decoration:none;"><table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#ffffff;border-radius:30px;"><tr><td align="center" style="padding:18px 14px 18px;"><img alt="${name}" src="${SITE}/${img}" width="170" style="display:block;width:100%;max-width:170px;height:auto;border-radius:50%;border:0;margin:0 auto;"/><p style="margin:12px 0 3px;font-family:${SANS};font-size:15px;font-weight:800;line-height:1.3;color:${G};">${name}</p><p style="margin:0;font-family:${SANS};font-size:13px;color:#666666;">${line}</p></td></tr></table></a></td>`
+  const perk = (t: string) => `<tr><td style="padding:0 0 10px;"><table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#27432a;border-radius:26px;"><tr><td width="50" align="center" valign="middle" style="padding:14px 0 14px 14px;"><table border="0" cellpadding="0" cellspacing="0"><tr><td align="center" width="28" height="28" style="width:28px;height:28px;background:${GOLD};border-radius:14px;font-family:${SANS};font-size:15px;font-weight:800;color:${G};">&#10003;</td></tr></table></td><td valign="middle" style="padding:14px 20px 14px 10px;font-family:${SANS};font-size:15px;line-height:1.45;color:${C};">${t}</td></tr></table></td></tr>`
+  const stat = (n: string, l: string) => `<td align="center" valign="top" width="33%" style="padding:0 4px;"><table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:${C};border-radius:26px;"><tr><td align="center" style="padding:16px 6px;"><p style="margin:0;font-family:${SERIF};font-weight:bold;font-size:24px;line-height:1.1;color:${G};">${n}</p><p style="margin:4px 0 0;font-family:${SANS};font-size:12px;line-height:1.35;color:#666666;">${l}</p></td></tr></table></td>`
 
   const offerBig = leads ? '50% off' : '20% off'
   const offerLine = leads ? 'your first order' : 'every order, as a subscriber'
@@ -148,13 +148,13 @@ const cutoffSale = (o: { audience: 'leads' | 'subscribers'; preheader: string; t
   return `<!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
 <title>${o.title}</title>
-<style>@media only screen and (max-width:560px){.pad{padding-left:22px !important;padding-right:22px !important;}.big{font-size:60px !important;}.clock{font-size:14px !important;}.dish{padding:0 5px 12px !important;}.h1{font-size:28px !important;}}</style></head>
+<style>@media only screen and (max-width:560px){.pad{padding-left:20px !important;padding-right:20px !important;}.big{font-size:60px !important;}.clock{font-size:14px !important;}.dish{padding:0 5px 12px !important;}.h1{font-size:28px !important;}}</style></head>
 <body style="margin:0;padding:0;background:${C};">
 <div style="display:none;max-height:0;overflow:hidden;">${o.preheader}</div>
 <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:${C};"><tr><td align="center" style="padding:16px 10px;">
 <table border="0" cellpadding="0" cellspacing="0" width="600" style="max-width:600px;width:100%;">
-  <tr><td align="center" style="background:${G};border-radius:14px 14px 0 0;padding:28px 30px 4px;"><img alt="prepcuisines" src="${SITE}/logo-email.png" width="150" style="display:block;height:auto;margin:0 auto;border:0;"/></td></tr>
-  <tr><td class="pad" align="center" style="background:${G};padding:20px 36px 34px;">
+  <tr><td align="center" style="background:${G};border-radius:34px 34px 0 0;padding:28px 30px 4px;"><img alt="prepcuisines" src="${SITE}/logo-email.png" width="150" style="display:block;height:auto;margin:0 auto;border:0;"/></td></tr>
+  <tr><td class="pad" align="center" style="background:${G};padding:20px 36px 36px;border-radius:0 0 34px 34px;">
     <table border="0" cellpadding="0" cellspacing="0" align="center"><tr><td class="clock" style="background:${R};border-radius:30px;padding:9px 20px;font-family:${SANS};font-size:15px;font-weight:800;letter-spacing:.03em;color:#ffffff;">{{time_left_headline}} to order for Wednesday</td></tr></table>
     <p class="big" style="margin:22px 0 0;font-family:${SERIF};font-weight:bold;font-size:78px;line-height:1;color:${C};">${offerBig}</p>
     <h1 class="h1" style="margin:4px 0 8px;font-family:${SERIF};font-weight:normal;font-size:32px;line-height:1.2;color:${C};">${offerLine}</h1>
@@ -163,12 +163,13 @@ const cutoffSale = (o: { audience: 'leads' | 'subscribers'; preheader: string; t
     ${btn(button)}
     <p style="margin:14px 0 0;font-family:${SANS};font-size:14px;font-weight:700;color:${C};">Orders close tonight at 8pm</p>
   </td></tr>
-  <tr><td style="line-height:0;"><a href="${MENU}"><img alt="prepcuisines meals in their pots" src="${SITE}/email-sale-bowls.jpg" width="600" style="display:block;width:100%;height:auto;border:0;"/></a></td></tr>
-  <tr><td class="pad" style="background:${G};padding:32px 36px 14px;">
-    <p style="margin:0 0 20px;font-family:${SERIF};font-weight:bold;font-size:25px;line-height:1.25;color:${C};">${leads ? 'What you get' : 'Your subscriber perks'}</p>
+  <tr><td style="padding:12px 0 0;"><a href="${MENU}"><img alt="prepcuisines meals in their pots" src="${SITE}/email-sale-bowls.jpg" width="600" style="display:block;width:100%;height:auto;border:0;border-radius:34px;"/></a></td></tr>
+  <tr><td style="height:12px;line-height:12px;font-size:0;">&nbsp;</td></tr>
+  <tr><td class="pad" style="background:${G};padding:30px 22px 20px;border-radius:34px;">
+    <p style="margin:0 0 18px;padding:0 10px;font-family:${SERIF};font-weight:bold;font-size:25px;line-height:1.25;color:${C};">${leads ? 'What you get' : 'Your subscriber perks'}</p>
     <table border="0" cellpadding="0" cellspacing="0" width="100%">${perks.map(perk).join('')}</table>
   </td></tr>
-  <tr><td style="background:${C};padding:32px 14px 14px;">
+  <tr><td style="background:${C};padding:30px 0 10px;">
     <p style="margin:0 0 18px;text-align:center;font-family:${SERIF};font-weight:bold;font-size:25px;line-height:1.2;color:${G};">On the menu this week</p>
     <table border="0" cellpadding="0" cellspacing="0" width="100%"><tr>
       ${dish('email-dish-rigatoni.jpg', 'Peri Rosa Chicken Rigatoni', '50g protein, 528 calories')}
@@ -178,23 +179,25 @@ const cutoffSale = (o: { audience: 'leads' | 'subscribers'; preheader: string; t
       ${dish('email-pancakes.jpg', 'Protein Pancakes', 'Breakfast, ready in 2 minutes')}
     </tr></table>
   </td></tr>
-  <tr><td class="pad" style="background:#ffffff;padding:30px 24px 28px;">
+  <tr><td class="pad" style="background:#ffffff;border-radius:34px;padding:22px 14px 22px;">
     <table border="0" cellpadding="0" cellspacing="0" width="100%"><tr>
       ${stat('60,000+', 'meals sold')}
       ${stat('2 years', 'family run in Stoke-on-Trent')}
       ${stat('UK-wide', 'chilled delivery')}
     </tr></table>
   </td></tr>
-  <tr><td class="pad" align="center" style="background:${G};padding:34px 36px 38px;">
+  <tr><td style="height:12px;line-height:12px;font-size:0;">&nbsp;</td></tr>
+  <tr><td class="pad" align="center" style="background:${G};padding:34px 36px 38px;border-radius:34px;">
     <p style="margin:0 0 16px;font-family:${SERIF};font-weight:bold;font-size:24px;line-height:1.25;color:${C};">{{time_left_headline}}</p>
     ${btn(button)}
     <p style="margin:14px 0 0;font-family:${SANS};font-size:14px;line-height:1.6;color:#dfe6d8;">After 8pm tonight, the next delivery is Sunday&rsquo;s (order by Thursday 8pm).</p>
   </td></tr>
-  <tr><td class="pad" style="background:#ffffff;padding:26px 36px;font-family:${SANS};font-size:15px;line-height:1.7;color:#333333;">
+  <tr><td style="height:12px;line-height:12px;font-size:0;">&nbsp;</td></tr>
+  <tr><td class="pad" style="background:#ffffff;border-radius:34px 34px 0 0;padding:26px 36px;font-family:${SANS};font-size:15px;line-height:1.7;color:#333333;">
     <p style="margin:0;">Hope to feed you soon,<br/><strong>Bukr</strong>, prepcuisines</p>
     <p style="margin:16px 0 0;font-size:12px;line-height:1.6;color:#777777;">${fine}</p>
   </td></tr>
-  <tr><td align="center" style="background:${G};border-radius:0 0 14px 14px;padding:22px 30px;font-family:${SANS};font-size:11px;line-height:1.8;color:rgba(255,255,255,0.75);">
+  <tr><td align="center" style="background:${G};border-radius:0 0 34px 34px;padding:22px 30px;font-family:${SANS};font-size:11px;line-height:1.8;color:rgba(255,255,255,0.75);">
     prepcuisines &middot; 102A Sun Street, Stoke-on-Trent, ST1 4JR<br/><a href="{{unsubscribe_url}}" style="color:#ffffff;">Unsubscribe</a>
   </td></tr>
 </table></td></tr></table></body></html>`
