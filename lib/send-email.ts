@@ -303,7 +303,7 @@ export function buildOrderReceiptEmailHtml(o: {
   // Loyalty milestone note (box 4 free dessert, box 8 free delivery).
   const rewardKind = o.items.find((i) => i.reward)?.reward
   const rewardNote = o.items.some((i) => i.catchup)
-    ? `<p style="margin:0 0 18px;font-family:${SANS};font-size:14px;line-height:1.7;color:${G};background:${CREAM};border-radius:10px;padding:14px 16px;"><strong>Your loyalty rewards are in this box: a free dessert and free delivery, on us.</strong> Thank you for staying with us.</p>`
+    ? `<div style="margin:0 0 18px;font-family:${SANS};color:#ffffff;background:${G};border-radius:10px;padding:16px 18px;"><strong style="display:block;font-size:17px;line-height:1.35;">Free dessert and free delivery on this box</strong><span style="display:block;margin-top:4px;font-size:14px;line-height:1.6;">A thank you for staying with us.</span></div>`
     : rewardKind === 'dessert'
       ? `<p style="margin:0 0 18px;font-family:${SANS};font-size:14px;line-height:1.7;color:${G};background:${CREAM};border-radius:10px;padding:14px 16px;"><strong>This is your 4th box, so there's a free dessert in it, on us.</strong> Thank you for staying with us.</p>`
       : rewardKind === 'free_delivery'

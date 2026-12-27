@@ -538,6 +538,17 @@ export default function CheckoutPage() {
               {order.deliveryDay} delivery · {orderSummary}
             </p>
 
+            {rewardCatchup && (
+              <div style={{ background: '#f5f2ec', color: '#2d3510', borderRadius: 12, padding: '14px 16px', margin: '0 0 20px' }}>
+                <div style={{ fontSize: 18, fontWeight: 700, lineHeight: 1.3 }}>
+                  Free dessert and free delivery
+                </div>
+                <div style={{ fontSize: 15, lineHeight: 1.45, marginTop: 4 }}>
+                  A thank you for staying with us. Already added to this box.
+                </div>
+              </div>
+            )}
+
             {standingDeliveryDay &&
               order.deliveryDay !== standingDeliveryDay &&
               !(deliveriesPerWeek === 2 && order.deliveryDay === secondDeliveryDay) && (
@@ -627,7 +638,7 @@ export default function CheckoutPage() {
             )}
 
             <div className="pc-subscriber-breakdown">
-              <div className="pc-subscriber-tier">{tierLabel}</div>
+              <div className="pc-subscriber-tier">{rewardCatchup && !isDiscounted ? 'Your order' : tierLabel}</div>
               {lineItems.map((item) => (
                 <div className="pc-subscriber-row" key={item.id}>
                   <span>

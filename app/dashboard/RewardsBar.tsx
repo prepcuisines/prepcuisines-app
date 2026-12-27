@@ -11,9 +11,7 @@ export default function RewardsBar({ ordersCompleted, catchup = false }: { order
   const markerPct = (DESSERT_BOX / target) * 100
 
   let message = 'You have reached every reward. Thank you for staying with us.'
-  if (catchup) {
-    message = 'Your next box comes with a free dessert and free delivery. Nothing to claim, it goes on automatically.'
-  } else if (next === 'dessert') {
+  if (next === 'dessert') {
     message =
       boxesToNext === 1
         ? 'Your next box comes with a free dessert.'
@@ -58,7 +56,18 @@ export default function RewardsBar({ ordersCompleted, catchup = false }: { order
           {shown} of {target} boxes
         </div>
       </div>
-      <div style={{ fontSize: 15, lineHeight: 1.45, color: '#4a5340' }}>{message}</div>
+      {catchup ? (
+        <div style={{ background: '#2d3510', color: '#fff', borderRadius: 12, padding: '14px 16px' }}>
+          <div style={{ fontSize: 18, fontWeight: 700, lineHeight: 1.3 }}>
+            Free dessert and free delivery on your next box
+          </div>
+          <div style={{ fontSize: 15, lineHeight: 1.45, marginTop: 4 }}>
+            A thank you for staying with us. It goes on automatically, nothing to claim.
+          </div>
+        </div>
+      ) : (
+        <div style={{ fontSize: 15, lineHeight: 1.45, color: '#4a5340' }}>{message}</div>
+      )}
       <div
         role="progressbar"
         aria-valuemin={0}
