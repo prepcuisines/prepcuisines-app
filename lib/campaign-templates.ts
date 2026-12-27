@@ -2,7 +2,11 @@
 // email with two placeholders filled per recipient:
 //   {{first_name}}      - recipient's first name, or "Me" if unknown
 //   {{unsubscribe_url}} - signed one-click unsubscribe link
+//   {{time_left}}       - "9 hours" / "1 hour" until the Wednesday cutoff (Sunday 8pm), at send time
+//   {{time_left_headline}} - "Less than 9 hours left" (or the plain deadline if it isn't cutoff day)
 // To add a new campaign, add an entry here.
+
+import { timeLeftText } from './cutoff-time'
 
 export type CampaignTemplate = {
   key: string
@@ -103,7 +107,116 @@ const saleLeads = (o: { preheader: string; kicker: string; headline: string; int
 </table></td></tr></table></body></html>`
 }
 
+// Cutoff-day emails (Sunday = last orders for Wednesday delivery). The clock
+// line is filled in at send time, so sending at 11am says "Less than 9 hours
+// left" and sending at 7pm says "Less than 1 hour left".
+const cutoffSale = (o: { audience: 'leads' | 'subscribers'; preheader: string; title: string }) => {
+  const leads = o.audience === 'leads'
+  const G = '#1a2e1a', C = '#f5f0e8', R = '#c4161c', GOLD = '#c9a84c'
+  const SERIF = "Georgia,'Times New Roman',serif", SANS = 'Helvetica,Arial,sans-serif'
+  const SITE = 'https://www.prepcuisines.co.uk', MENU = 'https://prepcuisines.co.uk/menu'
+  const btn = (label: string) => `<table border="0" cellpadding="0" cellspacing="0" align="center"><tr><td align="center" style="background:${R};border-radius:40px;"><a href="${MENU}" style="display:inline-block;padding:18px 42px;font-family:${SANS};font-size:17px;font-weight:800;color:#ffffff;text-decoration:none;">${label}</a></td></tr></table>`
+  const dish = (img: string, name: string, line: string) => `<td class="dish" valign="top" width="50%" style="padding:0 7px 14px;"><a href="${MENU}" style="text-decoration:none;"><table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#ffffff;border-radius:12px;overflow:hidden;"><tr><td style="line-height:0;"><img alt="${name}" src="${SITE}/${img}" width="255" style="display:block;width:100%;height:auto;border:0;"/></td></tr><tr><td align="center" style="padding:12px 10px 16px;"><p style="margin:0 0 3px;font-family:${SANS};font-size:15px;font-weight:800;line-height:1.3;color:${G};">${name}</p><p style="margin:0;font-family:${SANS};font-size:13px;color:#666666;">${line}</p></td></tr></table></a></td>`
+  const perk = (t: string) => `<tr><td width="30" valign="top" style="padding:0 0 14px;font-family:${SANS};font-size:20px;line-height:1.3;color:${GOLD};">&#10003;</td><td valign="top" style="padding:2px 0 14px;font-family:${SANS};font-size:16px;line-height:1.5;color:${C};">${t}</td></tr>`
+  const stat = (n: string, l: string) => `<td align="center" valign="top" width="33%" style="padding:0 4px;"><p style="margin:0;font-family:${SERIF};font-weight:bold;font-size:28px;line-height:1.1;color:${G};">${n}</p><p style="margin:4px 0 0;font-family:${SANS};font-size:12px;line-height:1.35;color:#666666;">${l}</p></td>`
+
+  const offerBig = leads ? '50% off' : '20% off'
+  const offerLine = leads ? 'your first order' : 'every order, as a subscriber'
+  const plusLine = leads ? 'Plus 20% off your next 5 orders' : 'Skip or change any week. Nothing to set up.'
+  const intro = leads
+    ? 'Hey {{first_name}}, our biggest sale ever is still on, but this week&rsquo;s Wednesday delivery closes tonight. Miss the cut-off and your first box won&rsquo;t arrive until the following Sunday.'
+    : 'Hey {{first_name}}, this is your reminder that Wednesday&rsquo;s delivery closes tonight. Miss the cut-off and your next box won&rsquo;t arrive until the following Sunday.'
+  const button = leads ? 'Get 50% off now' : 'Choose my meals'
+  const W = (t: string) => `<strong style="color:#ffffff;">${t}</strong>`
+  const perks = leads
+    ? [
+        `${W('50% off your first order.')} No code. It comes off at checkout.`,
+        `${W('20% off your next 5 orders')} once you subscribe.`,
+        `${W('Chef-made, delivered chilled')} anywhere in the UK.`,
+        `${W('Skip or cancel any week.')} No contract.`,
+      ]
+    : [
+        `${W('20% off every order')} while you&rsquo;re subscribed.`,
+        `${W('New dishes each week.')} 25+ to choose from.`,
+        `${W('Skip or change any week')} up to the cut-off.`,
+        `${W('Next after tonight?')} Sunday delivery: order by Thursday 8pm.`,
+      ]
+  const fine = leads
+    ? '50% off is for new customers, off your first Subscribe and save order placed before 8pm on Thursday 7 January 2027. Your plan then renews weekly with 20% off your next 5 orders, until you skip or cancel. Wednesday delivery: order by Sunday 8pm.'
+    : 'Wednesday delivery: order by Sunday 8pm. Sunday delivery: order by Thursday 8pm. Your plan renews weekly until you skip or cancel.'
+
+  return `<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
+<title>${o.title}</title>
+<style>@media only screen and (max-width:560px){.pad{padding-left:22px !important;padding-right:22px !important;}.big{font-size:60px !important;}.clock{font-size:14px !important;}.dish{padding:0 5px 12px !important;}.h1{font-size:28px !important;}}</style></head>
+<body style="margin:0;padding:0;background:${C};">
+<div style="display:none;max-height:0;overflow:hidden;">${o.preheader}</div>
+<table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:${C};"><tr><td align="center" style="padding:16px 10px;">
+<table border="0" cellpadding="0" cellspacing="0" width="600" style="max-width:600px;width:100%;">
+  <tr><td align="center" style="background:${G};border-radius:14px 14px 0 0;padding:28px 30px 4px;"><img alt="prepcuisines" src="${SITE}/logo-email.png" width="150" style="display:block;height:auto;margin:0 auto;border:0;"/></td></tr>
+  <tr><td class="pad" align="center" style="background:${G};padding:20px 36px 34px;">
+    <table border="0" cellpadding="0" cellspacing="0" align="center"><tr><td class="clock" style="background:${R};border-radius:30px;padding:9px 20px;font-family:${SANS};font-size:15px;font-weight:800;letter-spacing:.03em;color:#ffffff;">{{time_left_headline}} to order for Wednesday</td></tr></table>
+    <p class="big" style="margin:22px 0 0;font-family:${SERIF};font-weight:bold;font-size:78px;line-height:1;color:${C};">${offerBig}</p>
+    <h1 class="h1" style="margin:4px 0 8px;font-family:${SERIF};font-weight:normal;font-size:32px;line-height:1.2;color:${C};">${offerLine}</h1>
+    <p style="margin:0 0 20px;font-family:${SANS};font-size:16px;font-weight:700;line-height:1.5;color:${GOLD};">${plusLine}</p>
+    <p style="margin:0 0 26px;font-family:${SANS};font-size:16px;line-height:1.6;color:#dfe6d8;">${intro}</p>
+    ${btn(button)}
+    <p style="margin:14px 0 0;font-family:${SANS};font-size:14px;font-weight:700;color:${C};">Orders close tonight at 8pm</p>
+  </td></tr>
+  <tr><td style="line-height:0;"><a href="${MENU}"><img alt="prepcuisines meals in their pots" src="${SITE}/email-sale-bowls.jpg" width="600" style="display:block;width:100%;height:auto;border:0;"/></a></td></tr>
+  <tr><td class="pad" style="background:${G};padding:32px 36px 14px;">
+    <p style="margin:0 0 20px;font-family:${SERIF};font-weight:bold;font-size:25px;line-height:1.25;color:${C};">${leads ? 'What you get' : 'Your subscriber perks'}</p>
+    <table border="0" cellpadding="0" cellspacing="0" width="100%">${perks.map(perk).join('')}</table>
+  </td></tr>
+  <tr><td style="background:${C};padding:32px 14px 14px;">
+    <p style="margin:0 0 18px;text-align:center;font-family:${SERIF};font-weight:bold;font-size:25px;line-height:1.2;color:${G};">On the menu this week</p>
+    <table border="0" cellpadding="0" cellspacing="0" width="100%"><tr>
+      ${dish('email-dish-rigatoni.jpg', 'Peri Rosa Chicken Rigatoni', '50g protein, 528 calories')}
+      ${dish('email-dish-butterchicken.jpg', 'Butter Chicken With Rice', '77g protein, 832 calories')}
+    </tr><tr>
+      ${dish('email-dish-cajun.jpg', 'Cajun Chicken Pasta with Broccoli', '59g protein, 541 calories')}
+      ${dish('email-pancakes.jpg', 'Protein Pancakes', 'Breakfast, ready in 2 minutes')}
+    </tr></table>
+  </td></tr>
+  <tr><td class="pad" style="background:#ffffff;padding:30px 24px 28px;">
+    <table border="0" cellpadding="0" cellspacing="0" width="100%"><tr>
+      ${stat('60,000+', 'meals sold')}
+      ${stat('2 years', 'family run in Stoke-on-Trent')}
+      ${stat('UK-wide', 'chilled delivery')}
+    </tr></table>
+  </td></tr>
+  <tr><td class="pad" align="center" style="background:${G};padding:34px 36px 38px;">
+    <p style="margin:0 0 16px;font-family:${SERIF};font-weight:bold;font-size:24px;line-height:1.25;color:${C};">{{time_left_headline}}</p>
+    ${btn(button)}
+    <p style="margin:14px 0 0;font-family:${SANS};font-size:14px;line-height:1.6;color:#dfe6d8;">After 8pm tonight, the next delivery is Sunday&rsquo;s (order by Thursday 8pm).</p>
+  </td></tr>
+  <tr><td class="pad" style="background:#ffffff;padding:26px 36px;font-family:${SANS};font-size:15px;line-height:1.7;color:#333333;">
+    <p style="margin:0;">Hope to feed you soon,<br/><strong>Bukr</strong>, prepcuisines</p>
+    <p style="margin:16px 0 0;font-size:12px;line-height:1.6;color:#777777;">${fine}</p>
+  </td></tr>
+  <tr><td align="center" style="background:${G};border-radius:0 0 14px 14px;padding:22px 30px;font-family:${SANS};font-size:11px;line-height:1.8;color:rgba(255,255,255,0.75);">
+    prepcuisines &middot; 102A Sun Street, Stoke-on-Trent, ST1 4JR<br/><a href="{{unsubscribe_url}}" style="color:#ffffff;">Unsubscribe</a>
+  </td></tr>
+</table></td></tr></table></body></html>`
+}
+
 export const CAMPAIGN_TEMPLATES: CampaignTemplate[] = [
+  {
+    key: 'new-year-sale-cutoff-leads',
+    name: 'New Year Sale cut-off day: hours left for Wednesday, 50% off (leads)',
+    defaultSubject: '{{first_name}}, {{time_left_headline}} for 50% off + Wednesday delivery',
+    intendedFor: 'not_subscribed',
+    nameFallback: 'there',
+    html: cutoffSale({ audience: 'leads', title: '50% off, Wednesday orders close tonight', preheader: '50% off your first order. Wednesday delivery closes at 8pm tonight.' }),
+  },
+  {
+    key: 'new-year-sale-cutoff-subscribers',
+    name: 'Cut-off day: hours left for Wednesday delivery (subscribers)',
+    defaultSubject: '{{first_name}}, {{time_left_headline}} to order for Wednesday',
+    intendedFor: 'subscribers',
+    nameFallback: 'there',
+    html: cutoffSale({ audience: 'subscribers', title: 'Wednesday orders close tonight', preheader: 'Wednesday delivery closes at 8pm tonight. After that, your next box is Sunday.' }),
+  },
   {
     key: 'new-year-sale-launch-leads',
     name: 'New Year Sale starts: 50% off first order (leads)',
@@ -2193,6 +2306,10 @@ function firstNameOf(name?: string | null) {
 // is dropped and the rest starts with a capital letter.
 export function renderCampaignSubject(subject: string, firstName?: string | null) {
   const first = firstNameOf(firstName)
+  const left = timeLeftText()
+  subject = subject
+    .split('{{time_left_headline}}').join(left.headline.toLowerCase())
+    .split('{{time_left}}').join(left.short || 'today')
   if (first) return subject.split('{{first_name}}').join(first)
   const s = subject.replace(/\{\{first_name\}\},?\s*/g, '').trim()
   return s.charAt(0).toUpperCase() + s.slice(1)
@@ -2204,7 +2321,10 @@ export function renderCampaignHtml(
   nameFallback = 'Me'
 ) {
   const first = firstNameOf(vars.firstName) || nameFallback
+  const left = timeLeftText()
   return html
     .split('{{first_name}}').join(escapeHtml(first))
     .split('{{unsubscribe_url}}').join(vars.unsubscribeUrl)
+    .split('{{time_left_headline}}').join(left.headline)
+    .split('{{time_left}}').join(left.short || 'today')
 }
