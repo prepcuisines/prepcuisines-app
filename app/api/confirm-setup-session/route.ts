@@ -6,6 +6,7 @@ import { createClient } from '@supabase/supabase-js'
 import { sendPaymentFailedEmailToCustomer, sendOrderConfirmationEmailToCustomer } from '@/lib/send-email'
 import { offerAdjustedPrice } from '@/lib/new-customer-offer'
 import { LOCAL_DELIVERY_FEE, NATIONWIDE_DELIVERY_FEE } from '@/lib/delivery-fee'
+import { applyMilestoneReward, fetchWindowItems, hasRewardCatchup, type OrderLine } from '@/lib/milestone-rewards'
 import { localOnlyBlock } from '@/lib/local-only'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
@@ -193,11 +194,19 @@ export async function GET(req: NextRequest) {
 
     const normalisedPostcode = (profile.postcode || '').trim().toUpperCase().replace(/\s/g, '')
     const isStokeOnTrent = normalisedPostcode.startsWith('ST')
-    const deliveryFee = isStokeOnTrent ? LOCAL_DELIVERY_FEE : NATIONWIDE_DELIVERY_FEE
+    const normalDeliveryFee = isStokeOnTrent ? LOCAL_DELIVERY_FEE : NATIONWIDE_DELIVERY_FEE
+    // Same loyalty rewards as /api/charge-existing-order.
+    const milestone = applyMilestoneReward({
+      ordersCompleted,
+      normalDeliveryFee,
+      windowItems: await fetchWindowItems(supabase, matchedWindowId),
+      catchup: await hasRewardCatchup(supabase, userId),
+    })
+    const deliveryFee = milestone.deliveryFee
 
     const totalAmount = Math.round((foodTotal + deliveryFee) * 100)
 
-    const orderItemsSnapshot = items.map((item) => {
+    const orderItemsSnapshot: OrderLine[] = items.map((item) => {
       const itemRate = item.discount_exempt ? 1 : rate
       return {
         name: item.name,
@@ -205,8 +214,9 @@ export async function GET(req: NextRequest) {
         qty: mealQty[item.id] || breakfastQty[item.id] || dessertQty[item.id] || 0,
       }
     })
+    orderItemsSnapshot.push(...milestone.extraLines)
     // Stored with an explicit Delivery line so items add up to the total.
-    const savedItems = [...orderItemsSnapshot, { name: 'Delivery', price: deliveryFee, qty: 1 }]
+    const savedItems = [...orderItemsSnapshot, milestone.deliveryLine]
 
     let paymentIntent: Stripe.PaymentIntent
     try {

@@ -4,14 +4,16 @@ import { DELIVERY_BOX, DESSERT_BOX, rewardProgress } from '@/lib/milestone-rewar
 
 // Loyalty progress: one bar with a marker at box 4 (free dessert) and box 8
 // (free delivery). Progress comes straight from orders_completed.
-export default function RewardsBar({ ordersCompleted }: { ordersCompleted: number }) {
+export default function RewardsBar({ ordersCompleted, catchup = false }: { ordersCompleted: number; catchup?: boolean }) {
   const { boxes, target, next, boxesToNext } = rewardProgress(ordersCompleted)
   const shown = Math.min(boxes, target)
   const pct = (shown / target) * 100
   const markerPct = (DESSERT_BOX / target) * 100
 
   let message = 'You have reached every reward. Thank you for staying with us.'
-  if (next === 'dessert') {
+  if (catchup) {
+    message = 'Your next box comes with a free dessert and free delivery. Nothing to claim, it goes on automatically.'
+  } else if (next === 'dessert') {
     message =
       boxesToNext === 1
         ? 'Your next box comes with a free dessert.'

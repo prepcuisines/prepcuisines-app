@@ -10,7 +10,7 @@ import { hasAdConsent } from '@/lib/consentServer'
 import { sendMetaConversionEvent } from '@/lib/metaConversionsApi'
 import { offerAdjustedPrice } from '@/lib/new-customer-offer'
 import { LOCAL_DELIVERY_FEE, NATIONWIDE_DELIVERY_FEE } from '@/lib/delivery-fee'
-import { applyMilestoneReward, fetchWindowItems } from '@/lib/milestone-rewards'
+import { applyMilestoneReward, fetchWindowItems, hasRewardCatchup } from '@/lib/milestone-rewards'
 import { localOnlyBlock } from '@/lib/local-only'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
@@ -207,6 +207,7 @@ export async function POST(req: NextRequest) {
       ordersCompleted,
       normalDeliveryFee,
       windowItems: await fetchWindowItems(supabase, matchedWindowId),
+      catchup: await hasRewardCatchup(supabase, userId),
     })
     const deliveryFee = milestone.deliveryFee
 

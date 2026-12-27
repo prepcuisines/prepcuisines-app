@@ -6,7 +6,7 @@ import { createClient } from '@supabase/supabase-js'
 import { sendPaymentFailedEmailToCustomer, sendOrderConfirmationEmailToCustomer, sendAdminAlertEmail } from '@/lib/send-email'
 import { klaviyoTrackEvent } from '@/lib/klaviyo'
 import { LOCAL_DELIVERY_FEE, NATIONWIDE_DELIVERY_FEE, isStokePostcode } from '@/lib/delivery-fee'
-import { applyMilestoneReward } from '@/lib/milestone-rewards'
+import { applyMilestoneReward, hasRewardCatchup } from '@/lib/milestone-rewards'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
 
@@ -333,6 +333,7 @@ export async function POST(req: NextRequest) {
           ordersCompleted,
           normalDeliveryFee,
           windowItems: (windowItems || []).map((wi: any) => wi.menu_items).filter(Boolean),
+          catchup: await hasRewardCatchup(supabase, sub.id),
         })
         const deliveryFee = milestone.deliveryFee
 

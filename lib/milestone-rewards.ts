@@ -22,6 +22,8 @@ export type OrderLine = {
   qty: number
   /** Marks a line that is a loyalty reward (free). */
   reward?: RewardKind
+  /** Set when the reward came from the one-off catch-up (see hasRewardCatchup). */
+  catchup?: true
   /** Normal price before the reward made it free (for display only). */
   was?: number
 }
@@ -56,8 +58,21 @@ export function applyMilestoneReward(args: {
   ordersCompleted: number
   normalDeliveryFee: number
   windowItems: WindowItem[]
+  /** One-off catch-up: free dessert AND free delivery on this box. */
+  catchup?: boolean
 }): MilestoneResult {
   const { ordersCompleted, normalDeliveryFee, windowItems } = args
+  if (args.catchup) {
+    const dessert = pickFreeDessert(windowItems)
+    return {
+      reward: 'free_delivery',
+      deliveryFee: 0,
+      extraLines: dessert?.name
+        ? [{ name: dessert.name, price: 0, qty: 1, reward: 'dessert', catchup: true }]
+        : [],
+      deliveryLine: { name: 'Delivery', price: 0, qty: 1, reward: 'free_delivery', catchup: true, was: normalDeliveryFee },
+    }
+  }
   let reward = rewardForBox(Math.max(0, ordersCompleted) + 1)
   const extraLines: OrderLine[] = []
 
@@ -91,6 +106,22 @@ export async function fetchWindowItems(supabase: any, windowId: string | null | 
   return (data || [])
     .map((r: any) => (Array.isArray(r.menu_items) ? r.menu_items[0] : r.menu_items))
     .filter((m: any) => m && m.active !== false)
+}
+
+/**
+ * Does this customer have an unused one-off catch-up? (Loyal customers who
+ * were already past box 8 when rewards launched.) Marking it used, and giving
+ * it back if the order is cancelled, happens in the database - see
+ * supabase/reward_catchups.sql. Any problem reading it means a normal order.
+ */
+export async function hasRewardCatchup(supabase: any, customerId: string): Promise<boolean> {
+  const { data, error } = await supabase
+    .from('reward_catchups')
+    .select('customer_id')
+    .eq('customer_id', customerId)
+    .is('used_at', null)
+    .maybeSingle()
+  return !error && !!data
 }
 
 /** For the account-page progress bar. */

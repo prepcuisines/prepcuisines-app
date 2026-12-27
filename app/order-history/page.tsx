@@ -9,6 +9,7 @@ type OrderItem = {
   price: number
   qty: number
   reward?: string
+  catchup?: boolean
   was?: number
 }
 
@@ -282,7 +283,9 @@ export default function OrderHistoryPage() {
                         margin: '12px 0 4px',
                       }}
                     >
-                      {order.items.some((i) => i.reward === 'dessert')
+                      {order.items.some((i) => i.catchup)
+                        ? 'Your loyalty rewards are in this box: a free dessert and free delivery. Thank you for staying with us.'
+                        : order.items.some((i) => i.reward === 'dessert')
                         ? 'This was your 4th box, with a free dessert on us. Thank you for staying with us.'
                         : 'This was your 8th box, with free delivery. Thank you for staying with us.'}
                     </div>
@@ -305,7 +308,7 @@ export default function OrderHistoryPage() {
                                   fontWeight: 700,
                                 }}
                               >
-                                {item.reward === 'dessert' ? 'Free, 4th box' : 'Free, 8th box'}
+                                {item.catchup ? 'Free' : item.reward === 'dessert' ? 'Free, 4th box' : 'Free, 8th box'}
                               </span>
                             )}
                           </span>

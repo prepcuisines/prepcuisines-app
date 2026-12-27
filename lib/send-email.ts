@@ -157,7 +157,7 @@ export async function sendPaymentFailedEmailToCustomer(
   )
 }
 
-type OrderConfirmationItem = { name: string; price: number; qty: number; reward?: string; was?: number }
+type OrderConfirmationItem = { name: string; price: number; qty: number; reward?: string; was?: number; catchup?: boolean }
 
 function orderTypeLabel(orderType: string, isSubscribed: boolean) {
   if (orderType === 'payg_order') return 'Pay As You Go order'
@@ -302,8 +302,9 @@ export function buildOrderReceiptEmailHtml(o: {
 
   // Loyalty milestone note (box 4 free dessert, box 8 free delivery).
   const rewardKind = o.items.find((i) => i.reward)?.reward
-  const rewardNote =
-    rewardKind === 'dessert'
+  const rewardNote = o.items.some((i) => i.catchup)
+    ? `<p style="margin:0 0 18px;font-family:${SANS};font-size:14px;line-height:1.7;color:${G};background:${CREAM};border-radius:10px;padding:14px 16px;"><strong>Your loyalty rewards are in this box: a free dessert and free delivery, on us.</strong> Thank you for staying with us.</p>`
+    : rewardKind === 'dessert'
       ? `<p style="margin:0 0 18px;font-family:${SANS};font-size:14px;line-height:1.7;color:${G};background:${CREAM};border-radius:10px;padding:14px 16px;"><strong>This is your 4th box, so there's a free dessert in it, on us.</strong> Thank you for staying with us.</p>`
       : rewardKind === 'free_delivery'
         ? `<p style="margin:0 0 18px;font-family:${SANS};font-size:14px;line-height:1.7;color:${G};background:${CREAM};border-radius:10px;padding:14px 16px;"><strong>This is your 8th box, so your delivery is free.</strong> Thank you for staying with us.</p>`

@@ -9,6 +9,7 @@ import { offerAdjustedPrice } from '@/lib/new-customer-offer'
 import { firstOrderRate, isNewYearSale, SALE_FIRST_ORDER_PERCENT, SALE_ENDS_LABEL } from '@/lib/first-order-offer'
 import { discountRate, isPromoActive } from '@/lib/discount-rate'
 import { LOCAL_DELIVERY_FEE, NATIONWIDE_DELIVERY_FEE } from '@/lib/delivery-fee'
+import { hasRewardCatchup, rewardForBox } from '@/lib/milestone-rewards'
 
 type OrderData = {
   windowId: string
@@ -70,6 +71,7 @@ export default function CheckoutPage() {
   const [unfinishedSignupUserId, setUnfinishedSignupUserId] = useState<string | null>(null)
   const [permanentRate, setPermanentRate] = useState<number | null>(null)
   const [permanentPercent, setPermanentPercent] = useState(0)
+  const [rewardCatchup, setRewardCatchup] = useState(false)
   const [unfinishedSignupEmail, setUnfinishedSignupEmail] = useState<string | null>(null)
 
   useEffect(() => {
@@ -94,6 +96,7 @@ export default function CheckoutPage() {
       // (e.g. cancelled out of Stripe before paying) gets mistaken for one
       // and wrongly offered the loyalty rate instead of their real first-order rate.
       if (profile.subscription_status === 'active' && (profile.orders_completed || 0) > 0) {
+        setRewardCatchup(await hasRewardCatchup(supabase, data.user.id))
         setSubscriberUserId(data.user.id)
         setStandingDeliveryDay(profile.standing_delivery_day)
         setSecondDeliveryDay(profile.second_delivery_day)
@@ -475,7 +478,9 @@ export default function CheckoutPage() {
       0,
     )
     const normalisedPostcode = subscriberPostcode.trim().toUpperCase().replace(/\s/g, '')
-    const subDeliveryFee = normalisedPostcode.startsWith('ST') ? LOCAL_DELIVERY_FEE : NATIONWIDE_DELIVERY_FEE
+    // Matches what the server charges: free on box 8 or with the catch-up.
+    const freeDelivery = rewardCatchup || rewardForBox(subscriberOrdersCompleted + 1) === 'free_delivery'
+    const subDeliveryFee = freeDelivery ? 0 : normalisedPostcode.startsWith('ST') ? LOCAL_DELIVERY_FEE : NATIONWIDE_DELIVERY_FEE
     const total = foodTotal + subDeliveryFee
     const discountedOrdersRemaining = Math.max(0, 6 - subscriberOrdersCompleted)
     const permanentIsBest = hasPermanent && rate === 1 - permanentPercent / 100
@@ -638,9 +643,15 @@ export default function CheckoutPage() {
                   </span>
                 </div>
               ))}
+              {rewardCatchup && (
+                <div className="pc-subscriber-row">
+                  <span>Loyalty dessert</span>
+                  <span>Free</span>
+                </div>
+              )}
               <div className="pc-subscriber-row">
                 <span>Delivery</span>
-                <span>£{subDeliveryFee.toFixed(2)}</span>
+                <span>{freeDelivery ? 'Free' : `£${subDeliveryFee.toFixed(2)}`}</span>
               </div>
               <div className="pc-subscriber-row pc-subscriber-total">
                 <span>Total charged today</span>

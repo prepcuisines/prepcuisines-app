@@ -129,7 +129,7 @@ export async function POST(req: Request) {
   // The free milestone dessert (a £0 line) must stay out of the rate
   // inference or it would drag the rate down and mis-price the whole order.
   const freeLine = snapshot.find((l: any) => l?.reward === 'dessert' && l.qty > 0) as
-    | { name: string; price: number; qty: number }
+    | { name: string; price: number; qty: number; catchup?: boolean }
     | undefined
   let paidSum = 0
   let menuSum = 0
@@ -270,13 +270,13 @@ export async function POST(req: Request) {
       // total_amount after an edit.
       items: [
         ...newItems,
-        ...(freeLine ? [{ name: freeLine.name, price: 0, qty: freeLine.qty, reward: 'dessert' }] : []),
+        ...(freeLine ? [{ name: freeLine.name, price: 0, qty: freeLine.qty, reward: 'dessert', ...(freeLine.catchup ? { catchup: true } : {}) }] : []),
         {
           name: 'Delivery',
           price: deliveryFee,
           qty: 1,
           ...((existingDelivery as any)?.reward
-            ? { reward: (existingDelivery as any).reward, was: (existingDelivery as any).was }
+            ? { reward: (existingDelivery as any).reward, was: (existingDelivery as any).was, ...((existingDelivery as any).catchup ? { catchup: true } : {}) }
             : {}),
         },
       ],
