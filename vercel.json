@@ -35,6 +35,10 @@
         {
             "path": "/api/cron/save-missed-orders",
             "schedule": "*/15 * * * *"
+        },
+        {
+            "path": "/api/cron/send-reward-emails",
+            "schedule": "*/15 9-17 * * *"
         }
     ]
 }

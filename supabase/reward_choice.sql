@@ -2,6 +2,10 @@
 --    wasn't ticked (or was left out of an auto-filled box) is kept for later.
 alter table public.reward_catchups add column if not exists dessert_used_at timestamptz;
 
+-- Anyone who has already cancelled loses an unused reward.
+delete from public.reward_catchups r using public.customer_profiles p
+where p.id = r.customer_id and p.subscription_status = 'cancelled';
+
 -- Anyone whose dessert already went out before this change has used it.
 update public.reward_catchups r set dessert_used_at = now()
 where r.dessert_used_at is null and exists (
