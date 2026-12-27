@@ -62,7 +62,7 @@ export default function RewardsBar({ ordersCompleted, catchup = false }: { order
             Free dessert and free delivery on your next box
           </div>
           <div style={{ fontSize: 15, lineHeight: 1.45, marginTop: 4 }}>
-            A thank you for staying with us. It goes on automatically, nothing to claim.
+            A thank you for staying with us. Automatically added to your order.
           </div>
         </div>
       ) : (
