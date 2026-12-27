@@ -1,5 +1,5 @@
 import Stripe from 'stripe'
-import { recordPaidSession } from '@/lib/record-paid-session'
+import { recordPaidSession, PAID_SESSION_EXPAND } from '@/lib/record-paid-session'
 import { finalizeExtrasSession } from '@/lib/extras'
 import { sendAdminAlertEmail } from '@/lib/send-email'
 
@@ -38,7 +38,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const session = await stripe.checkout.sessions.retrieve(sessionId, { expand: ['payment_intent'] })
+    const session = await stripe.checkout.sessions.retrieve(sessionId, { expand: PAID_SESSION_EXPAND })
 
     if (session.metadata?.type === 'extras') {
       const extras = await finalizeExtrasSession(sessionId)

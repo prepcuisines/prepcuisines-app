@@ -4,6 +4,7 @@ import { sendOrderConfirmationEmailToCustomer, sendAdminAlertEmail } from '@/lib
 import { klaviyoTrackEvent } from '@/lib/klaviyo'
 import { sendMetaConversionEvent } from '@/lib/metaConversionsApi'
 import { postcodeFromStripeSession } from '@/lib/order-address'
+import { closeOtherCheckouts } from '@/lib/checkout-guard'
 
 // Turns a paid Stripe checkout into an order. Called from two places:
 //   1. the Stripe webhook (app/api/webhooks/stripe), which runs even if the
@@ -19,6 +20,8 @@ const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.SUPABASE_SERVICE_ROLE_KEY!
 )
+
+export const PAID_SESSION_EXPAND = ['payment_intent.latest_charge']
 
 export type RecordResult =
   | 'recorded' // this call saved the order
@@ -87,10 +90,16 @@ async function notify(label: string, job: () => Promise<unknown>) {
 }
 
 export async function recordPaidSession(
-  session: Stripe.Checkout.Session, // retrieved with payment_intent expanded
+  session: Stripe.Checkout.Session, // retrieved with PAID_SESSION_EXPAND
   opts: { adConsent?: boolean } = {}
 ): Promise<RecordResult> {
-  if (!isSessionPaid(session)) return 'ignored'
+  // No order without money: a real payment, for a real amount, that Stripe says
+  // has gone through and that hasn't since been fully refunded.
+  if (session.mode !== 'payment' || session.payment_status !== 'paid' || !session.amount_total) return 'ignored'
+  const intent = typeof session.payment_intent === 'string' ? null : session.payment_intent
+  const charge = typeof intent?.latest_charge === 'string' ? null : intent?.latest_charge
+  if (charge?.refunded) return 'ignored'
+
   const isSubscribe = session.metadata?.payMode === 'subscribe' && !!session.metadata?.userId
   const isPayg = session.metadata?.payMode === 'full'
   if (!isSubscribe && !isPayg) return 'ignored'
@@ -277,6 +286,14 @@ async function recordSubscribeOrder(session: Stripe.Checkout.Session, adConsent:
     // ...or they already have a different order for the same delivery.
     if (!claimed) return (await orderExistsForSession(sessionId)) ? 'already' : 'conflict'
     order = claimed
+  }
+
+  // Any other tab they left open for this delivery can no longer be paid.
+  const customerId = typeof session.customer === 'string' ? session.customer : session.customer?.id
+  if (customerId) {
+    await notify('closing other checkouts', () =>
+      closeOtherCheckouts(stripe, customerId, { windowId, deliveryDay }, sessionId)
+    )
   }
 
   if (shipProfile?.email) {

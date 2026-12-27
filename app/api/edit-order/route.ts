@@ -47,7 +47,7 @@ export async function POST(req: Request) {
   const { data: order } = await supabase
     .from('customer_window_orders')
     .select(
-      'id, customer_id, order_number, ship_full_name, ship_email, status, created_at, items, total_amount, ship_postcode, stripe_session_id, stripe_payment_intent_id, fulfilled, cancelled, menu_window_id, menu_windows(cutoff_datetime)'
+      'id, customer_id, order_number, ship_full_name, ship_email, status, created_at, items, total_amount, ship_postcode, stripe_session_id, stripe_payment_intent_id, fulfilled, cancelled, edited_at, menu_window_id, menu_windows(cutoff_datetime)'
     )
     .eq('id', orderId)
     .maybeSingle()
@@ -181,6 +181,33 @@ export async function POST(req: Request) {
   const oldTotal = Math.round((order.total_amount || 0) * 100) / 100
   const deltaPence = Math.round((newTotal - oldTotal) * 100)
 
+  // One edit at a time. Claiming the order before any money moves means a
+  // double tap can't charge (or refund) the same change twice. The claim is
+  // undone if the change is refused, and lapses by itself after 30 seconds.
+  const previousEdit = (order as any).edited_at as string | null
+  if (previousEdit && Date.now() - new Date(previousEdit).getTime() < 30 * 1000) {
+    return NextResponse.json(
+      { error: 'Your last change is still being saved. Please wait a few seconds, refresh and check your order.' },
+      { status: 409 }
+    )
+  }
+  const claim = supabase
+    .from('customer_window_orders')
+    .update({ edited_at: new Date().toISOString() })
+    .eq('id', order.id)
+  const { data: claimed, error: claimError } = await (previousEdit
+    ? claim.eq('edited_at', previousEdit)
+    : claim.is('edited_at', null)
+  ).select('id')
+  if (claimError || !claimed?.length) {
+    return NextResponse.json(
+      { error: 'This order is already being changed. Please refresh and check it before trying again.' },
+      { status: 409 }
+    )
+  }
+  const releaseClaim = () =>
+    supabase.from('customer_window_orders').update({ edited_at: previousEdit }).eq('id', order.id)
+
   let settlement: string = 'no_change'
   if (deltaPence > 0) {
     // Charge the difference to the saved card.
@@ -190,6 +217,7 @@ export async function POST(req: Request) {
       .eq('id', user.id)
       .maybeSingle()
     if (!profile?.stripe_customer_id || !profile?.stripe_payment_method_id) {
+      await releaseClaim()
       return NextResponse.json(
         {
           error:
@@ -199,7 +227,7 @@ export async function POST(req: Request) {
       )
     }
     try {
-      await stripe.paymentIntents.create({
+      const extra = await stripe.paymentIntents.create({
         amount: deltaPence,
         currency: 'gbp',
         customer: profile.stripe_customer_id,
@@ -209,8 +237,10 @@ export async function POST(req: Request) {
         description: `prepcuisines order edit \u2014 additional ${(deltaPence / 100).toFixed(2)} GBP`,
         metadata: { order_id: order.id, kind: 'order_edit_extra' },
       })
+      if (extra.status !== 'succeeded') throw new Error(`Payment status: ${extra.status}`)
       settlement = 'charged'
     } catch {
+      await releaseClaim()
       return NextResponse.json(
         { error: 'The extra payment didn\u2019t go through \u2014 your order is unchanged.' },
         { status: 402 }
@@ -236,6 +266,7 @@ export async function POST(req: Request) {
       }
     }
     if (!piId) {
+      await releaseClaim()
       return NextResponse.json(
         {
           error:

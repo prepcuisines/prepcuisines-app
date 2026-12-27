@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
 import { buildPurchaseConversion } from '@/lib/purchaseConversion'
 import { hasAdConsent } from '@/lib/consentServer'
-import { isSessionPaid, recordPaidSession } from '@/lib/record-paid-session'
+import { isSessionPaid, recordPaidSession, PAID_SESSION_EXPAND } from '@/lib/record-paid-session'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
 
@@ -15,7 +15,7 @@ export async function GET(req: NextRequest) {
   }
   try {
     const session = await stripe.checkout.sessions.retrieve(sessionId, {
-      expand: ['payment_intent'],
+      expand: PAID_SESSION_EXPAND,
     })
     const paid = isSessionPaid(session)
 

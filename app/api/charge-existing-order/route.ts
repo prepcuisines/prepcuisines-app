@@ -239,6 +239,21 @@ export async function POST(req: NextRequest) {
       )
     }
 
+    // A double tap (or two tabs) sends two requests that both see "no order
+    // yet". They share this key, so Stripe only ever takes one payment. Each
+    // decline logs a failure row, which changes the key, so a genuine retry
+    // after a decline still works.
+    let idempotencyKey: string | undefined
+    if (matchedWindowId) {
+      const { count, error: countError } = await supabase
+        .from('payment_failures')
+        .select('id', { count: 'exact', head: true })
+        .eq('customer_id', userId)
+        .eq('menu_window_id', matchedWindowId)
+      if (countError) throw countError
+      idempotencyKey = `place-order:${userId}:${matchedWindowId}:${ordersCompleted}:${count || 0}`
+    }
+
     let paymentIntent: Stripe.PaymentIntent
     try {
       paymentIntent = await stripe.paymentIntents.create({
@@ -249,8 +264,16 @@ export async function POST(req: NextRequest) {
         off_session: true,
         confirm: true,
         metadata: { userId, deliveryDay: deliveryDay || '' },
-      })
+      }, idempotencyKey ? { idempotencyKey } : undefined)
     } catch (paymentErr: any) {
+      // Not a decline: another request for this same order got there first.
+      // Logging it as a failure would let tonight's retry charge again.
+      if (paymentErr?.type === 'StripeIdempotencyError' || paymentErr?.code === 'idempotency_key_in_use') {
+        return NextResponse.json(
+          { error: 'Your order is already being placed. Please check your orders before trying again.' },
+          { status: 409 }
+        )
+      }
       // The card was declined (or some other Stripe-side failure). Log it
       // so it shows up in the admin failures list, and let the customer
       // know right away with a link to update their card.
@@ -378,6 +401,17 @@ export async function POST(req: NextRequest) {
             .single()
           insertedOrder = data
           saveError = error
+        }
+
+        // The other half of a double tap already saved this same payment.
+        if (saveError?.code === '23505') {
+          const { data: samePayment } = await supabase
+            .from('customer_window_orders')
+            .select('id')
+            .eq('stripe_payment_intent_id', paymentIntent.id)
+            .limit(1)
+            .maybeSingle()
+          if (samePayment) return NextResponse.json({ success: true })
         }
 
         if (saveError) {

@@ -6,6 +6,8 @@ import { firstOrderRate } from '@/lib/first-order-offer'
 import { LOCAL_DELIVERY_FEE, NATIONWIDE_DELIVERY_FEE } from '@/lib/delivery-fee'
 import { localOnlyBlock } from '@/lib/local-only'
 import { hasAdConsent } from '@/lib/consentServer'
+import { closeOtherCheckouts, deliverySlotTaken, recentPaidCheckouts } from '@/lib/checkout-guard'
+import { recordPaidSession, PAID_SESSION_EXPAND } from '@/lib/record-paid-session'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
 
@@ -193,6 +195,33 @@ export async function POST(req: NextRequest) {
           .update({ stripe_customer_id: customer.id })
           .eq('id', userId)
       }
+    }
+
+    // One payment per delivery: close any other checkout they have open for it,
+    // make sure anything already paid is saved, then refuse if it's taken.
+    if (isSubscribe && userId) {
+      let slotId: string | null = windowId || null
+      if (!slotId && deliveryDay) {
+        const { data: nextWindow } = await supabase
+          .from('menu_windows')
+          .select('id')
+          .eq('delivery_day', deliveryDay)
+          .gt('cutoff_datetime', new Date().toISOString())
+          .order('cutoff_datetime', { ascending: true })
+          .limit(1)
+          .maybeSingle()
+        slotId = nextWindow?.id || null
+      }
+      if (stripeCustomerId) {
+        const delivery = { windowId: slotId, deliveryDay: deliveryDay || null }
+        await closeOtherCheckouts(stripe, stripeCustomerId, delivery)
+        for (const id of await recentPaidCheckouts(stripe, stripeCustomerId, delivery)) {
+          const paidSession = await stripe.checkout.sessions.retrieve(id, { expand: PAID_SESSION_EXPAND })
+          await recordPaidSession(paidSession)
+        }
+      }
+      const taken = slotId ? await deliverySlotTaken(supabase, userId, slotId) : null
+      if (taken) return NextResponse.json({ error: taken }, { status: 400 })
     }
 
     const sessionParams: Stripe.Checkout.SessionCreateParams = {

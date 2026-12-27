@@ -99,7 +99,16 @@ export async function GET(req: NextRequest) {
 
     // Always clear the pending row now that we've read it — never reuse it,
     // whether the order below succeeds or not.
-    await supabase.from('pending_card_setup_orders').delete().eq('session_id', sessionId)
+    // Only the request that actually removed it may go on to charge, so loading
+    // this page twice at once can't take two payments.
+    const { data: claimedPending } = await supabase
+      .from('pending_card_setup_orders')
+      .delete()
+      .eq('session_id', sessionId)
+      .select('session_id')
+    if (!claimedPending?.length) {
+      return NextResponse.redirect(`${siteUrl}/order-complete?cardOnly=1`)
+    }
 
     // An explicit windowId (e.g. from the late-order page) means the
     // cutoff having already passed is expected and intended — trust that
