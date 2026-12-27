@@ -5,6 +5,7 @@ import { offerAdjustedPrice } from '@/lib/new-customer-offer'
 import { firstOrderRate } from '@/lib/first-order-offer'
 import { LOCAL_DELIVERY_FEE, NATIONWIDE_DELIVERY_FEE } from '@/lib/delivery-fee'
 import { localOnlyBlock } from '@/lib/local-only'
+import { hasAdConsent } from '@/lib/consentServer'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
 
@@ -206,6 +207,7 @@ export async function POST(req: NextRequest) {
         planSize: String(planSize || ''),
         postcode: normalisedPostcode,
         marketingConsent: String(marketingConsent),
+        adConsent: String(hasAdConsent(req)),
         payMode,
         userId: userId || '',
         fullName: fullName || '',
