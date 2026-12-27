@@ -120,9 +120,9 @@ const cutoffSale = (o: { audience: 'leads' | 'subscribers'; preheader: string; t
   const perk = (t: string) => `<tr><td style="padding:0 0 10px;"><table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#27432a;border-radius:26px;"><tr><td width="50" align="center" valign="middle" style="padding:14px 0 14px 14px;"><table border="0" cellpadding="0" cellspacing="0"><tr><td align="center" width="28" height="28" style="width:28px;height:28px;background:${GOLD};border-radius:14px;font-family:${SANS};font-size:15px;font-weight:800;color:${G};">&#10003;</td></tr></table></td><td valign="middle" style="padding:14px 20px 14px 10px;font-family:${SANS};font-size:15px;line-height:1.45;color:${C};">${t}</td></tr></table></td></tr>`
   const stat = (n: string, l: string) => `<td align="center" valign="top" width="33%" style="padding:0 4px;"><table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:${C};border-radius:26px;"><tr><td align="center" style="padding:16px 6px;"><p style="margin:0;font-family:${SERIF};font-weight:bold;font-size:24px;line-height:1.1;color:${G};">${n}</p><p style="margin:4px 0 0;font-family:${SANS};font-size:12px;line-height:1.35;color:#666666;">${l}</p></td></tr></table></td>`
 
-  const offerBig = leads ? '50% off' : '20% off'
-  const offerLine = leads ? 'your first order' : 'every order, as a subscriber'
-  const plusLine = leads ? 'Plus 20% off your next 5 orders' : 'Skip or change any week. Nothing to set up.'
+  const offerBig = leads ? '50% off' : 'Last call'
+  const offerLine = leads ? 'your first order' : 'for Wednesday delivery'
+  const plusLine = leads ? 'Plus 20% off your next 5 orders' : 'Pick your meals before the cut-off'
   const intro = leads
     ? 'Hey {{first_name}}, our biggest sale ever is still on, but this week&rsquo;s Wednesday delivery closes tonight. Miss the cut-off and your first box won&rsquo;t arrive until the following Sunday.'
     : 'Hey {{first_name}}, this is your reminder that Wednesday&rsquo;s delivery closes tonight. Miss the cut-off and your next box won&rsquo;t arrive until the following Sunday.'
@@ -136,8 +136,8 @@ const cutoffSale = (o: { audience: 'leads' | 'subscribers'; preheader: string; t
         `${W('Skip or cancel any week.')} No contract.`,
       ]
     : [
-        `${W('20% off every order')} while you&rsquo;re subscribed.`,
-        `${W('New dishes each week.')} 25+ to choose from.`,
+        `${W('New dishes every week.')} 25+ to choose from.`,
+        `${W('Chef-made, delivered chilled')} anywhere in the UK.`,
         `${W('Skip or change any week')} up to the cut-off.`,
         `${W('Next after tonight?')} Sunday delivery: order by Thursday 8pm.`,
       ]
@@ -166,7 +166,7 @@ const cutoffSale = (o: { audience: 'leads' | 'subscribers'; preheader: string; t
   <tr><td style="padding:12px 0 0;"><a href="${MENU}"><img alt="prepcuisines meals in their pots" src="${SITE}/email-sale-bowls.jpg" width="600" style="display:block;width:100%;height:auto;border:0;border-radius:34px;"/></a></td></tr>
   <tr><td style="height:12px;line-height:12px;font-size:0;">&nbsp;</td></tr>
   <tr><td class="pad" style="background:${G};padding:30px 22px 20px;border-radius:34px;">
-    <p style="margin:0 0 18px;padding:0 10px;font-family:${SERIF};font-weight:bold;font-size:25px;line-height:1.25;color:${C};">${leads ? 'What you get' : 'Your subscriber perks'}</p>
+    <p style="margin:0 0 18px;padding:0 10px;font-family:${SERIF};font-weight:bold;font-size:25px;line-height:1.25;color:${C};">${leads ? 'What you get' : 'Before it closes'}</p>
     <table border="0" cellpadding="0" cellspacing="0" width="100%">${perks.map(perk).join('')}</table>
   </td></tr>
   <tr><td style="background:${C};padding:30px 0 10px;">
