@@ -215,10 +215,11 @@ export const CAMPAIGN_TEMPLATES: CampaignTemplate[] = [
   {
     key: 'new-year-sale-cutoff-subscribers',
     name: 'Cut-off day: hours left for Wednesday delivery (subscribers)',
-    defaultSubject: '{{first_name}}, {{time_left_headline}} to order for Wednesday',
+    defaultSubject: '{{first_name}}, less than 5 hours left to order for Wednesday',
     intendedFor: 'subscribers',
     nameFallback: 'there',
-    html: cutoffSale({ audience: 'subscribers', title: 'Wednesday orders close tonight', preheader: 'Wednesday delivery closes at 8pm tonight. After that, your next box is Sunday.' }),
+    // Fixed at "Less than 5 hours left" for the 27 Dec send. Put {{time_left_headline}} back to make it automatic again.
+    html: cutoffSale({ audience: 'subscribers', title: 'Wednesday orders close tonight', preheader: 'Wednesday delivery closes at 8pm tonight. After that, your next box is Sunday.' }).split('{{time_left_headline}}').join('Less than 5 hours left'),
   },
   {
     key: 'new-year-sale-launch-leads',
