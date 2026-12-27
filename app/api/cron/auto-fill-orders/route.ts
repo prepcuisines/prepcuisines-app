@@ -6,7 +6,7 @@ import { createClient } from '@supabase/supabase-js'
 import { sendPaymentFailedEmailToCustomer, sendOrderConfirmationEmailToCustomer, sendAdminAlertEmail } from '@/lib/send-email'
 import { klaviyoTrackEvent } from '@/lib/klaviyo'
 import { LOCAL_DELIVERY_FEE, NATIONWIDE_DELIVERY_FEE, isStokePostcode } from '@/lib/delivery-fee'
-import { applyMilestoneReward, hasRewardCatchup } from '@/lib/milestone-rewards'
+import { applyMilestoneReward, hasHadFreeDessert, hasRewardCatchup, rewardForBox } from '@/lib/milestone-rewards'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
 
@@ -329,11 +329,20 @@ export async function POST(req: NextRequest) {
         // Loyalty milestone: box 4 gets a free dessert (a £0 line), box 8
         // gets free delivery. The charge is food + delivery only, so the
         // free dessert can never add to it.
+        // The customer didn't pick this box, so the free dessert (peanuts,
+        // milk, egg, soya) only goes in if they've had that dessert before.
+        const catchup = await hasRewardCatchup(supabase, sub.id)
+        const allItems = (windowItems || []).map((wi: any) => wi.menu_items).filter(Boolean)
+        const includeDessert =
+          catchup || rewardForBox(ordersCompleted + 1) === 'dessert'
+            ? await hasHadFreeDessert(supabase, sub.id, allItems)
+            : true
         const milestone = applyMilestoneReward({
           ordersCompleted,
           normalDeliveryFee,
-          windowItems: (windowItems || []).map((wi: any) => wi.menu_items).filter(Boolean),
-          catchup: await hasRewardCatchup(supabase, sub.id),
+          windowItems: allItems,
+          catchup,
+          includeDessert,
         })
         const deliveryFee = milestone.deliveryFee
 
@@ -428,7 +437,7 @@ export async function POST(req: NextRequest) {
                     (sub.full_name || 'there').split(' ')[0],
                     totalAmount / 100,
                     window.delivery_day || 'your',
-                    orderItemsSnapshot,
+                    [...orderItemsSnapshot, milestone.deliveryLine],
                     'auto_filled',
                     true,
                     false,

@@ -24,6 +24,8 @@ export type OrderLine = {
   reward?: RewardKind
   /** Set when the reward came from the one-off catch-up (see hasRewardCatchup). */
   catchup?: true
+  /** On the Delivery line: a free dessert was earned but left out of this box, so it's still owed. */
+  dessertOwed?: true
   /** Normal price before the reward made it free (for display only). */
   was?: number
 }
@@ -34,10 +36,10 @@ export function rewardForBox(boxNumber: number): RewardKind | null {
   return null
 }
 
-type WindowItem = { id?: string; name?: string; price?: number; category?: string }
+export type WindowItem = { id?: string; name?: string; price?: number; category?: string }
 
 /** Cheapest dessert on the window's menu (ties: alphabetical). */
-function pickFreeDessert(windowItems: WindowItem[]): WindowItem | null {
+export function pickFreeDessert(windowItems: WindowItem[]): WindowItem | null {
   const desserts = windowItems
     .filter((i) => i && i.category === 'dessert' && i.name)
     .sort((a, b) => (a.price ?? 0) - (b.price ?? 0) || String(a.name).localeCompare(String(b.name)))
@@ -60,21 +62,30 @@ export function applyMilestoneReward(args: {
   windowItems: WindowItem[]
   /** One-off catch-up: free dessert AND free delivery on this box. */
   catchup?: boolean
+  /**
+   * False leaves the free dessert out and marks it as owed. The dessert
+   * contains peanuts, so it must never go to someone who didn't choose it and
+   * has never had it.
+   */
+  includeDessert?: boolean
 }): MilestoneResult {
   const { ordersCompleted, normalDeliveryFee, windowItems } = args
   if (args.catchup) {
-    const dessert = pickFreeDessert(windowItems)
+    const dessert = args.includeDessert === false ? null : pickFreeDessert(windowItems)
     return {
       reward: 'free_delivery',
       deliveryFee: 0,
       extraLines: dessert?.name
         ? [{ name: dessert.name, price: 0, qty: 1, reward: 'dessert', catchup: true }]
         : [],
-      deliveryLine: { name: 'Delivery', price: 0, qty: 1, reward: 'free_delivery', catchup: true, was: normalDeliveryFee },
+      deliveryLine: { name: 'Delivery', price: 0, qty: 1, reward: 'free_delivery', catchup: true, was: normalDeliveryFee, ...(dessert ? {} : { dessertOwed: true as const }) },
     }
   }
   let reward = rewardForBox(Math.max(0, ordersCompleted) + 1)
   const extraLines: OrderLine[] = []
+
+  const dessertOwed = reward === 'dessert' && args.includeDessert === false
+  if (dessertOwed) reward = null
 
   if (reward === 'dessert') {
     const dessert = pickFreeDessert(windowItems)
@@ -91,7 +102,7 @@ export function applyMilestoneReward(args: {
   const deliveryFee = free ? 0 : normalDeliveryFee
   const deliveryLine: OrderLine = free
     ? { name: 'Delivery', price: 0, qty: 1, reward: 'free_delivery', was: normalDeliveryFee }
-    : { name: 'Delivery', price: normalDeliveryFee, qty: 1 }
+    : { name: 'Delivery', price: normalDeliveryFee, qty: 1, ...(dessertOwed ? { dessertOwed: true as const } : {}) }
 
   return { reward, deliveryFee, extraLines, deliveryLine }
 }
@@ -122,6 +133,24 @@ export async function hasRewardCatchup(supabase: any, customerId: string): Promi
     .is('used_at', null)
     .maybeSingle()
   return !error && !!data
+}
+
+/**
+ * Has this customer had the free dessert on this menu before? Used when a box
+ * is auto-filled, so nobody is sent an allergen they've never ordered. Any
+ * doubt or error counts as no.
+ */
+export async function hasHadFreeDessert(supabase: any, customerId: string, windowItems: WindowItem[]): Promise<boolean> {
+  const name = pickFreeDessert(windowItems)?.name
+  if (!name) return false
+  const { data, error } = await supabase
+    .from('customer_window_orders')
+    .select('id')
+    .eq('customer_id', customerId)
+    .not('cancelled', 'is', true)
+    .contains('items', JSON.stringify([{ name }]))
+    .limit(1)
+  return !error && !!data && data.length > 0
 }
 
 /** For the account-page progress bar. */

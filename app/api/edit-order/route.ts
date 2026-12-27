@@ -275,6 +275,7 @@ export async function POST(req: Request) {
           name: 'Delivery',
           price: deliveryFee,
           qty: 1,
+          ...((existingDelivery as any)?.dessertOwed ? { dessertOwed: true } : {}),
           ...((existingDelivery as any)?.reward
             ? { reward: (existingDelivery as any).reward, was: (existingDelivery as any).was, ...((existingDelivery as any).catchup ? { catchup: true } : {}) }
             : {}),
