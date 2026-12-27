@@ -163,7 +163,7 @@ const cutoffSale = (o: { audience: 'leads' | 'subscribers'; preheader: string; t
     ${btn(button)}
     <p style="margin:14px 0 0;font-family:${SANS};font-size:14px;font-weight:700;color:${C};">Orders close tonight at 8pm</p>
   </td></tr>
-  <tr><td style="padding:12px 0 0;"><a href="${MENU}"><img alt="A prepcuisines box being handed over at the door" src="${SITE}/december-delivery.jpg" width="600" style="display:block;width:100%;height:auto;border:0;border-radius:34px;"/></a></td></tr>
+  <tr><td style="padding:12px 0 0;"><a href="${MENU}"><img alt="A prepcuisines chef cooking over a flame" src="${SITE}/email-sale-chef.jpg" width="600" style="display:block;width:100%;height:auto;border:0;border-radius:34px;"/></a></td></tr>
   <tr><td style="height:12px;line-height:12px;font-size:0;">&nbsp;</td></tr>
   <tr><td class="pad" style="background:${G};padding:30px 22px 20px;border-radius:34px;">
     <p style="margin:0 0 18px;padding:0 10px;font-family:${SERIF};font-weight:bold;font-size:25px;line-height:1.25;color:${C};">${leads ? 'What you get' : 'Before it closes'}</p>
