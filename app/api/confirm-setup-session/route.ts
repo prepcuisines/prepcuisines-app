@@ -6,7 +6,7 @@ import { createClient } from '@supabase/supabase-js'
 import { sendPaymentFailedEmailToCustomer, sendOrderConfirmationEmailToCustomer } from '@/lib/send-email'
 import { offerAdjustedPrice } from '@/lib/new-customer-offer'
 import { LOCAL_DELIVERY_FEE, NATIONWIDE_DELIVERY_FEE } from '@/lib/delivery-fee'
-import { applyMilestoneReward, fetchWindowItems, hasRewardCatchup, type OrderLine } from '@/lib/milestone-rewards'
+import { applyMilestoneReward, fetchWindowItems, getRewardCredit, type OrderLine } from '@/lib/milestone-rewards'
 import { localOnlyBlock } from '@/lib/local-only'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
@@ -96,6 +96,7 @@ export async function GET(req: NextRequest) {
       deliveryInstructions,
       makeInstructionsPermanent,
       reactivate,
+      freeDessert,
     } = pending.order_data
 
     // Always clear the pending row now that we've read it — never reuse it,
@@ -200,7 +201,8 @@ export async function GET(req: NextRequest) {
       ordersCompleted,
       normalDeliveryFee,
       windowItems: await fetchWindowItems(supabase, matchedWindowId),
-      catchup: await hasRewardCatchup(supabase, userId),
+      credit: await getRewardCredit(supabase, userId),
+      includeDessert: freeDessert === true,
     })
     const deliveryFee = milestone.deliveryFee
 

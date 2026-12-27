@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@/utils/supabase/client'
 import Header from '../Header'
 import RewardsBar from './RewardsBar'
-import { hasRewardCatchup } from '@/lib/milestone-rewards'
+import { getRewardCredit, type RewardCredit } from '@/lib/milestone-rewards'
 
 function useCountdown(target: string) {
   const [now, setNow] = useState<number | null>(null)
@@ -91,7 +91,7 @@ export default function DashboardPage() {
   const [checkingAuth, setCheckingAuth] = useState(true)
   const [loggedIn, setLoggedIn] = useState(false)
   const [profile, setProfile] = useState<Profile | null>(null)
-  const [rewardCatchup, setRewardCatchup] = useState(false)
+  const [rewardCredit, setRewardCredit] = useState<RewardCredit | null>(null)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -124,7 +124,7 @@ export default function DashboardPage() {
       .single()
 
     setProfile(data)
-    setRewardCatchup(await hasRewardCatchup(supabase, user.id))
+    setRewardCredit(await getRewardCredit(supabase, user.id))
 
     if (data?.standing_delivery_day) {
       const rawDays =
@@ -640,7 +640,7 @@ export default function DashboardPage() {
           )}
 
           {profile.subscription_status === 'active' && (
-            <RewardsBar ordersCompleted={profile.orders_completed || 0} catchup={rewardCatchup} />
+            <RewardsBar ordersCompleted={profile.orders_completed || 0} credit={rewardCredit} />
           )}
 
           <div className="pc-dashboard-card">

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/utils/supabase/client'
 import Header from '../Header'
+import { creditHeadline } from '@/lib/milestone-rewards'
 
 type OrderItem = {
   name: string
@@ -283,10 +284,8 @@ export default function OrderHistoryPage() {
                         margin: '12px 0 4px',
                       }}
                     >
-                      {order.items.some((i) => i.catchup)
-                        ? order.items.some((i) => i.catchup && i.reward === 'dessert')
-                          ? 'Free dessert and free delivery on this box. A thank you for staying with us.'
-                          : 'Free delivery on this box. A thank you for staying with us.'
+                      {creditHeadline(order.items)
+                        ? `${creditHeadline(order.items)}. A thank you for staying with us.`
                         : order.items.some((i) => i.reward === 'dessert')
                         ? 'This was your 4th box, with a free dessert on us. Thank you for staying with us.'
                         : 'This was your 8th box, with free delivery. Thank you for staying with us.'}

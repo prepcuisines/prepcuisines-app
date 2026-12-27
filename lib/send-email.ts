@@ -2,6 +2,7 @@
 // Requires RESEND_API_KEY in .env.local — sign up at resend.com to get one.
 // Uses their test/shared sending domain until you verify your own.
 
+import { creditHeadline } from '@/lib/milestone-rewards'
 import { buildWelcomeOfferEmail } from './welcome-offer-email'
 import nodemailer from 'nodemailer'
 import { buildUnsubscribeUrl } from '@/lib/unsubscribe'
@@ -302,8 +303,9 @@ export function buildOrderReceiptEmailHtml(o: {
 
   // Loyalty milestone note (box 4 free dessert, box 8 free delivery).
   const rewardKind = o.items.find((i) => i.reward)?.reward
-  const rewardNote = o.items.some((i) => i.catchup)
-    ? `<div style="margin:0 0 18px;font-family:${SANS};color:#ffffff;background:${G};border-radius:10px;padding:16px 18px;"><strong style="display:block;font-size:17px;line-height:1.35;">${o.items.some((i) => i.catchup && i.reward === 'dessert') ? 'Free dessert and free delivery on this box' : 'Free delivery on this box'}</strong><span style="display:block;margin-top:4px;font-size:14px;line-height:1.6;">A thank you for staying with us.</span></div>`
+  const creditLine = creditHeadline(o.items)
+  const rewardNote = creditLine
+    ? `<div style="margin:0 0 18px;font-family:${SANS};color:#ffffff;background:${G};border-radius:10px;padding:16px 18px;"><strong style="display:block;font-size:17px;line-height:1.35;">${creditLine}</strong><span style="display:block;margin-top:4px;font-size:14px;line-height:1.6;">A thank you for staying with us.</span></div>`
     : rewardKind === 'dessert'
       ? `<p style="margin:0 0 18px;font-family:${SANS};font-size:14px;line-height:1.7;color:${G};background:${CREAM};border-radius:10px;padding:14px 16px;"><strong>This is your 4th box, so there's a free dessert in it, on us.</strong> Thank you for staying with us.</p>`
       : rewardKind === 'free_delivery'

@@ -1,10 +1,10 @@
 'use client'
 
-import { DELIVERY_BOX, DESSERT_BOX, rewardProgress } from '@/lib/milestone-rewards'
+import { DELIVERY_BOX, DESSERT_BOX, rewardProgress, type RewardCredit } from '@/lib/milestone-rewards'
 
 // Loyalty progress: one bar with a marker at box 4 (free dessert) and box 8
 // (free delivery). Progress comes straight from orders_completed.
-export default function RewardsBar({ ordersCompleted, catchup = false }: { ordersCompleted: number; catchup?: boolean }) {
+export default function RewardsBar({ ordersCompleted, credit = null }: { ordersCompleted: number; credit?: RewardCredit | null }) {
   const { boxes, target, next, boxesToNext } = rewardProgress(ordersCompleted)
   const shown = Math.min(boxes, target)
   const pct = (shown / target) * 100
@@ -14,7 +14,7 @@ export default function RewardsBar({ ordersCompleted, catchup = false }: { order
   if (next === 'dessert') {
     message =
       boxesToNext === 1
-        ? 'Your next box comes with a free dessert.'
+        ? 'Your next box comes with a free dessert. Tick the box at checkout to add it.'
         : `${boxesToNext} more boxes until your free dessert.`
   } else if (next === 'free_delivery') {
     message =
@@ -22,6 +22,21 @@ export default function RewardsBar({ ordersCompleted, catchup = false }: { order
         ? 'Your next box comes with free delivery.'
         : `${boxesToNext} more boxes until free delivery.`
   }
+
+  const creditTitle =
+    credit?.delivery && credit.dessert
+      ? 'Free dessert and free delivery on your next box'
+      : credit?.delivery
+        ? 'Free delivery on your next box'
+        : credit?.dessert
+          ? 'You have a free dessert waiting'
+          : null
+  const creditText = [
+    credit?.delivery ? 'Free delivery is automatically added to your order.' : '',
+    credit?.dessert ? 'Tick the box at checkout to add your dessert.' : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
 
   const marker = (left: string, reached: boolean): React.CSSProperties => ({
     position: 'absolute',
@@ -56,13 +71,13 @@ export default function RewardsBar({ ordersCompleted, catchup = false }: { order
           {shown} of {target} boxes
         </div>
       </div>
-      {catchup ? (
+      {creditTitle ? (
         <div style={{ background: '#2d3510', color: '#fff', borderRadius: 12, padding: '14px 16px' }}>
           <div style={{ fontSize: 18, fontWeight: 700, lineHeight: 1.3 }}>
-            Free dessert and free delivery on your next box
+            {creditTitle}
           </div>
           <div style={{ fontSize: 15, lineHeight: 1.45, marginTop: 4 }}>
-            A thank you for staying with us. Automatically added to your order.
+            {creditText}
           </div>
         </div>
       ) : (

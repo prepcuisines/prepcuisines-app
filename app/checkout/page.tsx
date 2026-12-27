@@ -9,7 +9,7 @@ import { offerAdjustedPrice } from '@/lib/new-customer-offer'
 import { firstOrderRate, isNewYearSale, SALE_FIRST_ORDER_PERCENT, SALE_ENDS_LABEL } from '@/lib/first-order-offer'
 import { discountRate, isPromoActive } from '@/lib/discount-rate'
 import { LOCAL_DELIVERY_FEE, NATIONWIDE_DELIVERY_FEE } from '@/lib/delivery-fee'
-import { hasRewardCatchup, rewardForBox } from '@/lib/milestone-rewards'
+import { allergenText, earnsFreeDelivery, earnsFreeDessert, fetchWindowItems, getRewardCredit, pickFreeDessert, shortDessertName, type RewardCredit, type WindowItem } from '@/lib/milestone-rewards'
 
 type OrderData = {
   windowId: string
@@ -71,7 +71,9 @@ export default function CheckoutPage() {
   const [unfinishedSignupUserId, setUnfinishedSignupUserId] = useState<string | null>(null)
   const [permanentRate, setPermanentRate] = useState<number | null>(null)
   const [permanentPercent, setPermanentPercent] = useState(0)
-  const [rewardCatchup, setRewardCatchup] = useState(false)
+  const [rewardCredit, setRewardCredit] = useState<RewardCredit | null>(null)
+  const [rewardDessert, setRewardDessert] = useState<WindowItem | null>(null)
+  const [addFreeDessert, setAddFreeDessert] = useState(false)
   const [unfinishedSignupEmail, setUnfinishedSignupEmail] = useState<string | null>(null)
 
   useEffect(() => {
@@ -96,7 +98,7 @@ export default function CheckoutPage() {
       // (e.g. cancelled out of Stripe before paying) gets mistaken for one
       // and wrongly offered the loyalty rate instead of their real first-order rate.
       if (profile.subscription_status === 'active' && (profile.orders_completed || 0) > 0) {
-        setRewardCatchup(await hasRewardCatchup(supabase, data.user.id))
+        setRewardCredit(await getRewardCredit(supabase, data.user.id))
         setSubscriberUserId(data.user.id)
         setStandingDeliveryDay(profile.standing_delivery_day)
         setSecondDeliveryDay(profile.second_delivery_day)
@@ -148,6 +150,7 @@ export default function CheckoutPage() {
     }
     const parsed: OrderData = JSON.parse(raw)
     setOrder(parsed)
+    fetchWindowItems(createClient(), parsed.windowId).then((items) => setRewardDessert(pickFreeDessert(items)))
 
     const allIds = [
       ...Object.keys(parsed.mealQty),
@@ -282,6 +285,7 @@ export default function CheckoutPage() {
           deliveryInstructions,
           makeInstructionsPermanent,
           reactivate: needsReactivationOnPlace,
+          freeDessert: addFreeDessert,
         }),
       })
       const data = await res.json()
@@ -313,6 +317,7 @@ export default function CheckoutPage() {
                   deliveryInstructions,
                   makeInstructionsPermanent,
                   reactivate: needsReactivationOnPlace,
+                  freeDessert: addFreeDessert,
                 },
               }),
             })
@@ -479,7 +484,8 @@ export default function CheckoutPage() {
     )
     const normalisedPostcode = subscriberPostcode.trim().toUpperCase().replace(/\s/g, '')
     // Matches what the server charges: free on box 8 or with the catch-up.
-    const freeDelivery = rewardCatchup || rewardForBox(subscriberOrdersCompleted + 1) === 'free_delivery'
+    const freeDelivery = earnsFreeDelivery(subscriberOrdersCompleted, rewardCredit)
+    const dessertOffer = earnsFreeDessert(subscriberOrdersCompleted, rewardCredit) ? rewardDessert : null
     const subDeliveryFee = freeDelivery ? 0 : normalisedPostcode.startsWith('ST') ? LOCAL_DELIVERY_FEE : NATIONWIDE_DELIVERY_FEE
     const total = foodTotal + subDeliveryFee
     const discountedOrdersRemaining = Math.max(0, 6 - subscriberOrdersCompleted)
@@ -538,14 +544,49 @@ export default function CheckoutPage() {
               {order.deliveryDay} delivery · {orderSummary}
             </p>
 
-            {rewardCatchup && (
-              <div style={{ background: '#f5f2ec', color: '#2d3510', borderRadius: 12, padding: '14px 16px', margin: '0 0 20px' }}>
+            {(freeDelivery || dessertOffer) && (
+              <div style={{ background: '#f5f2ec', color: '#2d3510', borderRadius: 12, padding: '16px 18px', margin: '0 0 20px', textAlign: 'left' }}>
                 <div style={{ fontSize: 18, fontWeight: 700, lineHeight: 1.3 }}>
-                  Free dessert and free delivery
+                  {freeDelivery && dessertOffer
+                    ? 'Free delivery and a free dessert'
+                    : freeDelivery
+                      ? 'Free delivery on this box'
+                      : 'You have a free dessert'}
                 </div>
                 <div style={{ fontSize: 15, lineHeight: 1.45, marginTop: 4 }}>
-                  A thank you for staying with us. Already added to this box.
+                  A thank you for staying with us.{freeDelivery ? ' Delivery is already free below.' : ''}
                 </div>
+                {dessertOffer && (
+                  <label
+                    style={{
+                      display: 'flex',
+                      gap: 12,
+                      alignItems: 'flex-start',
+                      marginTop: 14,
+                      padding: '14px 14px',
+                      background: '#fff',
+                      border: `2px solid ${addFreeDessert ? '#2d3510' : '#cfc8b8'}`,
+                      borderRadius: 10,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={addFreeDessert}
+                      onChange={(e) => setAddFreeDessert(e.target.checked)}
+                      style={{ width: 22, height: 22, marginTop: 1, flexShrink: 0, accentColor: '#2d3510' }}
+                    />
+                    <span style={{ fontSize: 15, lineHeight: 1.45 }}>
+                      <strong style={{ display: 'block', fontSize: 16 }}>
+                        Add my free {shortDessertName(dessertOffer.name)}
+                      </strong>
+                      <strong style={{ display: 'block' }}>
+                        {allergenText(dessertOffer.allergens, dessertOffer.ingredients)}
+                      </strong>
+                      Not this time? Leave it unticked and we&apos;ll keep it for your next order.
+                    </span>
+                  </label>
+                )}
               </div>
             )}
 
@@ -638,7 +679,7 @@ export default function CheckoutPage() {
             )}
 
             <div className="pc-subscriber-breakdown">
-              <div className="pc-subscriber-tier">{rewardCatchup && !isDiscounted ? 'Your order' : tierLabel}</div>
+              <div className="pc-subscriber-tier">{(freeDelivery || dessertOffer) && !isDiscounted ? 'Your order' : tierLabel}</div>
               {lineItems.map((item) => (
                 <div className="pc-subscriber-row" key={item.id}>
                   <span>
@@ -654,9 +695,9 @@ export default function CheckoutPage() {
                   </span>
                 </div>
               ))}
-              {rewardCatchup && (
+              {dessertOffer && addFreeDessert && (
                 <div className="pc-subscriber-row">
-                  <span>Loyalty dessert</span>
+                  <span>{shortDessertName(dessertOffer.name)}</span>
                   <span>Free</span>
                 </div>
               )}

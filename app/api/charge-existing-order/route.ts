@@ -10,7 +10,7 @@ import { hasAdConsent } from '@/lib/consentServer'
 import { sendMetaConversionEvent } from '@/lib/metaConversionsApi'
 import { offerAdjustedPrice } from '@/lib/new-customer-offer'
 import { LOCAL_DELIVERY_FEE, NATIONWIDE_DELIVERY_FEE } from '@/lib/delivery-fee'
-import { applyMilestoneReward, fetchWindowItems, hasRewardCatchup } from '@/lib/milestone-rewards'
+import { applyMilestoneReward, fetchWindowItems, getRewardCredit } from '@/lib/milestone-rewards'
 import { localOnlyBlock } from '@/lib/local-only'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
@@ -50,6 +50,7 @@ export async function POST(req: NextRequest) {
       deliveryInstructions,
       makeInstructionsPermanent = false,
       reactivate = false,
+      freeDessert = false,
     } = body
 
     if (!userId) {
@@ -200,14 +201,15 @@ export async function POST(req: NextRequest) {
     const normalisedPostcode = (profile.postcode || '').trim().toUpperCase().replace(/\s/g, '')
     const isStokeOnTrent = normalisedPostcode.startsWith('ST')
     const normalDeliveryFee = isStokeOnTrent ? LOCAL_DELIVERY_FEE : NATIONWIDE_DELIVERY_FEE
-    // Loyalty milestone: box 4 gets a free dessert (a £0 line), box 8 gets
+    // Loyalty milestone: box 4 gets a free dessert if they ticked it (a £0 line), box 8 gets
     // free delivery. The charge below is food + delivery only, so the free
     // dessert can never add to it.
     const milestone = applyMilestoneReward({
       ordersCompleted,
       normalDeliveryFee,
       windowItems: await fetchWindowItems(supabase, matchedWindowId),
-      catchup: await hasRewardCatchup(supabase, userId),
+      credit: await getRewardCredit(supabase, userId),
+      includeDessert: freeDessert === true,
     })
     const deliveryFee = milestone.deliveryFee
 
