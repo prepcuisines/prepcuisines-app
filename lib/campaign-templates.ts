@@ -110,8 +110,9 @@ const saleLeads = (o: { preheader: string; kicker: string; headline: string; int
 // Cutoff-day emails (Sunday = last orders for Wednesday delivery). The clock
 // line is filled in at send time, so sending at 11am says "Less than 9 hours
 // left" and sending at 7pm says "Less than 1 hour left".
-const cutoffSale = (o: { audience: 'leads' | 'subscribers'; preheader: string; title: string }) => {
+export const cutoffSale = (o: { audience: 'leads' | 'subscribers'; preheader: string; title: string; day?: string; closes?: string; fineLine?: string }) => {
   const leads = o.audience === 'leads'
+  const day = o.day || 'Wednesday', closes = o.closes || 'tonight at 8pm'
   const G = '#1a2e1a', C = '#f5f0e8', R = '#c4161c', GOLD = '#c9a84c'
   const SERIF = "Georgia,'Times New Roman',serif", SANS = 'Helvetica,Arial,sans-serif'
   const SITE = 'https://www.prepcuisines.co.uk', MENU = 'https://prepcuisines.co.uk/menu'
@@ -121,11 +122,11 @@ const cutoffSale = (o: { audience: 'leads' | 'subscribers'; preheader: string; t
   const stat = (n: string, l: string) => `<td align="center" valign="top" width="33%" style="padding:0 4px;"><table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:${C};border-radius:26px;"><tr><td align="center" style="padding:16px 6px;"><p style="margin:0;font-family:${SERIF};font-weight:bold;font-size:24px;line-height:1.1;color:${G};">${n}</p><p style="margin:4px 0 0;font-family:${SANS};font-size:12px;line-height:1.35;color:#666666;">${l}</p></td></tr></table></td>`
 
   const offerBig = leads ? '50% off' : 'Last call'
-  const offerLine = leads ? 'your first order' : 'for Wednesday delivery'
+  const offerLine = leads ? 'your first order' : `for ${day} delivery`
   const plusLine = leads ? 'Plus 20% off your next 5 orders' : ''
   const intro = leads
     ? 'Hey {{first_name}}, our biggest sale ever is still on, but this week&rsquo;s Wednesday delivery closes tonight. Miss the cut-off and your first box won&rsquo;t arrive until the following Sunday.'
-    : 'Hey {{first_name}}, tonight is the cut-off for Wednesday delivery. Select your meals before 8pm.'
+    : `Hey {{first_name}}, the cut-off for ${day} delivery is ${closes}. Select your meals before then.`
   const button = leads ? 'Get 50% off now' : 'Select your meals'
   const W = (t: string) => `<strong style="color:#ffffff;">${t}</strong>`
   const perks = leads
@@ -141,7 +142,7 @@ const cutoffSale = (o: { audience: 'leads' | 'subscribers'; preheader: string; t
       ]
   const fine = leads
     ? '50% off is for new customers, off your first Subscribe and save order placed before 8pm on Thursday 7 January 2027. Your plan then renews weekly with 20% off your next 5 orders, until you skip or cancel. Wednesday delivery: order by Sunday 8pm.'
-    : 'Wednesday delivery: order by Sunday 8pm.'
+    : (o.fineLine || 'Wednesday delivery: order by Sunday 8pm.')
 
   return `<!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
@@ -153,13 +154,13 @@ const cutoffSale = (o: { audience: 'leads' | 'subscribers'; preheader: string; t
 <table border="0" cellpadding="0" cellspacing="0" width="600" style="max-width:600px;width:100%;">
   <tr><td align="center" style="background:${G};border-radius:34px 34px 0 0;padding:28px 30px 4px;"><img alt="prepcuisines" src="${SITE}/logo-email.png" width="150" style="display:block;height:auto;margin:0 auto;border:0;"/></td></tr>
   <tr><td class="pad" align="center" style="background:${G};padding:20px 36px 36px;border-radius:0 0 34px 34px;">
-    <table border="0" cellpadding="0" cellspacing="0" align="center"><tr><td class="clock" style="background:${R};border-radius:30px;padding:9px 20px;font-family:${SANS};font-size:15px;font-weight:800;letter-spacing:.03em;color:#ffffff;">{{time_left_headline}} to order for Wednesday</td></tr></table>
+    <table border="0" cellpadding="0" cellspacing="0" align="center"><tr><td class="clock" style="background:${R};border-radius:30px;padding:9px 20px;font-family:${SANS};font-size:15px;font-weight:800;letter-spacing:.03em;color:#ffffff;">{{time_left_headline}} to order for ${day}</td></tr></table>
     <p class="big" style="margin:22px 0 0;font-family:${SERIF};font-weight:bold;font-size:78px;line-height:1;color:${C};">${offerBig}</p>
     <h1 class="h1" style="margin:4px 0 8px;font-family:${SERIF};font-weight:normal;font-size:32px;line-height:1.2;color:${C};">${offerLine}</h1>
     ${plusLine ? `<p style="margin:0 0 20px;font-family:${SANS};font-size:16px;font-weight:700;line-height:1.5;color:${GOLD};">${plusLine}</p>` : ''}
     <p style="margin:${leads ? 0 : 14}px 0 26px;font-family:${SANS};font-size:16px;line-height:1.6;color:#dfe6d8;">${intro}</p>
     ${btn(button)}
-    <p style="margin:14px 0 0;font-family:${SANS};font-size:14px;font-weight:700;color:${C};">Orders close tonight at 8pm</p>
+    <p style="margin:14px 0 0;font-family:${SANS};font-size:14px;font-weight:700;color:${C};">Orders close ${closes}</p>
   </td></tr>
   <tr><td style="padding:12px 0 0;"><a href="${MENU}"><img alt="A prepcuisines bang bang chicken bowl" src="${SITE}/email-sale-bangbang.jpg" width="600" style="display:block;width:100%;height:auto;border:0;border-radius:34px;"/></a></td></tr>
   <tr><td style="height:12px;line-height:12px;font-size:0;">&nbsp;</td></tr>

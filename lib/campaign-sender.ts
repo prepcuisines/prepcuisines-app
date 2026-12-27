@@ -181,7 +181,7 @@ export async function sendCampaignBatchChunk(
           deliveryDay: campaign.delivery_day,
           cutoffIso: campaign.cutoff_at,
           isLastCall: campaign.reminder_type === 'last_call',
-          skipUrl: buildSkipUrl(r.customer_id, campaign.menu_window_id),
+          unsubscribeUrl: buildUnsubscribeUrl(r.email),
         })
       : isImageCampaign
         ? buildImageCampaignHtml({

@@ -20,6 +20,8 @@ export function toUkTime(iso: string) {
   return new Date(t + (bst ? 3600_000 : 0)) // read with getUTC* methods
 }
 
+import { cutoffSale } from '@/lib/campaign-templates'
+
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
 export function formatCutoff(iso: string) {
@@ -42,58 +44,31 @@ export function buildReminderEmailHtml(o: {
   deliveryDay: string
   cutoffIso: string
   isLastCall: boolean
-  skipUrl: string
+  unsubscribeUrl: string
+  now?: Date
 }) {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://prepcuisines.co.uk'
-  const G = '#1a2e1a'
-  const GOLD = '#c9a84c'
-  const CREAM = '#f5f0e8'
-  const SANS = "'Helvetica Neue',Helvetica,Arial,sans-serif"
-  const SERIF = "Georgia,'Times New Roman',serif"
-  const name = (o.firstName || '').trim().split(/\s+/)[0]
+  const now = o.now || new Date()
   const cut = formatCutoff(o.cutoffIso)
-
-  const headline = o.isLastCall
-    ? `Last call${name ? `, ${esc(name)}` : ''}.`
-    : `Your ${o.deliveryDay} box is waiting${name ? `, ${esc(name)}` : ''}.`
-  const line = o.isLastCall
-    ? `Your ${o.deliveryDay} menu closes <strong>${cut.text}</strong>. Pick now, or we'll fill your box from your favourites.`
-    : `Pick your meals before <strong>${cut.text}</strong>. If you don't, we'll fill your box from your favourites so you're never without.`
-
-  const image = o.imageUrl
-    ? `<tr><td style="padding:0;"><a href="${siteUrl}/menu" style="display:block;"><img src="${o.imageUrl}" alt="This week's prepcuisines menu" width="560" style="display:block;width:100%;height:auto;border:0;"/></a></td></tr>`
-    : ''
-
-  return `<!DOCTYPE html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:0;background:${CREAM};">
-<table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:${CREAM};padding:20px 10px;">
-<tr><td align="center">
-<table border="0" cellpadding="0" cellspacing="0" width="560" style="max-width:560px;width:100%;background:#ffffff;">
-  <tr><td align="center" style="background:${G};padding:22px 28px;">
-    <a href="${siteUrl}" style="display:inline-block;"><img src="https://www.prepcuisines.co.uk/logo-email.png" alt="prepcuisines" width="170" style="display:block;height:auto;border:0;margin:0 auto;color:#f5f0e8;font-family:Georgia,serif;font-size:22px;"/></a>
-  </td></tr>
-  ${image}
-  <tr><td align="center" style="padding:32px 28px 8px;">
-    <h1 style="margin:0 0 12px;font-family:${SERIF};font-weight:normal;font-size:28px;line-height:1.2;color:${G};">${headline}</h1>
-    <p style="margin:0;font-family:${SANS};font-size:15px;line-height:1.7;color:#444444;">${line}</p>
-  </td></tr>
-  <tr><td align="center" style="padding:24px 28px 8px;">
-    <a href="${siteUrl}/menu" style="display:inline-block;background:${G};color:${CREAM};font-family:${SANS};font-size:16px;font-weight:700;text-decoration:none;padding:16px 40px;border-radius:40px;">Pick my meals</a>
-  </td></tr>
-  <tr><td align="center" style="padding:14px 28px 32px;">
-    <p style="margin:0;font-family:${SANS};font-size:13px;color:#777777;">Going away? <a href="${o.skipUrl}" style="color:${G};font-weight:600;">Skip this week</a> — you won't be charged.</p>
-  </td></tr>
-  <tr><td align="center" style="background:${G};padding:22px 28px;">
-    <p style="margin:0;font-family:${SANS};font-size:11px;line-height:1.8;color:rgba(245,240,232,0.55);">
-      You're getting this because you have an active prepcuisines subscription.<br/>
-      <a href="${siteUrl}/favourites" style="color:${GOLD};">Update your favourites</a> · <a href="${siteUrl}/dashboard" style="color:${GOLD};">Manage your account</a>
-    </p>
-  </td></tr>
-</table>
-</td></tr>
-</table>
-</body></html>`
+  const sameDay = toUkTime(o.cutoffIso).toISOString().slice(0, 10) === toUkTime(now.toISOString()).toISOString().slice(0, 10)
+  const closes = sameDay ? `tonight at ${cut.time}` : cut.text
+  const msLeft = new Date(o.cutoffIso).getTime() - now.getTime()
+  const hours = Math.max(1, Math.ceil(msLeft / 3600_000))
+  const headline = msLeft > 0 && msLeft <= 30 * 3600_000
+    ? `Less than ${hours === 1 ? '1 hour' : hours + ' hours'} left`
+    : `Orders close ${cut.text}`
+  const name = (o.firstName || '').trim().split(/\s+/)[0] || 'there'
+  const html = cutoffSale({
+    audience: 'subscribers',
+    title: `${o.deliveryDay} orders close ${closes}`,
+    preheader: `Select your meals for ${o.deliveryDay} delivery. Orders close ${closes}.`,
+    day: o.deliveryDay,
+    closes,
+    fineLine: `${o.deliveryDay} delivery: order by ${cut.text}.`,
+  })
+  return html
+    .split('{{time_left_headline}}').join(esc(headline))
+    .split('{{first_name}}').join(esc(name))
+    .split('{{unsubscribe_url}}').join(o.unsubscribeUrl)
 }
 
 export type ReminderRecipient = { email: string; firstName: string | null; customerId: string }

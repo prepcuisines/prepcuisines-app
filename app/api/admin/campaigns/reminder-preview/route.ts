@@ -11,7 +11,7 @@ function html(p: URLSearchParams | Record<string, any>) {
     deliveryDay: get('deliveryDay') || 'Sunday',
     cutoffIso: get('cutoff') || new Date().toISOString(),
     isLastCall: get('reminderType') === 'last_call',
-    skipUrl: '#',
+    unsubscribeUrl: '#',
   })
 }
 
