@@ -136,10 +136,10 @@ export default function GoalsPanel() {
     else setError('Could not remove that')
   }
 
-  const lastWeek = weeks[addDays(thisMonday, -7)] || 0
+  const mealsThisWeek = weeks[thisMonday] || 0
   const best = Math.max(0, ...Object.values(weeks))
   const target = TARGETS.find((q) => q.ends >= today) || TARGETS[TARGETS.length - 1]
-  const pct = Math.min(100, Math.round((lastWeek / target.meals) * 100))
+  const pct = Math.min(100, Math.round((mealsThisWeek / target.meals) * 100))
 
   const once = tasks
     .filter((t) => t.kind === 'once')
@@ -232,8 +232,8 @@ export default function GoalsPanel() {
 
       <section className="gl-now">
         <div className="gl-big">
-          <span className="gl-num">{loaded ? lastWeek.toLocaleString('en-GB') : '…'}</span>
-          <span className="gl-of">meals last week · target {target.meals.toLocaleString('en-GB')} by {show(target.ends)}</span>
+          <span className="gl-num">{loaded ? mealsThisWeek.toLocaleString('en-GB') : '…'}</span>
+          <span className="gl-of">meals this week · target {target.meals.toLocaleString('en-GB')} by {show(target.ends)}</span>
         </div>
         <div className="gl-bar" aria-hidden>
           <i style={{ width: `${pct}%` }} />
