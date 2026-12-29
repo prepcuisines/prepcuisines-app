@@ -204,8 +204,9 @@ export const cutoffSale = (o: { audience: 'leads' | 'subscribers'; preheader: st
 
 // "Welcome back" email for past customers. Two offers: the one-off 40% that is
 // waiting on their next order, or 20% off every order until 31 Dec.
-const winBackSale = (o: { offer: 'forty' | 'twenty'; preheader: string; title: string }) => {
+const winBackSale = (o: { offer: 'forty' | 'twenty' | 'leads'; preheader: string; title: string }) => {
   const forty = o.offer === 'forty'
+  const leads = o.offer === 'leads'
   const G = '#1a2e1a', C = '#f5f0e8', R = '#c4161c', GOLD = '#c9a84c'
   const SERIF = "Georgia,'Times New Roman',serif", SANS = 'Helvetica,Arial,sans-serif'
   const SITE = 'https://www.prepcuisines.co.uk', MENU = 'https://prepcuisines.co.uk/menu'
@@ -215,16 +216,20 @@ const winBackSale = (o: { offer: 'forty' | 'twenty'; preheader: string; title: s
   const miss = (t: string, d: string) => `<tr><td style="padding:0 0 10px;"><table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#27432a;border-radius:26px;"><tr><td width="50" align="center" valign="middle" style="padding:14px 0 14px 14px;"><table border="0" cellpadding="0" cellspacing="0"><tr><td align="center" width="28" height="28" style="width:28px;height:28px;background:${GOLD};border-radius:14px;font-family:${SANS};font-size:15px;font-weight:800;color:${G};">&#10003;</td></tr></table></td><td valign="middle" style="padding:14px 20px 14px 10px;font-family:${SANS};font-size:15px;line-height:1.45;color:${C};"><strong style="color:#ffffff;">${t}</strong> ${d}</td></tr></table></td></tr>`
   const stat = (n: string, l: string) => `<td align="center" valign="top" width="33%" style="padding:0 4px;"><table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:${C};border-radius:26px;"><tr><td align="center" style="padding:16px 6px;"><p style="margin:0;font-family:${SERIF};font-weight:bold;font-size:24px;line-height:1.1;color:${G};">${n}</p><p style="margin:4px 0 0;font-family:${SANS};font-size:12px;line-height:1.35;color:#666666;">${l}</p></td></tr></table></td>`
 
-  const strip = forty ? 'Welcome back, we saved this for you' : 'Welcome back, a New Year offer'
-  const big = forty ? '40% off' : '20% off'
-  const line = forty ? 'your next box' : 'every order until 31 Dec'
-  const intro = forty
+  const strip = leads ? 'Limited time New Year offer' : forty ? 'Welcome back, we saved this for you' : 'Welcome back, we missed you'
+  const big = leads ? '50% off' : forty ? '40% off' : '20% off'
+  const line = leads ? 'your first order' : forty ? 'your next box' : 'every order'
+  const intro = leads
+    ? 'Hey {{first_name}}, our biggest sale ever is on. Take 50% off your first order, then 20% off your next 5. It comes off automatically at checkout, no code needed.'
+    : forty
     ? 'Hey {{first_name}}, it&rsquo;s been a while. Your one-off 40% off is still waiting. It comes off automatically at checkout, no code needed.'
-    : 'Hey {{first_name}}, it&rsquo;s been a while. Until the end of 31 December you get 20% off every order. It comes off automatically at checkout, no code needed.'
-  const urgency = forty ? 'Order by Thursday 8pm for Sunday delivery' : 'Offer ends 31 December'
-  const fine = forty
+    : 'Hey {{first_name}}, it&rsquo;s been a while. Come back and take 20% off every order. It comes off automatically at checkout, no code needed.'
+  const urgency = leads ? 'Order by Thursday 8pm for Sunday delivery. Sale ends 7 January' : 'Order by Thursday 8pm for Sunday delivery'
+  const fine = leads
+    ? '50% off is for new customers, off your first Subscribe and save order placed before 8pm on Thursday 7 January 2027, then 20% off your next 5 orders. Sunday delivery: order by Thursday 8pm. Wednesday delivery: order by Sunday 8pm.'
+    : forty
     ? 'Your one-off 40% off applies to your next order and replaces other discounts on that order. Sunday delivery: order by Thursday 8pm. Wednesday delivery: order by Sunday 8pm.'
-    : '20% off every order placed before the end of 31 December 2026. Sunday delivery: order by Thursday 8pm. Wednesday delivery: order by Sunday 8pm.'
+    : 'Sunday delivery: order by Thursday 8pm. Wednesday delivery: order by Sunday 8pm.'
 
   return `<!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
@@ -238,16 +243,17 @@ const winBackSale = (o: { offer: 'forty' | 'twenty'; preheader: string; title: s
   <tr><td class="pad" align="center" style="background:${G};padding:20px 36px 36px;border-radius:0 0 34px 34px;">
     <table border="0" cellpadding="0" cellspacing="0" align="center"><tr><td style="background:#27432a;border-radius:30px;padding:9px 20px;font-family:${SANS};font-size:14px;font-weight:800;letter-spacing:.03em;color:${C};">${strip}</td></tr></table>
     <p class="big" style="margin:22px 0 0;font-family:${SERIF};font-weight:bold;font-size:78px;line-height:1;color:${C};">${big}</p>
-    <h1 class="h1" style="margin:4px 0 18px;font-family:${SERIF};font-weight:normal;font-size:32px;line-height:1.2;color:${C};">${line}</h1>
+    <h1 class="h1" style="margin:4px 0 ${leads ? 8 : 18}px;font-family:${SERIF};font-weight:normal;font-size:32px;line-height:1.2;color:${C};">${line}</h1>
+    ${leads ? `<p style="margin:0 0 18px;font-family:${SANS};font-size:16px;font-weight:700;line-height:1.5;color:${GOLD};">Plus 20% off your next 5 orders</p>` : ''}
     <p style="margin:0 0 26px;font-family:${SANS};font-size:16px;line-height:1.6;color:#dfe6d8;">${intro}</p>
-    ${btn('Claim my ' + (forty ? '40' : '20') + '% off')}
+    ${btn('Claim my ' + (leads ? '50' : forty ? '40' : '20') + '% off')}
     <p style="margin:14px 0 0;font-family:${SANS};font-size:14px;font-weight:700;color:${C};">${urgency}</p>
   </td></tr>
   ${gap}
-  <tr><td style="line-height:0;"><a href="${MENU}"><img alt="A prepcuisines butter chicken and rice bowl" src="${SITE}/email-winback-bowl.jpg" width="600" style="display:block;width:100%;height:auto;border:0;border-radius:34px;"/></a></td></tr>
+  <tr><td style="line-height:0;"><a href="${MENU}"><img alt="prepcuisines meals in their pots" src="${SITE}/${leads ? 'email-leads-bowls.jpg' : 'email-winback-bowl.jpg'}" width="600" style="display:block;width:100%;height:auto;border:0;border-radius:34px;"/></a></td></tr>
   ${gap}
   <tr><td class="pad" style="background:${G};padding:30px 22px 20px;border-radius:34px;">
-    <p style="margin:0 0 18px;padding:0 10px;font-family:${SERIF};font-weight:bold;font-size:25px;line-height:1.25;color:${C};">Still the food you remember</p>
+    <p style="margin:0 0 18px;padding:0 10px;font-family:${SERIF};font-weight:bold;font-size:25px;line-height:1.25;color:${C};">${leads ? 'What you get' : 'Still the food you remember'}</p>
     <table border="0" cellpadding="0" cellspacing="0" width="100%">
       ${miss('Chef-made, fresh.', 'Cooked in our Stoke-on-Trent kitchen, never frozen.')}
       ${miss('High protein.', 'Full portions with the macros on every dish.')}
@@ -256,11 +262,11 @@ const winBackSale = (o: { offer: 'forty' | 'twenty'; preheader: string; title: s
     </table>
   </td></tr>
   <tr><td style="background:${C};padding:30px 10px 14px;">
-    <p style="margin:0 0 18px;text-align:center;font-family:${SERIF};font-weight:bold;font-size:25px;line-height:1.2;color:${G};">Dishes you&rsquo;ll want back</p>
+    <p style="margin:0 0 18px;text-align:center;font-family:${SERIF};font-weight:bold;font-size:25px;line-height:1.2;color:${G};">${leads ? 'On the menu' : 'Dishes you&rsquo;ll want back'}</p>
     <table border="0" cellpadding="0" cellspacing="0" width="100%"><tr>
-      ${round('email-dish-turkish.jpg', 'Turkish Beef Pasta')}
+      ${leads ? round('email-dish-butterchicken.jpg', 'Butter Chicken With Rice') : round('email-dish-turkish.jpg', 'Turkish Beef Pasta')}
       ${round('email-dish-cajun.jpg', 'Cajun Chicken Pasta')}
-      ${round('email-dish-rigatoni.jpg', 'Peri Rosa Chicken Rigatoni')}
+      ${leads ? round('email-pancakes.jpg', 'Protein Pancakes') : round('email-dish-rigatoni.jpg', 'Peri Rosa Chicken Rigatoni')}
     </tr></table>
     <div style="height:22px;line-height:22px;font-size:0;">&nbsp;</div>
     ${btn('Pick my meals')}
@@ -275,7 +281,7 @@ const winBackSale = (o: { offer: 'forty' | 'twenty'; preheader: string; title: s
   </td></tr>
   ${gap}
   <tr><td class="pad" style="background:#ffffff;border-radius:34px 34px 0 0;padding:26px 36px;font-family:${SANS};font-size:15px;line-height:1.7;color:#333333;">
-    <p style="margin:0;">Hope to feed you again soon,<br/><strong>Bukr</strong>, prepcuisines</p>
+    <p style="margin:0;">${leads ? 'Hope to feed you soon,' : 'Hope to feed you again soon,'}<br/><strong>Bukr</strong>, prepcuisines</p>
     <p style="margin:16px 0 0;font-size:12px;line-height:1.6;color:#777777;">${fine}</p>
   </td></tr>
   <tr><td align="center" style="background:${G};border-radius:0 0 34px 34px;padding:22px 30px;font-family:${SANS};font-size:11px;line-height:1.8;color:rgba(255,255,255,0.75);">
@@ -286,6 +292,14 @@ const winBackSale = (o: { offer: 'forty' | 'twenty'; preheader: string; title: s
 
 export const CAMPAIGN_TEMPLATES: CampaignTemplate[] = [
   {
+    key: 'new-year-sale-leads-simple',
+    name: 'New Year Sale: 50% off your first order + 20% next 5 (leads)',
+    defaultSubject: '{{first_name}}, 50% off your first order ends 7 January',
+    intendedFor: 'not_subscribed',
+    nameFallback: 'there',
+    html: winBackSale({ offer: 'leads', title: '50% off your first order', preheader: '50% off your first order, plus 20% off your next 5. Order by Thursday 8pm for Sunday delivery.' }),
+  },
+  {
     key: 'welcome-back-40-new-year',
     name: 'Welcome back: your 40% off is waiting (cancelled, 40% waiting)',
     defaultSubject: '{{first_name}}, your 40% off is still waiting',
@@ -295,11 +309,11 @@ export const CAMPAIGN_TEMPLATES: CampaignTemplate[] = [
   },
   {
     key: 'welcome-back-20-new-year',
-    name: 'Welcome back: 20% off every order until 31 Dec (cancelled / past customers)',
-    defaultSubject: '{{first_name}}, 20% off every order until 31 December',
+    name: 'Welcome back: 20% off every order (cancelled / past customers)',
+    defaultSubject: '{{first_name}}, 20% off every order is waiting',
     intendedFor: 'cancelled_20',
     nameFallback: 'there',
-    html: winBackSale({ offer: 'twenty', title: '20% off every order until 31 Dec', preheader: '20% off every order, automatically at checkout. Offer ends 31 December.' }),
+    html: winBackSale({ offer: 'twenty', title: '20% off every order', preheader: 'Come back and take 20% off every order, automatically at checkout.' }),
   },
   {
     key: 'new-year-sale-cutoff-leads',
