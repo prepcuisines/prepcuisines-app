@@ -73,6 +73,36 @@ export async function GET(req: NextRequest) {
     : { data: [] }
   const WINBACK_MATCH_MS = 15 * 60 * 1000
 
+  // A win-back only applies to the FIRST order after cancelling. Every order
+  // after that is a normal order. Find each cancelled customer's first
+  // post-cancellation order (looking beyond the orders loaded on screen).
+  const cancelledMap = new Map<string, number>()
+  for (const p of profiles || []) {
+    if (p.subscription_cancelled_at) cancelledMap.set(p.id, Date.parse(p.subscription_cancelled_at))
+  }
+  const firstAfterCancel = new Map<string, string>() // customer_id -> order id
+  if (cancelledMap.size) {
+    const minCancel = new Date(Math.min(...Array.from(cancelledMap.values()))).toISOString()
+    const ids = Array.from(cancelledMap.keys())
+    for (let from = 0; from < 5000; from += 1000) {
+      const { data: later } = await supabase
+        .from('customer_window_orders')
+        .select('id, customer_id, created_at, status')
+        .in('customer_id', ids)
+        .gt('created_at', minCancel)
+        .order('created_at', { ascending: true })
+        .range(from, from + 999)
+      for (const r of later || []) {
+        const c = cancelledMap.get((r as any).customer_id)
+        if (c === undefined || firstAfterCancel.has((r as any).customer_id)) continue
+        if (Date.parse((r as any).created_at) > c && (r as any).status !== 'cancelled') {
+          firstAfterCancel.set((r as any).customer_id, (r as any).id)
+        }
+      }
+      if (!later || later.length < 1000) break
+    }
+  }
+
   const withNames = (orders || []).map((o: any) => {
     const profile = (profiles || []).find((p) => p.id === o.customer_id)
     const menuWindow = Array.isArray(o.menu_windows)
@@ -83,7 +113,7 @@ export async function GET(req: NextRequest) {
     const cancelledAt = profile?.subscription_cancelled_at ? Date.parse(profile.subscription_cancelled_at) : null
     const isWinback =
       !!o.customer_id &&
-      ((cancelledAt !== null && orderTime > cancelledAt) ||
+      ((cancelledAt !== null && orderTime > cancelledAt && firstAfterCancel.get(o.customer_id) === o.id) ||
         (usedLogs || []).some(
           (l: any) => l.customer_id === o.customer_id && Math.abs(Date.parse(l.created_at) - orderTime) <= WINBACK_MATCH_MS
         ))
