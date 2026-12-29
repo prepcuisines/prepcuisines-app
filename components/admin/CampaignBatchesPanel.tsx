@@ -114,7 +114,9 @@ export default function CampaignBatchesPanel() {
   const audienceMismatch =
     !!template &&
     !!audience &&
-    ((template.intendedFor === 'not_subscribed' && !['not_subscribed', 'popup_leads', 'payg'].includes(audience)) ||
+    ((template.intendedFor === 'not_subscribed' && !['not_subscribed', 'popup_leads', 'payg', 'leads_never_ordered'].includes(audience)) ||
+      (template.intendedFor === 'leads_never_ordered' && !['leads_never_ordered', 'popup_leads'].includes(audience)) ||
+      (template.intendedFor === 'cancelled_20' && audience !== 'cancelled_20') ||
       (template.intendedFor === 'cancelled_40' && audience !== 'cancelled_40') ||
       (template.intendedFor === 'cancelled_pre_nov_40' && audience !== 'cancelled_pre_nov_40') ||
       (template.intendedFor === 'cancelled_pre_nov_20' && audience !== 'cancelled_pre_nov_20'))
@@ -224,7 +226,11 @@ export default function CampaignBatchesPanel() {
         )}
         {audienceMismatch && (
           <p style={{ fontSize: 13, color: '#a33', margin: '0 0 12px' }}>
-            {template?.intendedFor === 'cancelled_40' || template?.intendedFor === 'cancelled_pre_nov_40'
+            {template?.intendedFor === 'leads_never_ordered'
+              ? "This email promises 50% off a first order. Only leads who have never ordered get that, so use Leads who have never ordered."
+              : template?.intendedFor === 'cancelled_20'
+              ? "This email promises 20% off. It is written for the Cancelled — 20% group. Other groups have a different offer."
+              : template?.intendedFor === 'cancelled_40' || template?.intendedFor === 'cancelled_pre_nov_40'
               ? "This email promises a waiting 40% off. Only the Cancelled — 40% waiting groups have that."
               : template?.intendedFor === 'cancelled_pre_nov_20'
               ? "This email is written for the Cancelled before Nov — 20% group. Other groups have a different offer."
