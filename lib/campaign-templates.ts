@@ -207,13 +207,19 @@ export const cutoffSale = (o: { audience: 'leads' | 'subscribers'; preheader: st
 const winBackSale = (o: { offer: 'forty' | 'twenty' | 'leads'; preheader: string; title: string }) => {
   const forty = o.offer === 'forty'
   const leads = o.offer === 'leads'
-  const G = '#1a2e1a', C = '#f5f0e8', R = '#c4161c', GOLD = '#c9a84c'
+  // One colourway per audience so the three emails don't look alike.
+  const T = leads
+    ? { G: '#1a2e1a', L: '#27432a', R: '#c4161c', A: '#c9a84c', soft: '#dfe6d8', btnText: '#ffffff' }
+    : forty
+      ? { G: '#14213d', L: '#21345c', R: '#e8553d', A: '#9cc4ff', soft: '#d9e2f2', btnText: '#ffffff' }
+      : { G: '#4a1d2c', L: '#62303f', R: '#f08a24', A: '#f4cfa6', soft: '#f1dde2', btnText: '#2a1208' }
+  const G = T.G, C = '#f5f0e8', R = T.R, GOLD = T.A
   const SERIF = "Georgia,'Times New Roman',serif", SANS = 'Helvetica,Arial,sans-serif'
   const SITE = 'https://www.prepcuisines.co.uk', MENU = 'https://prepcuisines.co.uk/menu'
-  const btn = (label: string) => `<table border="0" cellpadding="0" cellspacing="0" align="center"><tr><td align="center" style="background:${R};border-radius:40px;"><a href="${MENU}" style="display:inline-block;padding:18px 40px;font-family:${SANS};font-size:17px;font-weight:800;color:#ffffff;text-decoration:none;">${label}</a></td></tr></table>`
+  const btn = (label: string) => `<table border="0" cellpadding="0" cellspacing="0" align="center"><tr><td align="center" style="background:${R};border-radius:40px;"><a href="${MENU}" style="display:inline-block;padding:18px 40px;font-family:${SANS};font-size:17px;font-weight:800;color:${T.btnText};text-decoration:none;">${label}</a></td></tr></table>`
   const gap = '<tr><td style="height:12px;line-height:12px;font-size:0;">&nbsp;</td></tr>'
   const round = (img: string, name: string) => `<td class="dish" valign="top" width="33%" align="center" style="padding:0 5px;"><a href="${MENU}" style="text-decoration:none;"><img alt="${name}" src="${SITE}/${img}" width="150" style="display:block;width:100%;max-width:150px;height:auto;border-radius:50%;border:0;margin:0 auto;"/><p style="margin:10px 0 0;font-family:${SANS};font-size:14px;font-weight:800;line-height:1.3;color:${G};">${name}</p></a></td>`
-  const miss = (t: string, d: string) => `<tr><td style="padding:0 0 10px;"><table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#27432a;border-radius:26px;"><tr><td width="50" align="center" valign="middle" style="padding:14px 0 14px 14px;"><table border="0" cellpadding="0" cellspacing="0"><tr><td align="center" width="28" height="28" style="width:28px;height:28px;background:${GOLD};border-radius:14px;font-family:${SANS};font-size:15px;font-weight:800;color:${G};">&#10003;</td></tr></table></td><td valign="middle" style="padding:14px 20px 14px 10px;font-family:${SANS};font-size:15px;line-height:1.45;color:${C};"><strong style="color:#ffffff;">${t}</strong> ${d}</td></tr></table></td></tr>`
+  const miss = (t: string, d: string) => `<tr><td style="padding:0 0 10px;"><table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:${T.L};border-radius:26px;"><tr><td width="50" align="center" valign="middle" style="padding:14px 0 14px 14px;"><table border="0" cellpadding="0" cellspacing="0"><tr><td align="center" width="28" height="28" style="width:28px;height:28px;background:${GOLD};border-radius:14px;font-family:${SANS};font-size:15px;font-weight:800;color:${G};">&#10003;</td></tr></table></td><td valign="middle" style="padding:14px 20px 14px 10px;font-family:${SANS};font-size:15px;line-height:1.45;color:${C};"><strong style="color:#ffffff;">${t}</strong> ${d}</td></tr></table></td></tr>`
   const stat = (n: string, l: string) => `<td align="center" valign="top" width="33%" style="padding:0 4px;"><table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:${C};border-radius:26px;"><tr><td align="center" style="padding:16px 6px;"><p style="margin:0;font-family:${SERIF};font-weight:bold;font-size:24px;line-height:1.1;color:${G};">${n}</p><p style="margin:4px 0 0;font-family:${SANS};font-size:12px;line-height:1.35;color:#666666;">${l}</p></td></tr></table></td>`
 
   const strip = leads ? 'Limited time New Year offer' : forty ? 'Welcome back, we saved this for you' : 'Welcome back, we missed you'
@@ -241,16 +247,16 @@ const winBackSale = (o: { offer: 'forty' | 'twenty' | 'leads'; preheader: string
 <table border="0" cellpadding="0" cellspacing="0" width="600" style="max-width:600px;width:100%;">
   <tr><td align="center" style="background:${G};border-radius:34px 34px 0 0;padding:28px 30px 4px;"><img alt="prepcuisines" src="${SITE}/logo-email.png" width="150" style="display:block;height:auto;margin:0 auto;border:0;"/></td></tr>
   <tr><td class="pad" align="center" style="background:${G};padding:20px 36px 36px;border-radius:0 0 34px 34px;">
-    <table border="0" cellpadding="0" cellspacing="0" align="center"><tr><td style="background:#27432a;border-radius:30px;padding:9px 20px;font-family:${SANS};font-size:14px;font-weight:800;letter-spacing:.03em;color:${C};">${strip}</td></tr></table>
+    <table border="0" cellpadding="0" cellspacing="0" align="center"><tr><td style="background:${T.L};border-radius:30px;padding:9px 20px;font-family:${SANS};font-size:14px;font-weight:800;letter-spacing:.03em;color:${C};">${strip}</td></tr></table>
     <p class="big" style="margin:22px 0 0;font-family:${SERIF};font-weight:bold;font-size:78px;line-height:1;color:${C};">${big}</p>
     <h1 class="h1" style="margin:4px 0 ${leads ? 8 : 18}px;font-family:${SERIF};font-weight:normal;font-size:32px;line-height:1.2;color:${C};">${line}</h1>
     ${leads ? `<p style="margin:0 0 18px;font-family:${SANS};font-size:16px;font-weight:700;line-height:1.5;color:${GOLD};">Plus 20% off your next 5 orders</p>` : ''}
-    <p style="margin:0 0 26px;font-family:${SANS};font-size:16px;line-height:1.6;color:#dfe6d8;">${intro}</p>
+    <p style="margin:0 0 26px;font-family:${SANS};font-size:16px;line-height:1.6;color:${T.soft};">${intro}</p>
     ${btn('Claim my ' + (leads ? '50' : forty ? '40' : '20') + '% off')}
     <p style="margin:14px 0 0;font-family:${SANS};font-size:14px;font-weight:700;color:${C};">${urgency}</p>
   </td></tr>
   ${gap}
-  <tr><td style="line-height:0;"><a href="${MENU}"><img alt="prepcuisines meals in their pots" src="${SITE}/${leads ? 'email-leads-bowls.jpg' : 'email-winback-bowl.jpg'}" width="600" style="display:block;width:100%;height:auto;border:0;border-radius:34px;"/></a></td></tr>
+  <tr><td style="line-height:0;"><a href="${MENU}"><img alt="${leads ? 'prepcuisines meals in their pots' : forty ? 'A prepcuisines butter chicken bowl' : 'A prepcuisines bang bang chicken bowl'}" src="${SITE}/${leads ? 'email-leads-bowls.jpg' : forty ? 'email-winback-bowl-navy.jpg' : 'email-sale-bangbang.jpg'}" width="600" style="display:block;width:100%;height:auto;border:0;border-radius:34px;"/></a></td></tr>
   ${gap}
   <tr><td class="pad" style="background:${G};padding:30px 22px 20px;border-radius:34px;">
     <p style="margin:0 0 18px;padding:0 10px;font-family:${SERIF};font-weight:bold;font-size:25px;line-height:1.25;color:${C};">${leads ? 'What you get' : 'Still the food you remember'}</p>
