@@ -208,11 +208,7 @@ const winBackSale = (o: { offer: 'forty' | 'twenty' | 'leads'; preheader: string
   const forty = o.offer === 'forty'
   const leads = o.offer === 'leads'
   // One colourway per audience so the three emails don't look alike.
-  const T = leads
-    ? { G: '#1a2e1a', L: '#27432a', R: '#c4161c', A: '#c9a84c', soft: '#dfe6d8', btnText: '#ffffff' }
-    : forty
-      ? { G: '#14213d', L: '#21345c', R: '#e8553d', A: '#9cc4ff', soft: '#d9e2f2', btnText: '#ffffff' }
-      : { G: '#4a1d2c', L: '#62303f', R: '#f08a24', A: '#f4cfa6', soft: '#f1dde2', btnText: '#2a1208' }
+  const T = { G: '#4a1d2c', L: '#62303f', R: '#f08a24', A: '#f4cfa6', soft: '#f1dde2', btnText: '#2a1208' }
   const G = T.G, C = '#f5f0e8', R = T.R, GOLD = T.A
   const SERIF = "Georgia,'Times New Roman',serif", SANS = 'Helvetica,Arial,sans-serif'
   const SITE = 'https://www.prepcuisines.co.uk', MENU = 'https://prepcuisines.co.uk/menu'
@@ -256,7 +252,7 @@ const winBackSale = (o: { offer: 'forty' | 'twenty' | 'leads'; preheader: string
     <p style="margin:14px 0 0;font-family:${SANS};font-size:14px;font-weight:700;color:${C};">${urgency}</p>
   </td></tr>
   ${gap}
-  <tr><td style="line-height:0;"><a href="${MENU}"><img alt="${leads ? 'prepcuisines meals in their pots' : forty ? 'A prepcuisines butter chicken bowl' : 'A prepcuisines bang bang chicken bowl'}" src="${SITE}/${leads ? 'email-leads-bowls.jpg' : forty ? 'email-winback-bowl-navy.jpg' : 'email-sale-bangbang.jpg'}" width="600" style="display:block;width:100%;height:auto;border:0;border-radius:34px;"/></a></td></tr>
+  <tr><td style="line-height:0;"><a href="${MENU}"><img alt="${leads ? 'prepcuisines meals in their pots' : forty ? 'A prepcuisines butter chicken bowl' : 'A prepcuisines bang bang chicken bowl'}" src="${SITE}/${leads ? 'email-leads-bowls.jpg' : forty ? 'email-winback-bowl-plum.jpg' : 'email-sale-bangbang.jpg'}" width="600" style="display:block;width:100%;height:auto;border:0;border-radius:34px;"/></a></td></tr>
   ${gap}
   <tr><td class="pad" style="background:${G};padding:30px 22px 20px;border-radius:34px;">
     <p style="margin:0 0 18px;padding:0 10px;font-family:${SERIF};font-weight:bold;font-size:25px;line-height:1.25;color:${C};">${leads ? 'What you get' : 'Still the food you remember'}</p>
