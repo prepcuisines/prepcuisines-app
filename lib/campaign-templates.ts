@@ -14,7 +14,7 @@ export type CampaignTemplate = {
   defaultSubject: string
   // Which audience this email is written for, so the admin can warn if
   // it's sent to the wrong group (e.g. a 40%-off email to past customers).
-  intendedFor: 'not_subscribed' | 'past_customers' | 'subscribers' | 'cancelled_40' | 'cancelled_20' | 'cancelled_pre_nov_40' | 'cancelled_pre_nov_20' | 'any'
+  intendedFor: 'not_subscribed' | 'leads_never_ordered' | 'past_customers' | 'subscribers' | 'cancelled_40' | 'cancelled_20' | 'cancelled_pre_nov_40' | 'cancelled_pre_nov_20' | 'any'
   // Used for {{first_name}} when we don't know someone's name.
   nameFallback?: string
   html: string
@@ -297,7 +297,7 @@ export const CAMPAIGN_TEMPLATES: CampaignTemplate[] = [
     key: 'new-year-sale-leads-simple',
     name: 'New Year Sale: 50% off your first order + 20% next 5 (leads)',
     defaultSubject: '{{first_name}}, 50% off your first order ends 7 January',
-    intendedFor: 'not_subscribed',
+    intendedFor: 'leads_never_ordered',
     nameFallback: 'there',
     html: winBackSale({ offer: 'leads', title: '50% off your first order', preheader: '50% off your first order, plus 20% off your next 5. Order by Thursday 8pm for Sunday delivery.' }),
   },

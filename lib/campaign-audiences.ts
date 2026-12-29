@@ -10,6 +10,11 @@ export const CAMPAIGN_AUDIENCES = [
     hint: "Everyone who hasn't subscribed yet (signups, Pay As You Go and incomplete signups) and can still get 40% off their first box",
   },
   {
+    key: 'leads_never_ordered',
+    label: 'Leads who have never ordered',
+    hint: 'Signed up or left their email but have never placed any order (no Pay As You Go either). Right for the 50% off your first order email',
+  },
+  {
     key: 'popup_leads',
     label: 'Website popup signups',
     hint: 'Gave their email in the website popup and have not ordered yet (they get 40% off their first box)',
@@ -179,6 +184,10 @@ export async function buildCampaignAudience(
   }
 
   if (audience === 'not_subscribed') addLeads()
+  if (audience === 'leads_never_ordered') {
+    addLeads()
+    addIncomplete()
+  }
   if (audience === 'popup_leads') addLeads('welcome_popup')
   if (audience === 'payg' || audience === 'not_subscribed') addPayg()
   if (audience === 'not_subscribed') addIncomplete()
