@@ -43,7 +43,7 @@ export async function sendCampaignBatchChunk(
 
   const { data: campaign } = await supabase
     .from('email_campaigns')
-    .select('id, subject, template_key, kind, menu_window_id, image_url, delivery_day, cutoff_at, reminder_type')
+    .select('id, subject, template_key, kind, audience, menu_window_id, image_url, delivery_day, cutoff_at, reminder_type')
     .eq('id', batch.campaign_id)
     .single()
   if (!campaign) return { ok: false, error: 'Campaign not found' }
@@ -141,6 +141,35 @@ export async function sendCampaignBatchChunk(
     for (const p of skippers || []) if (p.skip_next_order || p.subscription_status !== 'active') noLongerNeeded.add(p.id)
   }
 
+  // Win-back and first-order offers: re-check right before sending, so anyone
+  // who has reactivated, used their 40%, or ordered since the batch was built
+  // doesn't get an email promising an offer they no longer have.
+  const offerNoLongerValid = new Set<string>() // lowercase emails
+  const audienceKey = (campaign as any).audience as string | null
+  const checkedAudiences = ['cancelled_40', 'cancelled_20', 'cancelled_pre_nov_40', 'cancelled_pre_nov_20', 'leads_never_ordered']
+  if (!isReminder && !isImageCampaign && audienceKey && checkedAudiences.includes(audienceKey) && pending && pending.length > 0) {
+    const profilesNow: any[] = []
+    for (let from = 0; from < 20000; from += 1000) {
+      const { data: page } = await supabase
+        .from('customer_profiles')
+        .select('email, subscription_status, winback_discount_pending, orders_completed, standing_plan_size')
+        .range(from, from + 999)
+      profilesNow.push(...(page || []))
+      if (!page || page.length < 1000) break
+    }
+    const byEmail = new Map(profilesNow.map((p) => [String(p.email || '').trim().toLowerCase(), p]))
+    for (const r of pending) {
+      const pr = byEmail.get(String(r.email || '').trim().toLowerCase())
+      if (!pr) continue
+      const cancelled = pr.subscription_status === 'cancelled'
+      let stale = false
+      if (audienceKey === 'cancelled_40' || audienceKey === 'cancelled_pre_nov_40') stale = !cancelled || !pr.winback_discount_pending
+      else if (audienceKey === 'cancelled_20' || audienceKey === 'cancelled_pre_nov_20') stale = !cancelled || !!pr.winback_discount_pending
+      else if (audienceKey === 'leads_never_ordered') stale = (pr.orders_completed || 0) > 0 || (pr.subscription_status === 'active' && !!pr.standing_plan_size)
+      if (stale) offerNoLongerValid.add(String(r.email).trim().toLowerCase())
+    }
+  }
+
   // Re-check the do-not-email list right now, so anyone who unsubscribed or
   // bounced after this batch was built is never emailed.
   const suppressedNow = await loadSuppressedEmails(supabase)
@@ -170,6 +199,10 @@ export async function sendCampaignBatchChunk(
       continue
     }
     if (sent + failed >= MAX_BATCH_SIZE) break
+    if (offerNoLongerValid.has((r.email || '').trim().toLowerCase())) {
+      await supabase.from('email_campaign_recipients').update({ skipped_at: new Date().toISOString() }).eq('id', r.id)
+      continue
+    }
     if (isReminder && r.customer_id && noLongerNeeded.has(r.customer_id)) {
       await supabase.from('email_campaign_recipients').update({ skipped_at: new Date().toISOString() }).eq('id', r.id)
       continue
