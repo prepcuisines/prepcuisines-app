@@ -4,7 +4,6 @@
 
 import { creditHeadline } from '@/lib/milestone-rewards'
 import { buildWelcomeOfferEmail } from './welcome-offer-email'
-import nodemailer from 'nodemailer'
 import { buildUnsubscribeUrl } from '@/lib/unsubscribe'
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY!
@@ -67,53 +66,13 @@ export async function sendEmail(to: string, subject: string, html: string) {
   }
 }
 
-// Sends via Neo's own mail servers instead of Resend, using the mailbox
-// credentials in NEO_EMAIL / NEO_EMAIL_PASSWORD. Used specifically for
-// order confirmations, per request — everything else still goes through
-// Resend. Note: Neo can block sending from IPs it doesn't recognise, and
-// serverless platforms like Vercel don't use one fixed outbound IP by
-// default, so if this starts silently failing, that's the first thing to
-// check with Neo's support (hello@neo.space).
-let neoTransporter: nodemailer.Transporter | null = null
-function getNeoTransporter() {
-  if (!process.env.NEO_EMAIL || !process.env.NEO_EMAIL_PASSWORD) return null
-  if (!neoTransporter) {
-    neoTransporter = nodemailer.createTransport({
-      host: 'smtp0001.neo.space',
-      port: 465,
-      secure: true,
-      auth: {
-        user: process.env.NEO_EMAIL,
-        pass: process.env.NEO_EMAIL_PASSWORD,
-      },
-    })
-  }
-  return neoTransporter
-}
-
+// Order confirmations, password resets, request replies and the other
+// customer emails. These used to go through the Neo mailbox, but Neo suspended
+// it for sign-ins from changing Vercel IPs, so everything now goes through
+// Resend (from RESEND_FROM_ADDRESS). The name is kept so every caller still
+// works unchanged.
 export async function sendEmailViaNeo(to: string, subject: string, html: string) {
-  const transporter = getNeoTransporter()
-  if (!transporter) {
-    console.error(
-      'NEO_EMAIL or NEO_EMAIL_PASSWORD is not set — falling back to Resend for:',
-      subject,
-      'to',
-      to
-    )
-    await sendEmail(to, subject, html)
-    return
-  }
-  try {
-    await transporter.sendMail({
-      from: process.env.NEO_EMAIL,
-      to,
-      subject,
-      html,
-    })
-  } catch (err) {
-    console.error('Neo email send failed, falling back to Resend:', err)
-    await sendEmail(to, subject, html)
-  }
+  await sendEmail(to, subject, html)
 }
 
 // Marketing batch sends: Neo only, and it THROWS on failure (no silent
@@ -126,9 +85,7 @@ export async function sendCampaignEmailStrict(to: string, subject: string, html:
   if (process.env.RESEND_API_KEY && process.env.RESEND_FROM_ADDRESS) {
     return sendCampaignViaResend(to, subject, html, unsubscribeUrl)
   }
-  const transporter = getNeoTransporter()
-  if (!transporter) throw new Error('NEO_EMAIL / NEO_EMAIL_PASSWORD not set')
-  await transporter.sendMail({ from: process.env.NEO_EMAIL, to, subject, html })
+  throw new Error('RESEND_API_KEY / RESEND_FROM_ADDRESS not set, so marketing emails cannot be sent')
 }
 
 export async function sendPaymentFailedEmailToCustomer(
