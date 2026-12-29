@@ -202,7 +202,105 @@ export const cutoffSale = (o: { audience: 'leads' | 'subscribers'; preheader: st
 </table></td></tr></table></body></html>`
 }
 
+// "Welcome back" email for past customers. Two offers: the one-off 40% that is
+// waiting on their next order, or 20% off every order until 31 Dec.
+const winBackSale = (o: { offer: 'forty' | 'twenty'; preheader: string; title: string }) => {
+  const forty = o.offer === 'forty'
+  const G = '#1a2e1a', C = '#f5f0e8', R = '#c4161c', GOLD = '#c9a84c'
+  const SERIF = "Georgia,'Times New Roman',serif", SANS = 'Helvetica,Arial,sans-serif'
+  const SITE = 'https://www.prepcuisines.co.uk', MENU = 'https://prepcuisines.co.uk/menu'
+  const btn = (label: string) => `<table border="0" cellpadding="0" cellspacing="0" align="center"><tr><td align="center" style="background:${R};border-radius:40px;"><a href="${MENU}" style="display:inline-block;padding:18px 40px;font-family:${SANS};font-size:17px;font-weight:800;color:#ffffff;text-decoration:none;">${label}</a></td></tr></table>`
+  const gap = '<tr><td style="height:12px;line-height:12px;font-size:0;">&nbsp;</td></tr>'
+  const round = (img: string, name: string) => `<td class="dish" valign="top" width="33%" align="center" style="padding:0 5px;"><a href="${MENU}" style="text-decoration:none;"><img alt="${name}" src="${SITE}/${img}" width="150" style="display:block;width:100%;max-width:150px;height:auto;border-radius:50%;border:0;margin:0 auto;"/><p style="margin:10px 0 0;font-family:${SANS};font-size:14px;font-weight:800;line-height:1.3;color:${G};">${name}</p></a></td>`
+  const miss = (t: string, d: string) => `<tr><td style="padding:0 0 10px;"><table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#27432a;border-radius:26px;"><tr><td width="50" align="center" valign="middle" style="padding:14px 0 14px 14px;"><table border="0" cellpadding="0" cellspacing="0"><tr><td align="center" width="28" height="28" style="width:28px;height:28px;background:${GOLD};border-radius:14px;font-family:${SANS};font-size:15px;font-weight:800;color:${G};">&#10003;</td></tr></table></td><td valign="middle" style="padding:14px 20px 14px 10px;font-family:${SANS};font-size:15px;line-height:1.45;color:${C};"><strong style="color:#ffffff;">${t}</strong> ${d}</td></tr></table></td></tr>`
+  const stat = (n: string, l: string) => `<td align="center" valign="top" width="33%" style="padding:0 4px;"><table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:${C};border-radius:26px;"><tr><td align="center" style="padding:16px 6px;"><p style="margin:0;font-family:${SERIF};font-weight:bold;font-size:24px;line-height:1.1;color:${G};">${n}</p><p style="margin:4px 0 0;font-family:${SANS};font-size:12px;line-height:1.35;color:#666666;">${l}</p></td></tr></table></td>`
+
+  const strip = forty ? 'Welcome back, we saved this for you' : 'Welcome back, a New Year offer'
+  const big = forty ? '40% off' : '20% off'
+  const line = forty ? 'your next box' : 'every order until 31 Dec'
+  const intro = forty
+    ? 'Hey {{first_name}}, it&rsquo;s been a while. Your one-off 40% off is still waiting. It comes off automatically at checkout, no code needed.'
+    : 'Hey {{first_name}}, it&rsquo;s been a while. Until the end of 31 December you get 20% off every order. It comes off automatically at checkout, no code needed.'
+  const urgency = forty ? 'Order by Thursday 8pm for Sunday delivery' : 'Offer ends 31 December'
+  const fine = forty
+    ? 'Your one-off 40% off applies to your next order and replaces other discounts on that order. Sunday delivery: order by Thursday 8pm. Wednesday delivery: order by Sunday 8pm.'
+    : '20% off every order placed before the end of 31 December 2026. Sunday delivery: order by Thursday 8pm. Wednesday delivery: order by Sunday 8pm.'
+
+  return `<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
+<title>${o.title}</title>
+<style>@media only screen and (max-width:560px){.pad{padding-left:20px !important;padding-right:20px !important;}.big{font-size:62px !important;}.dish{padding:0 3px !important;}.h1{font-size:28px !important;}}</style></head>
+<body style="margin:0;padding:0;background:${C};">
+<div style="display:none;max-height:0;overflow:hidden;">${o.preheader}</div>
+<table border="0" cellpadding="0" cellspacing="0" width="100%" style="background:${C};"><tr><td align="center" style="padding:16px 10px;">
+<table border="0" cellpadding="0" cellspacing="0" width="600" style="max-width:600px;width:100%;">
+  <tr><td align="center" style="background:${G};border-radius:34px 34px 0 0;padding:28px 30px 4px;"><img alt="prepcuisines" src="${SITE}/logo-email.png" width="150" style="display:block;height:auto;margin:0 auto;border:0;"/></td></tr>
+  <tr><td class="pad" align="center" style="background:${G};padding:20px 36px 36px;border-radius:0 0 34px 34px;">
+    <table border="0" cellpadding="0" cellspacing="0" align="center"><tr><td style="background:#27432a;border-radius:30px;padding:9px 20px;font-family:${SANS};font-size:14px;font-weight:800;letter-spacing:.03em;color:${C};">${strip}</td></tr></table>
+    <p class="big" style="margin:22px 0 0;font-family:${SERIF};font-weight:bold;font-size:78px;line-height:1;color:${C};">${big}</p>
+    <h1 class="h1" style="margin:4px 0 18px;font-family:${SERIF};font-weight:normal;font-size:32px;line-height:1.2;color:${C};">${line}</h1>
+    <p style="margin:0 0 26px;font-family:${SANS};font-size:16px;line-height:1.6;color:#dfe6d8;">${intro}</p>
+    ${btn('Claim my ' + (forty ? '40' : '20') + '% off')}
+    <p style="margin:14px 0 0;font-family:${SANS};font-size:14px;font-weight:700;color:${C};">${urgency}</p>
+  </td></tr>
+  ${gap}
+  <tr><td style="line-height:0;"><a href="${MENU}"><img alt="A prepcuisines butter chicken and rice bowl" src="${SITE}/email-winback-bowl.jpg" width="600" style="display:block;width:100%;height:auto;border:0;border-radius:34px;"/></a></td></tr>
+  ${gap}
+  <tr><td class="pad" style="background:${G};padding:30px 22px 20px;border-radius:34px;">
+    <p style="margin:0 0 18px;padding:0 10px;font-family:${SERIF};font-weight:bold;font-size:25px;line-height:1.25;color:${C};">Still the food you remember</p>
+    <table border="0" cellpadding="0" cellspacing="0" width="100%">
+      ${miss('Chef-made, fresh.', 'Cooked in our Stoke-on-Trent kitchen, never frozen.')}
+      ${miss('High protein.', 'Full portions with the macros on every dish.')}
+      ${miss('Ready in 2 minutes.', 'Open, heat, eat. No shopping, no washing up.')}
+      ${miss('Delivered chilled.', 'Anywhere in the UK.')}
+    </table>
+  </td></tr>
+  <tr><td style="background:${C};padding:30px 10px 14px;">
+    <p style="margin:0 0 18px;text-align:center;font-family:${SERIF};font-weight:bold;font-size:25px;line-height:1.2;color:${G};">Dishes you&rsquo;ll want back</p>
+    <table border="0" cellpadding="0" cellspacing="0" width="100%"><tr>
+      ${round('email-dish-turkish.jpg', 'Turkish Beef Pasta')}
+      ${round('email-dish-cajun.jpg', 'Cajun Chicken Pasta')}
+      ${round('email-dish-rigatoni.jpg', 'Peri Rosa Chicken Rigatoni')}
+    </tr></table>
+    <div style="height:22px;line-height:22px;font-size:0;">&nbsp;</div>
+    ${btn('Pick my meals')}
+    <div style="height:18px;line-height:18px;font-size:0;">&nbsp;</div>
+  </td></tr>
+  <tr><td class="pad" style="background:#ffffff;border-radius:34px;padding:22px 14px 22px;">
+    <table border="0" cellpadding="0" cellspacing="0" width="100%"><tr>
+      ${stat('60,000+', 'meals sold')}
+      ${stat('2 years', 'family run in Stoke-on-Trent')}
+      ${stat('UK-wide', 'chilled delivery')}
+    </tr></table>
+  </td></tr>
+  ${gap}
+  <tr><td class="pad" style="background:#ffffff;border-radius:34px 34px 0 0;padding:26px 36px;font-family:${SANS};font-size:15px;line-height:1.7;color:#333333;">
+    <p style="margin:0;">Hope to feed you again soon,<br/><strong>Bukr</strong>, prepcuisines</p>
+    <p style="margin:16px 0 0;font-size:12px;line-height:1.6;color:#777777;">${fine}</p>
+  </td></tr>
+  <tr><td align="center" style="background:${G};border-radius:0 0 34px 34px;padding:22px 30px;font-family:${SANS};font-size:11px;line-height:1.8;color:rgba(255,255,255,0.75);">
+    prepcuisines &middot; 102A Sun Street, Stoke-on-Trent, ST1 4JR<br/><a href="{{unsubscribe_url}}" style="color:#ffffff;">Unsubscribe</a>
+  </td></tr>
+</table></td></tr></table></body></html>`
+}
+
 export const CAMPAIGN_TEMPLATES: CampaignTemplate[] = [
+  {
+    key: 'welcome-back-40-new-year',
+    name: 'Welcome back: your 40% off is waiting (cancelled, 40% waiting)',
+    defaultSubject: '{{first_name}}, your 40% off is still waiting',
+    intendedFor: 'cancelled_40',
+    nameFallback: 'there',
+    html: winBackSale({ offer: 'forty', title: 'Your 40% off is waiting', preheader: 'Your one-off 40% off is still here. Order by Thursday 8pm for Sunday delivery.' }),
+  },
+  {
+    key: 'welcome-back-20-new-year',
+    name: 'Welcome back: 20% off every order until 31 Dec (cancelled / past customers)',
+    defaultSubject: '{{first_name}}, 20% off every order until 31 December',
+    intendedFor: 'cancelled_20',
+    nameFallback: 'there',
+    html: winBackSale({ offer: 'twenty', title: '20% off every order until 31 Dec', preheader: '20% off every order, automatically at checkout. Offer ends 31 December.' }),
+  },
   {
     key: 'new-year-sale-cutoff-leads',
     name: 'New Year Sale cut-off day: hours left for Wednesday, 50% off (leads)',
