@@ -6,7 +6,7 @@ import Stripe from 'stripe'
 import { createClient } from '@supabase/supabase-js'
 import { sendPaymentFailedEmailToCustomer, sendOrderConfirmationEmailToCustomer, sendAdminAlertEmail } from '@/lib/send-email'
 import { klaviyoTrackEvent } from '@/lib/klaviyo'
-import { hasAdConsent } from '@/lib/consentServer'
+import { hasAdConsent, metaRequestContext } from '@/lib/consentServer'
 import { sendMetaConversionEvent } from '@/lib/metaConversionsApi'
 import { offerAdjustedPrice } from '@/lib/new-customer-offer'
 import { LOCAL_DELIVERY_FEE, NATIONWIDE_DELIVERY_FEE } from '@/lib/delivery-fee'
@@ -418,6 +418,7 @@ export async function POST(req: NextRequest) {
           // revenue from someone actually placing their own repeat order.
           await sendMetaConversionEvent({
             consent: hasAdConsent(req),
+            ...metaRequestContext(req),
             eventName: 'Purchase',
             eventId: paymentIntent.id,
             email: profile.email,

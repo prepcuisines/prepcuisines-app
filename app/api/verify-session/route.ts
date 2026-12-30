@@ -4,7 +4,7 @@ import Stripe from 'stripe'
 import { createClient } from '@supabase/supabase-js'
 import { sendOrderConfirmationEmailToCustomer, sendAdminAlertEmail } from '@/lib/send-email'
 import { klaviyoTrackEvent } from '@/lib/klaviyo'
-import { hasAdConsent } from '@/lib/consentServer'
+import { hasAdConsent, metaRequestContext } from '@/lib/consentServer'
 import { sendMetaConversionEvent } from '@/lib/metaConversionsApi'
 import { postcodeFromStripeSession } from '@/lib/order-address'
 
@@ -262,7 +262,8 @@ export async function GET(req: NextRequest) {
             )
             await sendMetaConversionEvent({
             consent: hasAdConsent(req),
-              eventName: 'Subscribe',
+              ...metaRequestContext(req),
+              eventName: 'Purchase',
               eventId: sessionId,
               email: shipProfile.email,
               phone: shipProfile.phone,
@@ -400,6 +401,7 @@ export async function GET(req: NextRequest) {
           )
           await sendMetaConversionEvent({
             consent: hasAdConsent(req),
+            ...metaRequestContext(req),
             eventName: 'Purchase',
             eventId: sessionId,
             email,
