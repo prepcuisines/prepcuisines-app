@@ -303,7 +303,8 @@ function plainTextStyleEmail(paragraphs: string[], preheader: string) {
 <table border="0" cellpadding="0" cellspacing="0" width="100%"><tr><td align="center" style="padding:24px 16px;">
 <table border="0" cellpadding="0" cellspacing="0" width="520" style="max-width:520px;width:100%;"><tr><td style="font-family:Helvetica,Arial,sans-serif;font-size:17px;line-height:1.55;color:#222222;">
 ${body}
-<p style="margin:28px 0 0;font-size:12px;line-height:1.6;color:#888888;">prepcuisines, 102A Sun Street, Stoke-on-Trent, ST1 4JR<br/><a href="{{unsubscribe_url}}" style="color:#888888;">Unsubscribe</a></p>
+<table border="0" cellpadding="0" cellspacing="0" style="margin:28px 0 14px;"><tr><td align="center" style="border:1px solid #999999;border-radius:6px;"><a href="{{unsubscribe_url}}" style="display:inline-block;padding:10px 22px;font-family:Helvetica,Arial,sans-serif;font-size:14px;font-weight:bold;color:#555555;text-decoration:none;">Unsubscribe</a></td></tr></table>
+<p style="margin:0;font-size:12px;line-height:1.6;color:#888888;">prepcuisines, 102A Sun Street, Stoke-on-Trent, ST1 4JR</p>
 </td></tr></table>
 </td></tr></table>
 </body></html>`
