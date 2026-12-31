@@ -318,7 +318,7 @@ export const CAMPAIGN_TEMPLATES: CampaignTemplate[] = [
     intendedFor: 'leads_never_ordered',
     nameFallback: 'there',
     html: plainTextStyleEmail([
-      'Big night or sofa night, enjoy it. No resolutions lecture from us \u{1F9E1}',
+      'Big night or sofa night, enjoy it. No resolutions lecture from us \u{1F49A}',
       'But if you want Sunday sorted, your offer is waiting: <strong>50% off your first box + 20% off your next 5 orders.</strong>',
       'Chef-made meals, ready in 3 minutes. <strong>Order by 8pm TONIGHT for Sunday delivery.</strong>',
       '<a href="https://prepcuisines.co.uk/menu" style="color:#1a2e1a;font-weight:bold;">Sort my Sunday dinners</a>',
