@@ -292,7 +292,39 @@ const winBackSale = (o: { offer: 'forty' | 'twenty' | 'leads'; preheader: string
 </table></td></tr></table></body></html>`
 }
 
+
+// Plain, text-message-style email (no images or boxes) with an unsubscribe link.
+function plainTextStyleEmail(paragraphs: string[], preheader: string) {
+  const body = paragraphs.map(t => `<p style="margin:0 0 16px;">${t}</p>`).join('\n')
+  return `<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#ffffff;">
+<div style="display:none;max-height:0;overflow:hidden;">${preheader}</div>
+<table border="0" cellpadding="0" cellspacing="0" width="100%"><tr><td align="center" style="padding:24px 16px;">
+<table border="0" cellpadding="0" cellspacing="0" width="520" style="max-width:520px;width:100%;"><tr><td style="font-family:Helvetica,Arial,sans-serif;font-size:17px;line-height:1.55;color:#222222;">
+${body}
+<p style="margin:28px 0 0;font-size:12px;line-height:1.6;color:#888888;">prepcuisines, 102A Sun Street, Stoke-on-Trent, ST1 4JR<br/><a href="{{unsubscribe_url}}" style="color:#888888;">Unsubscribe</a></p>
+</td></tr></table>
+</td></tr></table>
+</body></html>`
+}
+
 export const CAMPAIGN_TEMPLATES: CampaignTemplate[] = [
+  {
+    key: 'nye-last-call-text-leads',
+    name: 'New Year\'s Eve last call: text-style, 50% off + 20% next 5 (leads)',
+    defaultSubject: 'Last call for Sunday delivery: order by 8pm tonight',
+    intendedFor: 'leads_never_ordered',
+    nameFallback: 'there',
+    html: plainTextStyleEmail([
+      'Big night or sofa night, enjoy it. No resolutions lecture from us \u{1F9E1}',
+      'But if you want Sunday sorted, your offer is waiting: <strong>50% off your first box + 20% off your next 5 orders.</strong>',
+      'Chef-made meals, ready in 3 minutes. <strong>Order by 8pm TONIGHT for Sunday delivery.</strong>',
+      '<a href="https://prepcuisines.co.uk/menu" style="color:#1a2e1a;font-weight:bold;">Sort my Sunday dinners</a>',
+      'Happy New Year!',
+    ], '50% off your first box + 20% off your next 5. Order by 8pm tonight for Sunday delivery.'),
+  },
+
   {
     key: 'new-year-sale-leads-simple',
     name: 'New Year Sale: 50% off your first order + 20% next 5 (leads)',
