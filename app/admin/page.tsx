@@ -1,5 +1,6 @@
 'use client'
 
+import { BOX_SIZES, boxSizeForItemCount, boxLabel, type BoxSize } from '@/lib/box-size'
 import HomeChart from './HomeChart'
 import ReminderPopup from './ReminderPopup'
 import TodayTasksPopup from './TodayTasksPopup'
@@ -2756,11 +2757,11 @@ export default function AdminDashboard() {
   }, [expandedTallyKey, filteredOrders])
 
   // Box sizing for nationwide deliveries only (Stoke goes out in bags, not
-  // boxes) - small holds up to 6 meals, medium 7-10, large 11+. Counts how
+  // boxes) - sizes in lib/box-size.ts. Counts how
   // many of each size are needed for whichever delivery date is selected.
   const boxCountsForKey = useMemo(() => {
-    if (!expandedTallyKey) return { small: 0, medium: 0, large: 0 }
-    const counts = { small: 0, medium: 0, large: 0 }
+    const counts: Record<BoxSize, number> = { extra_small: 0, small: 0, medium: 0, large: 0, extra_large: 0 }
+    if (!expandedTallyKey) return counts
     for (const o of filteredOrders) {
       if (o.cancelled || o.status === 'skipped') continue
       const week = o.menu_windows?.week_start_date
@@ -2774,9 +2775,7 @@ export default function AdminDashboard() {
         .filter((item) => item.name && item.name !== 'Delivery')
         .reduce((s, item) => s + (item.qty || 0), 0)
       if (itemCount <= 0) continue
-      if (itemCount <= 6) counts.small++
-      else if (itemCount <= 8) counts.medium++
-      else counts.large++
+      counts[boxSizeForItemCount(itemCount)]++
     }
     return counts
   }, [expandedTallyKey, filteredOrders])
@@ -3738,16 +3737,12 @@ Bukr / prepcuisines`
     loadOrders()
   }
 
-  // New boxes (Oct 2026): small <=6 items (unchanged), medium 7-8, large
-  // 9+. Delivery line excluded from the count, same as everywhere else
-  // box size is worked out.
-  const boxSizeForOrder = (o: Order): 'small' | 'medium' | 'large' => {
+  // Box sizes live in lib/box-size.ts. Delivery line excluded from the count.
+  const boxSizeForOrder = (o: Order): BoxSize => {
     const totalItems = (o.items || [])
       .filter((i) => i.name && i.name !== 'Delivery')
       .reduce((s, i) => s + (i.qty || 0), 0)
-    if (totalItems <= 6) return 'small'
-    if (totalItems <= 8) return 'medium'
-    return 'large'
+    return boxSizeForItemCount(totalItems)
   }
 
   // Batch packing slips for one region, slips ONLY: no DPD shipment is
@@ -3755,7 +3750,7 @@ Bukr / prepcuisines`
   // shipping/packing-label counters above are unaffected. Safe to re-run.
   // boxSize only applies to nationwide (Stoke uses bags, not boxes) - lets
   // slips be printed grouped by box size so they can be packed together.
-  const printPackingSlipsForRegion = async (region: 'stoke' | 'nationwide', boxSize?: 'small' | 'medium' | 'large') => {
+  const printPackingSlipsForRegion = async (region: 'stoke' | 'nationwide', boxSize?: BoxSize) => {
     const regionOrders = deliverableOrders
       .filter((o) => (region === 'stoke' ? isStokeOrder(o) : !isStokeOrder(o)))
       .filter((o) => (region === 'nationwide' && boxSize ? boxSizeForOrder(o) === boxSize : true))
@@ -3765,7 +3760,7 @@ Bukr / prepcuisines`
         region === 'stoke'
           ? 'No Stoke-on-Trent orders in the selected date'
           : boxSize
-            ? `No ${boxSize} nationwide orders in the selected date`
+            ? `No ${boxLabel(boxSize)} nationwide orders in the selected date`
             : 'No nationwide orders in the selected date'
       )
       return
@@ -3964,7 +3959,7 @@ Bukr / prepcuisines`
   // boxSize given: every nationwide order of that box size (reprints included,
   // sorted by name so the labels line up with the same box size's slips).
   // No boxSize: only labels not yet printed, as before.
-  const printAllShippingLabels = async (boxSize?: 'small' | 'medium' | 'large') => {
+  const printAllShippingLabels = async (boxSize?: BoxSize) => {
     const shippingOrders = boxSize
       ? deliverableOrders
           .filter((o) => !isStokeOrder(o) && boxSizeForOrder(o) === boxSize)
@@ -3976,7 +3971,7 @@ Bukr / prepcuisines`
       const totalNonStoke = deliverableOrders.filter((o) => !isStokeOrder(o)).length
       setPrintLabelsError(
         boxSize
-          ? `No ${boxSize} nationwide orders in the selected date`
+          ? `No ${boxLabel(boxSize)} nationwide orders in the selected date`
           : totalNonStoke > 0
             ? `All ${totalNonStoke} non-Stoke labels in the selected date are already marked as printed. Reprint individually from the table, or reset their printed status if they never actually came out.`
             : 'No non-Stoke orders in the selected date'
@@ -5576,9 +5571,9 @@ Bukr / prepcuisines`
                 {expandedTallyKey && (
                   <div className="box-count-summary">
                     <span className="box-count-label">Nationwide boxes needed:</span>
-                    <span className="box-count-item">Small (≤6): <strong>{boxCountsForKey.small}</strong></span>
-                    <span className="box-count-item">Medium (7–8): <strong>{boxCountsForKey.medium}</strong></span>
-                    <span className="box-count-item">Large (9+): <strong>{boxCountsForKey.large}</strong></span>
+                    {BOX_SIZES.map((b) => (
+                      <span key={b.key} className="box-count-item">{b.label} ({b.range}): <strong>{boxCountsForKey[b.key]}</strong></span>
+                    ))}
                   </div>
                 )}
 
@@ -6387,27 +6382,16 @@ Bukr / prepcuisines`
                 <span style={{ fontSize: 13, color: '#888', alignSelf: 'center', marginRight: 4 }}>
                   Nationwide by box size:
                 </span>
-                <button
-                  className="segment-pill"
-                  onClick={() => printPackingSlipsForRegion('nationwide', 'small')}
-                  disabled={printLabelsStatus === 'working'}
-                >
-                  Small ({deliverableOrders.filter((o) => !isStokeOrder(o) && boxSizeForOrder(o) === 'small').length})
-                </button>
-                <button
-                  className="segment-pill"
-                  onClick={() => printPackingSlipsForRegion('nationwide', 'medium')}
-                  disabled={printLabelsStatus === 'working'}
-                >
-                  Medium ({deliverableOrders.filter((o) => !isStokeOrder(o) && boxSizeForOrder(o) === 'medium').length})
-                </button>
-                <button
-                  className="segment-pill"
-                  onClick={() => printPackingSlipsForRegion('nationwide', 'large')}
-                  disabled={printLabelsStatus === 'working'}
-                >
-                  Large ({deliverableOrders.filter((o) => !isStokeOrder(o) && boxSizeForOrder(o) === 'large').length})
-                </button>
+                {BOX_SIZES.map((b) => (
+                  <button
+                    key={b.key}
+                    className="segment-pill"
+                    onClick={() => printPackingSlipsForRegion('nationwide', b.key)}
+                    disabled={printLabelsStatus === 'working'}
+                  >
+                    {b.label} ({deliverableOrders.filter((o) => !isStokeOrder(o) && boxSizeForOrder(o) === b.key).length})
+                  </button>
+                ))}
               </div>
               <div style={{ margin: '18px 0 6px', fontSize: 12, fontWeight: 700, letterSpacing: 1, textTransform: 'uppercase', color: '#888' }}>
                 Shipping labels (DPD, 4×6)
@@ -6434,27 +6418,16 @@ Bukr / prepcuisines`
                 <span style={{ fontSize: 13, color: '#888', alignSelf: 'center', marginRight: 4 }}>
                   Nationwide by box size:
                 </span>
-                <button
-                  className="segment-pill"
-                  onClick={() => printAllShippingLabels('small')}
-                  disabled={printLabelsStatus === 'working'}
-                >
-                  Small ({deliverableOrders.filter((o) => !isStokeOrder(o) && boxSizeForOrder(o) === 'small').length})
-                </button>
-                <button
-                  className="segment-pill"
-                  onClick={() => printAllShippingLabels('medium')}
-                  disabled={printLabelsStatus === 'working'}
-                >
-                  Medium ({deliverableOrders.filter((o) => !isStokeOrder(o) && boxSizeForOrder(o) === 'medium').length})
-                </button>
-                <button
-                  className="segment-pill"
-                  onClick={() => printAllShippingLabels('large')}
-                  disabled={printLabelsStatus === 'working'}
-                >
-                  Large ({deliverableOrders.filter((o) => !isStokeOrder(o) && boxSizeForOrder(o) === 'large').length})
-                </button>
+                {BOX_SIZES.map((b) => (
+                  <button
+                    key={b.key}
+                    className="segment-pill"
+                    onClick={() => printAllShippingLabels(b.key)}
+                    disabled={printLabelsStatus === 'working'}
+                  >
+                    {b.label} ({deliverableOrders.filter((o) => !isStokeOrder(o) && boxSizeForOrder(o) === b.key).length})
+                  </button>
+                ))}
               </div>
               {printLabelsError && (
                 <p className="error-text" style={{ marginTop: 8 }}>
