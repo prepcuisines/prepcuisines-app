@@ -19,6 +19,8 @@ import CashLinksPanel from '../../components/admin/CashLinksPanel'
 import StokeDeliveryUpdatePanel from '../../components/admin/StokeDeliveryUpdatePanel'
 import ExtrasPanel from '../../components/admin/ExtrasPanel'
 import CreatorsPanel from '../../components/admin/CreatorsPanel'
+import AddressRequestCopy from '../../components/admin/AddressRequestCopy'
+import { addressRequestMessage } from '@/lib/address-request-message'
 
 type Overview = {
   range?: {
@@ -8477,6 +8479,11 @@ Bukr / prepcuisines`
                     <strong>{orderDetail.addressIssue}.</strong>{' '}
                     We couldn&apos;t find it on the customer&apos;s account or in Stripe. Add it below if you know it, or
                     contact the customer before this goes out.
+                    <AddressRequestCopy
+                      key={orderDetail.order.id}
+                      email={orderDetail.customerEmail}
+                      message={addressRequestMessage(orderDetail.order, orderDetail.customerName)}
+                    />
                   </div>
                 )}
 
