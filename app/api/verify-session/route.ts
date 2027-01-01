@@ -86,11 +86,31 @@ export async function GET(req: NextRequest) {
         .maybeSingle()
       const isFirstOrder = !priorOrder
 
+      // This runs every time the confirmation page is opened, so an old link,
+      // open tab or refresh must never switch a subscription back on. If this
+      // payment's order is already saved, or they cancelled after paying,
+      // leave their account exactly as it is.
+      const [{ data: savedOrder }, { data: currentProfile }] = await Promise.all([
+        supabase.from('customer_window_orders').select('id').eq('stripe_session_id', sessionId).limit(1).maybeSingle(),
+        supabase.from('customer_profiles').select('subscription_status, subscription_cancelled_at').eq('id', userId).maybeSingle(),
+      ])
+      if (savedOrder) {
+        return NextResponse.json({ success: true, alreadyRecorded: true, paid, conversion })
+      }
+      const cancelledSincePaying =
+        currentProfile?.subscription_status === 'cancelled' &&
+        !!currentProfile.subscription_cancelled_at &&
+        Date.parse(currentProfile.subscription_cancelled_at) > session.created * 1000
+
       const profileUpdate: Record<string, unknown> = {
         stripe_payment_method_id: paymentMethodId || null,
-        subscription_status: 'active',
-        standing_plan_size: planSize,
-        standing_delivery_day: deliveryDay,
+        ...(cancelledSincePaying
+          ? {}
+          : {
+              subscription_status: 'active',
+              standing_plan_size: planSize,
+              standing_delivery_day: deliveryDay,
+            }),
       }
       if (isFirstOrder) profileUpdate.orders_completed = 1
 

@@ -283,6 +283,7 @@ export default function DashboardPage() {
     setActionLoading(false)
   }
 
+  const [confirmReactivate, setConfirmReactivate] = useState(false)
   const [cancelStep, setCancelStep] = useState<'closed' | 'reason' | 'pause' | 'discount'>('closed')
   const [cancelReason, setCancelReason] = useState('')
   const [reasonGroup, setReasonGroup] = useState('')
@@ -457,6 +458,7 @@ export default function DashboardPage() {
 
     if (!updateError) {
       setProfile({ ...profile, subscription_status: 'active' })
+      setConfirmReactivate(false)
     }
     setActionLoading(false)
   }
@@ -722,10 +724,16 @@ export default function DashboardPage() {
 
           {profile.subscription_status === 'cancelled' && (
             <div className="pc-dashboard-actions">
+              <a href="/order-history" className="pc-checkout-btn primary" style={{ textDecoration: 'none', textAlign: 'center' }}>
+                Order History
+              </a>
+              <p className="pc-mp-subtitle" style={{ textAlign: 'center', fontSize: 15, margin: '0 0 16px' }}>
+                Need help with an order? You don&apos;t need to reactivate.
+              </p>
               {profile.stripe_payment_method_id ? (
                 <button
-                  className="pc-checkout-btn primary"
-                  onClick={reactivateSubscription}
+                  className="pc-checkout-btn secondary"
+                  onClick={() => setConfirmReactivate(true)}
                   disabled={actionLoading}
                 >
                   {actionLoading ? 'Reactivating…' : 'Reactivate My Subscription'}
@@ -737,7 +745,7 @@ export default function DashboardPage() {
                   </p>
                   <a
                     href="/update-payment-method"
-                    className="pc-checkout-btn primary"
+                    className="pc-checkout-btn secondary"
                     style={{ textDecoration: 'none', textAlign: 'center' }}
                   >
                     Add a Payment Method
@@ -806,6 +814,26 @@ export default function DashboardPage() {
           </button>
         </div>
       </div>
+
+      {confirmReactivate && (
+        <div className="pc-cancel-modal-overlay">
+          <div className="pc-cancel-modal" role="dialog" aria-modal="true" aria-labelledby="pc-reactivate-title">
+            <h3 id="pc-reactivate-title">Restart your subscription?</h3>
+            <p>
+              We&apos;ll send you a box every week and charge your saved card each time, unless you skip or cancel
+              before the cutoff.
+            </p>
+            <div className="pc-dashboard-actions">
+              <button className="pc-checkout-btn primary" onClick={reactivateSubscription} disabled={actionLoading}>
+                {actionLoading ? 'Restarting…' : 'Yes, restart it'}
+              </button>
+              <button className="pc-checkout-btn secondary" onClick={() => setConfirmReactivate(false)} disabled={actionLoading}>
+                No, keep it cancelled
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {cancelStep !== 'closed' && (
         <div className="pc-cancel-modal-overlay" onClick={() => setCancelStep('closed')}>

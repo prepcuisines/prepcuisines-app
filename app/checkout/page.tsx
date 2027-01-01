@@ -210,6 +210,7 @@ export default function CheckoutPage() {
   }, [])
 
   const [needsReactivationOnPlace, setNeedsReactivationOnPlace] = useState(false)
+  const [agreedToRestart, setAgreedToRestart] = useState(false)
 
   const placeExistingOrder = async () => {
     if (!order || !subscriberUserId) return
@@ -361,6 +362,7 @@ export default function CheckoutPage() {
     setSubscriberPromoUntil(returningPromoUntil)
     setSubscriberPostcode(postcode.trim())
     setNeedsReactivationOnPlace(true)
+    setAgreedToRestart(false)
     setCheckoutError(null)
     // Only lock this order's day in as their new standing day for
     // single-delivery accounts — same safeguard used for active
@@ -711,10 +713,23 @@ export default function CheckoutPage() {
               </div>
             </div>
 
+            {needsReactivationOnPlace && (
+              <div className="pc-subscriber-note">
+                <label className="pc-skip-checkbox" style={{ background: 'transparent', border: 'none', justifyContent: 'flex-start', padding: 0 }}>
+                  <input
+                    type="checkbox"
+                    checked={agreedToRestart}
+                    onChange={(e) => setAgreedToRestart(e.target.checked)}
+                  />
+                  Yes, restart my weekly subscription. My card will be charged for a box each week unless I skip or cancel.
+                </label>
+              </div>
+            )}
+
             <button
               className="pc-subscriber-confirm-btn"
               onClick={placeExistingOrder}
-              disabled={checkoutLoading}
+              disabled={checkoutLoading || (needsReactivationOnPlace && !agreedToRestart)}
             >
               {checkoutLoading ? 'Placing your order…' : 'Place This Week\'s Order'}
             </button>
