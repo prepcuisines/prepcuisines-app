@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/utils/supabase/client'
 import Header from '../Header'
+import SecondDayOffer from '../SecondDayOffer'
 import { offerAdjustedPrice } from '@/lib/new-customer-offer'
 import { firstOrderRate, isNewYearSale, SALE_FIRST_ORDER_PERCENT, SALE_ENDS_LABEL } from '@/lib/first-order-offer'
 import { discountRate, isPromoActive } from '@/lib/discount-rate'
@@ -462,6 +463,7 @@ export default function CheckoutPage() {
               <p className="pc-mp-subtitle" style={{ color: 'rgba(245,242,236,0.65)' }}>
                 Your {order.deliveryDay} delivery is confirmed — charged to your card on file.
               </p>
+              <SecondDayOffer />
             </div>
           </div>
         </>

@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Header from '../Header'
+import SecondDayOffer from '../SecondDayOffer'
 import { trackPurchase } from '@/lib/googleAds'
 
 function OrderConfirmedInner() {
@@ -44,6 +45,7 @@ function OrderConfirmedInner() {
                 Thank you — your payment went through and your order is locked in.
                 A confirmation email is on its way.
               </p>
+              <SecondDayOffer />
             </>
           ) : (
             <>
