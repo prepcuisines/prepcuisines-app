@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation'
 import Header from '../../Header'
 import { RQ_CSS } from '../rq-css'
 
-type Message = { id: string; sender: 'customer' | 'admin'; kind: string; body: string; created_at: string }
+type Message = { id: string; sender: 'customer' | 'admin'; kind: string; body: string; created_at: string; edited_at: string | null }
 type Detail = {
   request: { id: string; request_number: number; reason: string; status: 'open' | 'approved' | 'declined' | 'disputed' | 'closed'; dispute_count: number; refund_amount: number | null }
   photos: string[]
@@ -119,7 +119,7 @@ function RequestInner() {
       <ul className="pc-rq-thread">
         {d.messages.map((m) => (
           <li key={m.id} className={`pc-rq-msg ${m.sender}`}>
-            <small>{m.sender === 'customer' ? 'You' : 'prepcuisines'} · {when(m.created_at)}</small>
+            <small>{m.sender === 'customer' ? 'You' : 'prepcuisines'} · {when(m.created_at)}{m.edited_at ? ` · Edited ${when(m.edited_at)}` : ''}</small>
             <p>{m.body}</p>
           </li>
         ))}

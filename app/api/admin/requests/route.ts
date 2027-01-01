@@ -73,7 +73,7 @@ export async function GET(req: NextRequest) {
       )
       .eq('id', request.order_id)
       .maybeSingle(),
-    supabase.from('order_request_messages').select('id, sender, kind, body, created_at').eq('request_id', id).order('created_at'),
+    supabase.from('order_request_messages').select('id, sender, kind, body, created_at, edited_at').eq('request_id', id).order('created_at'),
     supabase.from('customer_profiles').select('email, full_name').eq('id', request.customer_id).maybeSingle(),
   ])
 
@@ -100,7 +100,9 @@ export async function GET(req: NextRequest) {
 }
 
 // PATCH { id, action, message?, refund_amount?, notify? }
-// actions: decline_grace | decline | approve | reply | close
+// actions: decline_grace | decline | approve | reply | close | edit
+// edit { message_id, message } rewrites one of our own messages, on open or
+// closed requests. The first wording is kept in original_body for disputes.
 // Refunds are never made here. "approve" only records the decision and tells
 // the customer; the refund itself is done by hand in Stripe.
 export async function PATCH(req: NextRequest) {
@@ -111,7 +113,7 @@ export async function PATCH(req: NextRequest) {
   const action = body?.action as string
   const custom = String(body?.message || '').trim().slice(0, 4000)
   const notify = body?.notify !== false
-  if (!id || !['decline_grace', 'decline', 'approve', 'reply', 'close'].includes(action)) return failed('Bad request')
+  if (!id || !['decline_grace', 'decline', 'approve', 'reply', 'close', 'edit'].includes(action)) return failed('Bad request')
 
   const { data: request } = await supabase.from('order_requests').select('*').eq('id', id).maybeSingle()
   if (!request) return failed('Request not found', 404)
@@ -127,6 +129,31 @@ export async function PATCH(req: NextRequest) {
   const orderNumber = order?.order_number ?? null
   const email = order?.ship_email || profile?.email || null
   const now = new Date().toISOString()
+
+  if (action === 'edit') {
+    const messageId = typeof body?.message_id === 'string' ? body.message_id : ''
+    if (!messageId || !custom) return failed('Write a message first')
+    const { data: msg } = await supabase
+      .from('order_request_messages')
+      .select('id, sender, body, original_body')
+      .eq('id', messageId)
+      .eq('request_id', id)
+      .maybeSingle()
+    if (!msg || msg.sender !== 'admin') return failed('You can only edit your own messages', 403)
+    if (msg.body === custom) return NextResponse.json({ ok: true })
+    const { error: editError } = await supabase
+      .from('order_request_messages')
+      .update({ body: custom, edited_at: now, original_body: msg.original_body ?? msg.body })
+      .eq('id', messageId)
+      .eq('sender', 'admin')
+    if (editError) return failed('Could not save that. Please try again.', 500)
+    await supabase.from('order_requests').update({ updated_at: now }).eq('id', id)
+    if (notify && email) {
+      const mail = updateEmail(firstName, request.request_number, id)
+      await sendEmailViaNeo(email, mail.subject, mail.html).catch(() => {})
+    }
+    return NextResponse.json({ ok: true })
+  }
 
   let text = custom
   let kind: 'message' | 'decision' = 'decision'

@@ -14,7 +14,7 @@ type Row = {
   total_amount: number | null
 }
 type Status = 'open' | 'approved' | 'declined' | 'disputed' | 'closed'
-type Message = { id: string; sender: 'customer' | 'admin'; kind: string; body: string; created_at: string }
+type Message = { id: string; sender: 'customer' | 'admin'; kind: string; body: string; created_at: string; edited_at: string | null }
 type Item = { name?: string; qty?: number; price?: number }
 type Detail = {
   request: { id: string; request_number: number; status: Status; dispute_count: number; message: string; refund_amount: number | null }
@@ -111,6 +111,7 @@ function RequestView({ id, onBack }: { id: string; onBack: () => void }) {
   const [busy, setBusy] = useState(false)
   const [text, setText] = useState('')
   const [refund, setRefund] = useState('')
+  const [editing, setEditing] = useState<{ id: string; text: string; notify: boolean } | null>(null)
   const [mode, setMode] = useState<'' | 'decline' | 'approve'>('')
 
   const load = useCallback(async () => {
@@ -142,8 +143,11 @@ function RequestView({ id, onBack }: { id: string; onBack: () => void }) {
       setError(json?.error || 'That did not save')
       return
     }
-    setText('')
-    setMode('')
+    if (action === 'edit') setEditing(null)
+    else {
+      setText('')
+      setMode('')
+    }
     load()
   }
 
@@ -223,8 +227,47 @@ function RequestView({ id, onBack }: { id: string; onBack: () => void }) {
           <li key={m.id} className={`rq-msg ${m.sender}`}>
             <small>
               {m.sender === 'customer' ? (m.kind === 'dispute' ? 'Customer (dispute)' : 'Customer') : 'You'} · {when(m.created_at)}
+              {m.edited_at ? ` · Edited ${when(m.edited_at)}` : ''}
             </small>
-            <p>{m.body}</p>
+            {editing?.id === m.id ? (
+              <div className="rq-form">
+                <textarea
+                  rows={10}
+                  aria-label="Edit your message"
+                  value={editing.text}
+                  onChange={(e) => setEditing({ ...editing, text: e.target.value })}
+                />
+                <label className="rq-check">
+                  <input
+                    type="checkbox"
+                    checked={editing.notify}
+                    onChange={(e) => setEditing({ ...editing, notify: e.target.checked })}
+                  />
+                  Email the customer that there&apos;s an update
+                </label>
+                <div className="rq-actions">
+                  <button
+                    className="rq-btn dark"
+                    disabled={busy || !editing.text.trim() || editing.text.trim() === m.body}
+                    onClick={() => act('edit', { message_id: m.id, message: editing.text, notify: editing.notify })}
+                  >
+                    Save changes
+                  </button>
+                  <button className="rq-btn" disabled={busy} onClick={() => setEditing(null)}>
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <>
+                <p>{m.body}</p>
+                {m.sender === 'admin' && !editing && (
+                  <button className="rq-edit" disabled={busy} onClick={() => setEditing({ id: m.id, text: m.body, notify: true })}>
+                    Edit
+                  </button>
+                )}
+              </>
+            )}
           </li>
         ))}
       </ul>
@@ -364,5 +407,8 @@ const CSS = `
 .rq-form { display: grid; gap: 10px; margin-bottom: 14px; }
 .rq-form label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
 .rq-form input, .rq-form textarea { width: 100%; padding: 11px 12px; border: 1px solid #c4c8cc; border-radius: 9px; font-size: 16px; font-weight: 400; font-family: inherit; }
+.rq-form .rq-check { display: flex; align-items: center; gap: 10px; font-weight: 400; }
+.rq-form .rq-check input { width: 20px; height: 20px; flex: none; }
+.rq-edit { min-height: 44px; padding: 0 12px 0 0; border: 0; background: none; font-size: 14px; font-weight: 600; color: #1a2e1a; text-decoration: underline; cursor: pointer; }
 .rq-note { margin: 0; font-size: 13px; color: #55595d; }
 `

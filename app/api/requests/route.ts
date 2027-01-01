@@ -45,7 +45,7 @@ async function loadDetail(id: string, userId: string) {
       .maybeSingle(),
     supabase
       .from('order_request_messages')
-      .select('id, sender, kind, body, created_at')
+      .select('id, sender, kind, body, created_at, edited_at')
       .eq('request_id', id)
       .order('created_at'),
   ])
