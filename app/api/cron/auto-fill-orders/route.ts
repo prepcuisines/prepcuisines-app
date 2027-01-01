@@ -1,3 +1,4 @@
+import { startsAfter } from '@/lib/first-delivery'
 import { discountRate } from '@/lib/discount-rate'
 import { logWinback } from '@/lib/winbackLog'
 import { NextRequest, NextResponse } from 'next/server'
@@ -44,7 +45,7 @@ export async function POST(req: NextRequest) {
 
     const { data: windows, error: windowsError } = await supabase
       .from('menu_windows')
-      .select('id, delivery_day, available, local_only')
+      .select('id, delivery_day, week_start_date, available, local_only')
       .gt('cutoff_datetime', twoHoursAgo)
       .lt('cutoff_datetime', now)
       .eq('available', true)
@@ -66,7 +67,7 @@ export async function POST(req: NextRequest) {
       const { data: subscribers, error: subsError } = await supabase
         .from('customer_profiles')
         .select(
-          'id, full_name, email, phone, house_number, street, standing_delivery_instructions, standing_plan_size, second_plan_size, standing_delivery_day, second_delivery_day, deliveries_per_week, skip_next_order, orders_completed, stripe_customer_id, stripe_payment_method_id, postcode, subscription_status, winback_discount_pending, winback_discount_percent, promo_discount_until, bonus_discount_orders_remaining, permanent_discount_percent, standing_breakfast_qty, second_breakfast_qty, standing_dessert_qty, second_dessert_qty, standing_skip_breakfast, standing_skip_dessert'
+          'id, full_name, email, phone, house_number, street, standing_delivery_instructions, standing_plan_size, second_plan_size, standing_delivery_day, second_delivery_day, deliveries_per_week, skip_next_order, orders_completed, stripe_customer_id, stripe_payment_method_id, postcode, subscription_status, subscription_cancelled_at, winback_discount_pending, winback_discount_percent, promo_discount_until, bonus_discount_orders_remaining, permanent_discount_percent, standing_breakfast_qty, second_breakfast_qty, standing_dessert_qty, second_dessert_qty, standing_skip_breakfast, standing_skip_dessert'
         )
         .eq('subscription_status', 'active')
         .or(`standing_delivery_day.eq.${window.delivery_day},second_delivery_day.eq.${window.delivery_day}`)
@@ -90,6 +91,13 @@ export async function POST(req: NextRequest) {
         // their next normal delivery.
         if (window.local_only && !isStokePostcode(sub.postcode)) {
           results.push({ customer: sub.id, status: 'outside_local_area' })
+          continue
+        }
+
+        // Never fill a box due before the first delivery they chose: no order,
+        // no charge, and any skip they've set is kept for later.
+        if (await startsAfter(supabase, sub.id, window.week_start_date, sub.subscription_cancelled_at)) {
+          results.push({ customer: sub.id, status: 'before_first_delivery' })
           continue
         }
 

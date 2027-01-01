@@ -109,8 +109,14 @@ export default function ChangeDeliveryDayPage() {
             </p>
           </div>
 
+          {deliveriesPerWeek === 2 ? (
+            <p className="pc-frequency-note">
+              You get a delivery on both Sunday and Wednesday. To go back to one a week, stop your second delivery
+              from <a href="/dashboard">your account</a>.
+            </p>
+          ) : (
           <div className="pc-account-form">
-            <label className="pc-account-label">Primary Delivery Day</label>
+            <label className="pc-account-label">Your Delivery Day</label>
             <div className="pc-account-tabs">
               <button
                 type="button"
@@ -128,30 +134,6 @@ export default function ChangeDeliveryDayPage() {
               </button>
             </div>
 
-            <label className="pc-account-label">Deliveries Per Week</label>
-            <div className="pc-account-tabs">
-              <button
-                type="button"
-                className={`pc-account-tab ${deliveriesPerWeek === 1 ? 'active' : ''}`}
-                onClick={() => setDeliveriesPerWeek(1)}
-              >
-                1 Delivery
-              </button>
-              <button
-                type="button"
-                className={`pc-account-tab ${deliveriesPerWeek === 2 ? 'active' : ''}`}
-                onClick={() => setDeliveriesPerWeek(2)}
-              >
-                2 Deliveries (Sun &amp; Wed)
-              </button>
-            </div>
-            {deliveriesPerWeek === 2 && (
-              <p className="pc-frequency-note">
-                You'll receive two separate deliveries each week — one on Sunday and one on
-                Wednesday, each its own order and its own charge.
-              </p>
-            )}
-
             {error && <div className="pc-account-error">{error}</div>}
             {saved && !error && (
               <div className="pc-frequency-note" style={{ color: 'var(--pc-gold-dark)', fontWeight: 700 }}>
@@ -163,6 +145,7 @@ export default function ChangeDeliveryDayPage() {
               {saving ? 'Saving…' : 'Save Changes'}
             </button>
           </div>
+          )}
         </div>
       </div>
     </>

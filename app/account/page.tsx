@@ -22,10 +22,27 @@ export default function AccountPage() {
     const raw = sessionStorage.getItem('pc-order')
     const order = raw ? JSON.parse(raw) : {}
     setDisplayPostcode(order.postcode || '')
+
+    // Spell out exactly when their first box comes, so nobody is surprised.
+    if (!order.deliveryDay) return
+    setFirstDelivery({ day: order.deliveryDay, date: null })
+    if (!order.windowId) return
+    createClient()
+      .from('menu_windows')
+      .select('week_start_date, delivery_day')
+      .eq('id', order.windowId)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!data?.week_start_date || data.delivery_day !== order.deliveryDay) return
+        setFirstDelivery({
+          day: order.deliveryDay,
+          date: new Date(data.week_start_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }),
+        })
+      })
   }, [])
   const [password, setPassword] = useState('')
   const [marketingConsent, setMarketingConsent] = useState(true)
-  const [deliveriesPerWeek, setDeliveriesPerWeek] = useState<1 | 2>(1)
+  const [firstDelivery, setFirstDelivery] = useState<{ day: string; date: string | null } | null>(null)
   const [deliveryInstructions, setDeliveryInstructions] = useState('')
   const [agreedToTerms, setAgreedToTerms] = useState(false)
   const [showTerms, setShowTerms] = useState(false)
@@ -124,14 +141,8 @@ export default function AccountPage() {
 
       // Create the profile row now that we have a real auth user id
       if (data.user) {
-        const standingDay = order.deliveryDay
-        const secondDay =
-          deliveriesPerWeek === 2
-            ? standingDay === 'Sunday'
-              ? 'Wednesday'
-              : 'Sunday'
-            : null
-
+        // Everyone starts on one delivery a week. A second day is added later
+        // from their account, where its start date and charge are spelled out.
         const { error: profileError } = await supabase.from('customer_profiles').insert({
           id: data.user.id,
           full_name: fullName.trim(),
@@ -141,8 +152,8 @@ export default function AccountPage() {
           postcode,
           phone: phone.trim() || null,
           marketing_consent: marketingConsent,
-          deliveries_per_week: deliveriesPerWeek,
-          second_delivery_day: secondDay,
+          deliveries_per_week: 1,
+          second_delivery_day: null,
           standing_delivery_instructions: deliveryInstructions.trim() || null,
         })
         if (profileError) {
@@ -309,27 +320,14 @@ export default function AccountPage() {
 
             {mode === 'signup' && (
               <>
-                <label className="pc-account-label">Deliveries Per Week</label>
-                <div className="pc-account-tabs">
-                  <button
-                    type="button"
-                    className={`pc-account-tab ${deliveriesPerWeek === 1 ? 'active' : ''}`}
-                    onClick={() => setDeliveriesPerWeek(1)}
-                  >
-                    1 Delivery
-                  </button>
-                  <button
-                    type="button"
-                    className={`pc-account-tab ${deliveriesPerWeek === 2 ? 'active' : ''}`}
-                    onClick={() => setDeliveriesPerWeek(2)}
-                  >
-                    2 Deliveries (Sun &amp; Wed)
-                  </button>
-                </div>
-                {deliveriesPerWeek === 2 && (
+                {firstDelivery && (
                   <p className="pc-frequency-note">
-                    You'll receive two separate deliveries each week — one on Sunday and one on
-                    Wednesday, each its own order and its own charge.
+                    <strong>
+                      Your first delivery is {firstDelivery.day}
+                      {firstDelivery.date ? ` ${firstDelivery.date}` : ''}.
+                    </strong>{' '}
+                    After that, you&apos;ll get a box and be charged every week for {firstDelivery.day}. Skip or cancel any
+                    week before the cutoff.
                   </p>
                 )}
 

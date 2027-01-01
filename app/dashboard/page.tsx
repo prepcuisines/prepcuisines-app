@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@/utils/supabase/client'
 import Header from '../Header'
 import RewardsBar from './RewardsBar'
+import { startsAfter } from '@/lib/first-delivery'
 import { getRewardCredit, type RewardCredit } from '@/lib/milestone-rewards'
 
 function useCountdown(target: string) {
@@ -68,6 +69,7 @@ type Profile = {
   full_name: string
   email: string
   subscription_status: string
+  subscription_cancelled_at?: string | null
   orders_completed: number
   standing_plan_size: number | null
   second_plan_size: number | null
@@ -118,7 +120,7 @@ export default function DashboardPage() {
     const { data } = await supabase
       .from('customer_profiles')
       .select(
-        'full_name, email, subscription_status, orders_completed, standing_plan_size, second_plan_size, standing_delivery_day, second_delivery_day, deliveries_per_week, skip_next_order, standing_breakfast_qty, standing_dessert_qty, standing_skip_breakfast, standing_skip_dessert, stripe_payment_method_id, retention_discount_last_claimed_at, winback_discount_pending, winback_discount_percent, promo_discount_until, bonus_discount_orders_remaining'
+        'full_name, email, subscription_status, subscription_cancelled_at, orders_completed, standing_plan_size, second_plan_size, standing_delivery_day, second_delivery_day, deliveries_per_week, skip_next_order, standing_breakfast_qty, standing_dessert_qty, standing_skip_breakfast, standing_skip_dessert, stripe_payment_method_id, retention_discount_last_claimed_at, winback_discount_pending, winback_discount_percent, promo_discount_until, bonus_discount_orders_remaining'
       )
       .eq('id', user.id)
       .single()
@@ -284,6 +286,78 @@ export default function DashboardPage() {
   }
 
   const [confirmReactivate, setConfirmReactivate] = useState(false)
+  const [secondDayModal, setSecondDayModal] = useState<
+    { mode: 'add'; day: string; startDate: string } | { mode: 'stop'; day: string } | null
+  >(null)
+  const [secondDayError, setSecondDayError] = useState<string | null>(null)
+
+  const hasSecondDay = profile?.deliveries_per_week === 2 && !!profile?.second_delivery_day
+  const otherDay = profile?.standing_delivery_day === 'Sunday' ? 'Wednesday' : 'Sunday'
+
+  const openSecondDay = async () => {
+    if (!profile) return
+    setSecondDayError(null)
+    if (hasSecondDay) {
+      setSecondDayModal({ mode: 'stop', day: profile.second_delivery_day! })
+      return
+    }
+    setActionLoading(true)
+    const supabase = createClient()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+    const { data: windows } = await supabase
+      .from('menu_windows')
+      .select('week_start_date')
+      .eq('delivery_day', otherDay)
+      .eq('available', true)
+      .gt('cutoff_datetime', new Date().toISOString())
+      .order('cutoff_datetime', { ascending: true })
+      .limit(4)
+    // Same rule as auto-fill: never before the first delivery they chose.
+    let start: string | null = null
+    for (const w of windows || []) {
+      if (user && !(await startsAfter(supabase, user.id, w.week_start_date, profile.subscription_cancelled_at))) {
+        start = w.week_start_date
+        break
+      }
+    }
+    setActionLoading(false)
+    if (!start) {
+      setSecondDayError(`We can't add a ${otherDay} delivery just now. Please try again soon.`)
+      return
+    }
+    setSecondDayModal({
+      mode: 'add',
+      day: otherDay,
+      startDate: new Date(start).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }),
+    })
+  }
+
+  const saveSecondDay = async () => {
+    if (!profile || !secondDayModal) return
+    setActionLoading(true)
+    setSecondDayError(null)
+    const supabase = createClient()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+    const adding = secondDayModal.mode === 'add'
+    const { error: updateError } = user
+      ? await supabase
+          .from('customer_profiles')
+          .update({ deliveries_per_week: adding ? 2 : 1, second_delivery_day: adding ? secondDayModal.day : null })
+          .eq('id', user.id)
+      : { error: true }
+    if (updateError) {
+      setSecondDayError('That didn\'t save. Please try again.')
+    } else {
+      setSecondDayModal(null)
+      await loadProfile()
+    }
+    setActionLoading(false)
+  }
+
   const [cancelStep, setCancelStep] = useState<'closed' | 'reason' | 'pause' | 'discount'>('closed')
   const [cancelReason, setCancelReason] = useState('')
   const [reasonGroup, setReasonGroup] = useState('')
@@ -767,6 +841,10 @@ export default function DashboardPage() {
               <a href="/change-delivery-day" className="pc-checkout-btn secondary" style={{ textDecoration: 'none', textAlign: 'center' }}>
                 Change Delivery Day
               </a>
+              <button className="pc-checkout-btn secondary" onClick={openSecondDay} disabled={actionLoading}>
+                {hasSecondDay ? `Stop My ${profile.second_delivery_day} Delivery` : `Add a ${otherDay} Delivery`}
+              </button>
+              {secondDayError && !secondDayModal && <div className="pc-account-error">{secondDayError}</div>}
               <a href="/change-plan" className="pc-checkout-btn secondary" style={{ textDecoration: 'none', textAlign: 'center' }}>
                 Change Plan
               </a>
@@ -814,6 +892,43 @@ export default function DashboardPage() {
           </button>
         </div>
       </div>
+
+      {secondDayModal && (
+        <div className="pc-cancel-modal-overlay">
+          <div className="pc-cancel-modal" role="dialog" aria-modal="true" aria-labelledby="pc-second-day-title">
+            <h3 id="pc-second-day-title">
+              {secondDayModal.mode === 'add'
+                ? `Add a ${secondDayModal.day} delivery?`
+                : `Stop your ${secondDayModal.day} delivery?`}
+            </h3>
+            {secondDayModal.mode === 'add' ? (
+              <p>
+                <strong>It starts on {secondDayModal.day} {secondDayModal.startDate}.</strong> You&apos;ll then get two
+                boxes every week, {profile.standing_delivery_day} and {secondDayModal.day}. Each one is charged
+                separately, with its own delivery fee.
+              </p>
+            ) : (
+              <p>
+                You&apos;ll go back to one box a week, on {profile.standing_delivery_day}. Any {secondDayModal.day} order
+                that&apos;s already been placed will still arrive.
+              </p>
+            )}
+            {secondDayError && <div className="pc-account-error">{secondDayError}</div>}
+            <div className="pc-dashboard-actions">
+              <button className="pc-checkout-btn primary" onClick={saveSecondDay} disabled={actionLoading}>
+                {actionLoading
+                  ? 'Saving…'
+                  : secondDayModal.mode === 'add'
+                    ? `Yes, add ${secondDayModal.day}`
+                    : `Yes, stop ${secondDayModal.day}`}
+              </button>
+              <button className="pc-checkout-btn secondary" onClick={() => setSecondDayModal(null)} disabled={actionLoading}>
+                {secondDayModal.mode === 'add' ? 'No, keep one delivery' : 'No, keep both'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {confirmReactivate && (
         <div className="pc-cancel-modal-overlay">

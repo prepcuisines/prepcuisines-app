@@ -9,7 +9,7 @@ const steps = [
     image: '/step1-choose-plan.jpg',
     title: 'Choose your plan',
     description:
-      "Pick how many meals you'd like each week, add breakfasts and desserts if you fancy them, and choose Sunday or Wednesday delivery — or both, if you'd like two deliveries a week.",
+      "Pick how many meals you'd like each week, add breakfasts and desserts if you fancy them, and choose Sunday or Wednesday delivery. You can add a second day later from your account.",
   },
   {
     number: '02',
