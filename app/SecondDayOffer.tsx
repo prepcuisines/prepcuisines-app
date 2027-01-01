@@ -48,7 +48,7 @@ export default function SecondDayOffer() {
         ) : step === 'declined' ? (
           <p style={{ fontSize: 17, lineHeight: 1.5, margin: 0 }}>
             No problem, you&apos;re just on {offer.mainDay}. You can add a {offer.day} delivery any time from{' '}
-            <a href="/dashboard" style={{ fontWeight: 700, textDecoration: 'underline' }}>your account</a>.
+            <a href="/dashboard" style={{ color: 'inherit', fontWeight: 700, textDecoration: 'underline' }}>your account</a>.
           </p>
         ) : (
           <>
