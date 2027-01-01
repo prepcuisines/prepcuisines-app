@@ -321,14 +321,15 @@ export default function AccountPage() {
             {mode === 'signup' && (
               <>
                 {firstDelivery && (
-                  <p className="pc-frequency-note">
-                    <strong>
-                      Your first delivery is {firstDelivery.day}
-                      {firstDelivery.date ? ` ${firstDelivery.date}` : ''}.
-                    </strong>{' '}
-                    After that, you&apos;ll get a box and be charged every week for {firstDelivery.day}. Skip or cancel any
-                    week before the cutoff.
-                  </p>
+                  <div className="pc-day-change-note" style={{ margin: '20px 0' }}>
+                    <p style={{ margin: 0, lineHeight: 1.5 }}>
+                      <strong>
+                        Your first delivery is {firstDelivery.day}
+                        {firstDelivery.date ? ` ${firstDelivery.date}` : ''}.
+                      </strong>{' '}
+                      Then a box every {firstDelivery.day}, charged weekly. Skip or cancel any week before the cutoff.
+                    </p>
+                  </div>
                 )}
 
                 <label className="pc-account-label">Delivery Instructions (optional)</label>
