@@ -20,7 +20,7 @@ const norm = (s: string | null | undefined) => (s || '').trim().toLowerCase()
 
 // ?date=YYYY-MM-DD → one delivery day. ?date=YYYY → every delivery that year.
 // ?date=total → everything since launch.
-// No date → the next delivery day. Always returns the list of days to pick from.
+// No date → this year (2027 now, rolls over by itself). Always returns the list of days to pick from.
 export async function GET(req: NextRequest) {
   if (!isAuthorized(req)) return NextResponse.json({ error: 'Not authorized' }, { status: 401 })
 
@@ -39,7 +39,9 @@ export async function GET(req: NextRequest) {
     const date =
       asked === 'total' || (asked && (days.includes(asked) || years.includes(asked)))
         ? asked
-        : days.find((d) => d >= today) || days[days.length - 1] || 'total'
+        : years.includes(today.slice(0, 4))
+          ? today.slice(0, 4)
+          : 'total'
 
     // A year or the total covers many days, so those are picked out after loading.
     const isDay = days.includes(date)

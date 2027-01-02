@@ -9,9 +9,9 @@ const label = (iso: string) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
 
 // Live count of meals, breakfasts and desserts for one delivery day, a whole year, or everything since launch.
-// Opens on the next delivery day and refreshes itself while the page is open.
+// Opens on this year's total and refreshes itself while the page is open.
 export default function MealCounter() {
-  const [choice, setChoice] = useState('') // '' = next delivery day
+  const [choice, setChoice] = useState('') // '' = this year
   const [data, setData] = useState<Data | null>(null)
   const [failed, setFailed] = useState(false)
 
