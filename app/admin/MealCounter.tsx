@@ -1,12 +1,12 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import FlipNumber from './FlipNumber'
 
 type Data = { date: string; today: string; days: string[]; years: string[]; total: number }
 
 const label = (iso: string) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
-const num = (n: number) => n.toLocaleString('en-GB')
 
 // Live count of meals, breakfasts and desserts for one delivery day, a whole year, or everything since launch.
 // Opens on the next delivery day and refreshes itself while the page is open.
@@ -42,7 +42,7 @@ export default function MealCounter() {
   }, [choice])
 
   const selected = choice || data?.date || ''
-  // While a newly picked day is loading, never show the previous day's number under it.
+  // While a newly picked day is loading, the previous day's number is faded.
   const ready = !!data && data.date === selected
   const upcoming = data ? data.days.filter((d) => d >= data.today) : []
   const past = data ? data.days.filter((d) => d < data.today).reverse() : []
@@ -57,36 +57,39 @@ export default function MealCounter() {
           />
           Live meals
         </span>
-        <select
-          className="segment-pill"
-          aria-label="Choose a delivery day, a year or the total"
-          value={selected}
-          onChange={(e) => setChoice(e.target.value)}
-          disabled={!data}
-          style={{ fontSize: 16 }}
-        >
-          {!data && <option value="">Loading…</option>}
-          <optgroup label="Totals">
-            <option value="total">All together</option>
-            {data && [...data.years].reverse().map((y) => (
-              <option key={y} value={y}>{y}</option>
-            ))}
-          </optgroup>
-          <optgroup label="Coming up">
-            {upcoming.map((d) => (
-              <option key={d} value={d}>{label(d)}</option>
-            ))}
-          </optgroup>
-          <optgroup label="Past deliveries">
-            {past.map((d) => (
-              <option key={d} value={d}>{label(d)}</option>
-            ))}
-          </optgroup>
-        </select>
+        {/* The phone's own picker sits invisibly over a plain label, so it looks clean and still opens natively. */}
+        <span className="pc-flip-pick">
+          <span aria-hidden>{!selected ? 'Loading' : selected === 'total' ? 'All together' : selected.length === 4 ? selected : label(selected)}</span>
+          <svg aria-hidden width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M1 1l4 4 4-4" />
+          </svg>
+          <select
+            aria-label="Choose a delivery day, a year or the total"
+            value={selected}
+            onChange={(e) => setChoice(e.target.value)}
+            disabled={!data}
+          >
+            {!data && <option value="">Loading…</option>}
+            <optgroup label="Totals">
+              <option value="total">All together</option>
+              {data && [...data.years].reverse().map((y) => (
+                <option key={y} value={y}>{y}</option>
+              ))}
+            </optgroup>
+            <optgroup label="Coming up">
+              {upcoming.map((d) => (
+                <option key={d} value={d}>{label(d)}</option>
+              ))}
+            </optgroup>
+            <optgroup label="Past deliveries">
+              {past.map((d) => (
+                <option key={d} value={d}>{label(d)}</option>
+              ))}
+            </optgroup>
+          </select>
+        </span>
       </div>
-      <div aria-live="polite" style={{ fontSize: 34, fontWeight: 700, lineHeight: 1.15, marginTop: 6 }}>
-        {ready ? num(data.total) : '—'}
-      </div>
+      <FlipNumber value={data?.total ?? 0} dim={!ready} />
       {failed && <div style={{ fontSize: 13, color: '#666', marginTop: 2 }}>Not updating right now, trying again</div>}
     </div>
   )
