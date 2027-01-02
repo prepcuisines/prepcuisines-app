@@ -2,6 +2,7 @@
 
 import { BOX_SIZES, boxSizeForItemCount, boxLabel, type BoxSize } from '@/lib/box-size'
 import HomeChart from './HomeChart'
+import MealCounter from './MealCounter'
 import ReminderPopup from './ReminderPopup'
 import TodayTasksPopup from './TodayTasksPopup'
 
@@ -4253,6 +4254,7 @@ Bukr / prepcuisines`
         <TodayTasksPopup onOpenCalendar={() => setTab('calendar')} />
         {tab === 'overview' && overview && (
           <div className="pc-home-compact">
+            <MealCounter />
             <HomeChart
               toolbarRight={
                 <button
