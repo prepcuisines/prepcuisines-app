@@ -4465,18 +4465,18 @@ Bukr / prepcuisines`
             </div>
 
             {segment === 'cancelled' && cancellationReasonTally.length > 0 && (
-              <div className="box-count-summary" style={{ flexDirection: 'column', alignItems: 'flex-start' }}>
-                <span className="box-count-label" style={{ marginBottom: 6 }}>
-                  Why people are cancelling:
-                </span>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14 }}>
+              <details className="box-count-summary" style={{ display: 'block' }}>
+                <summary className="box-count-label" style={{ cursor: 'pointer' }}>
+                  Why people are cancelling
+                </summary>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, marginTop: 10 }}>
                   {cancellationReasonTally.map(([reason, count]) => (
                     <span className="box-count-item" key={reason}>
                       {reason}: <strong>{count}</strong>
                     </span>
                   ))}
                 </div>
-              </div>
+              </details>
             )}
 
             <div className="toolbar">
