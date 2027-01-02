@@ -2,13 +2,13 @@
 
 import { useEffect, useState } from 'react'
 
-type Data = { date: string; today: string; days: string[]; meals: number; extras: number; orders: number }
+type Data = { date: string; today: string; days: string[]; years: string[]; total: number }
 
 const label = (iso: string) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
 const num = (n: number) => n.toLocaleString('en-GB')
 
-// Live count of meals for one delivery day, or everything since launch.
+// Live count of meals, breakfasts and desserts for one delivery day, a whole year, or everything since launch.
 // Opens on the next delivery day and refreshes itself while the page is open.
 export default function MealCounter() {
   const [choice, setChoice] = useState('') // '' = next delivery day
@@ -59,14 +59,19 @@ export default function MealCounter() {
         </span>
         <select
           className="segment-pill"
-          aria-label="Choose a delivery day or the total"
+          aria-label="Choose a delivery day, a year or the total"
           value={selected}
           onChange={(e) => setChoice(e.target.value)}
           disabled={!data}
           style={{ fontSize: 16 }}
         >
           {!data && <option value="">Loading…</option>}
-          <option value="total">Total</option>
+          <optgroup label="Totals">
+            <option value="total">All together</option>
+            {data && [...data.years].reverse().map((y) => (
+              <option key={y} value={y}>{y}</option>
+            ))}
+          </optgroup>
           <optgroup label="Coming up">
             {upcoming.map((d) => (
               <option key={d} value={d}>{label(d)}</option>
@@ -80,15 +85,9 @@ export default function MealCounter() {
         </select>
       </div>
       <div aria-live="polite" style={{ fontSize: 34, fontWeight: 700, lineHeight: 1.15, marginTop: 6 }}>
-        {ready ? num(data.meals) : '—'}
+        {ready ? num(data.total) : '—'}
       </div>
-      <div style={{ fontSize: 13, color: '#666', marginTop: 2 }}>
-        {failed
-          ? 'Not updating right now, trying again'
-          : ready
-            ? `${num(data.orders)} orders · plus ${num(data.extras)} breakfasts & desserts${data.date === 'total' ? ' · since August 2026' : ''}`
-            : 'Counting…'}
-      </div>
+      {failed && <div style={{ fontSize: 13, color: '#666', marginTop: 2 }}>Not updating right now, trying again</div>}
     </div>
   )
 }
